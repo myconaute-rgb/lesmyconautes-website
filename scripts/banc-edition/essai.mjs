@@ -54,7 +54,7 @@ await vider();
 await champ(Q).click();
 const choisiQ = await attendre((m) => m.type === "choisi");
 const ouvert = await champ(Q).evaluate((e) => e.closest("details").open);
-ok("clic sur une question : « choisi », sur place, valeur = la source", choisiQ && choisiQ.surPlace && choisiQ.valeur === "Puis-je les congeler ?" && choisiQ.fichier === "site/partages/faq.json", JSON.stringify(choisiQ));
+ok("clic sur une question : « choisi », sur place, valeur = la source", choisiQ && choisiQ.surPlace && choisiQ.valeur === "Puis-je les congeler ?" && choisiQ.fichier === "site/partages/faq.json" && choisiQ.max === 120, JSON.stringify(choisiQ));
 ok("la question s'ouvre (sa réponse se voit)", ouvert === true);
 ok("le champ est modifiable sur place", (await champ(Q).getAttribute("contenteditable")) === "true");
 

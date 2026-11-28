@@ -238,7 +238,7 @@ function editeur() {
     var classes = classesDe(el);
     if (!refus && !poserIlots(el, source)) refus = "rendu";
     if (!refus && nettoyer(versSource(el)) !== nettoyer(source)) { retirerIlots(el); refus = "rendu"; }
-    envoyer("choisi", { fichier: b.fichier, bloc: b.bloc, chemin: chemin, valeur: typeof source === "string" ? source : "", page: pageIci(), surPlace: !refus, raison: refus || "" });
+    envoyer("choisi", { fichier: b.fichier, bloc: b.bloc, chemin: chemin, valeur: typeof source === "string" ? source : "", page: pageIci(), surPlace: !refus, raison: refus || "", max: regles && regles.max ? regles.max : 0 });
     if (refus) return;
     actif = { el: el, fichier: b.fichier, chemin: chemin, regles: regles, connu: source, classes: classes, minuteur: 0, enVol: false, enAttente: false };
     el.setAttribute("contenteditable", "true");
