@@ -32,3 +32,12 @@ Conception : dépôt `claude_code`, `projets/08_editeur_site/rendu/` (07 = migra
 - Preuve : `npm run comparer -- --apercu <public> <apercu>` = 0 différence (E1). Le script d'édition ne va
   jamais dans `public/` ni dans `_astro/`.
 - `ecriture.ts` : les règles d'un geste (R12, R14, R16 à R19, R23, R27), jouées par `scripts/champ.mjs`.
+
+## Le script d'édition (pas 3)
+- `apercu/edition.js` : survol, saisie sur place, coller, liens en îlots, formulaires grisés ; messages `postMessage`
+  avec le module « Le site » de l'app (même origine, source = le parent, schéma fermé). Hors d'un cadre : il ne
+  fait que garder les liens dans l'aperçu (les captures public contre aperçu restent au pixel).
+- `apercu.ts` l'assemble : `texte.ts` compilé pour le navigateur (l'esbuild de Vite), puis les données de l'édition
+  (source des fichiers éditables, règles de chaque champ via `REGLES_DU_TEXTE` de `schema.ts`, liens externes).
+- Tailwind ne lit pas `src/contenu/apercu/` (`@source not`) : un mot du script ne doit pas créer de classe publique.
+- Banc d'essai (Chromium, Beelink) : `scripts/banc-edition/` (`servir.mjs <aperçu> <port>`, puis `essai.mjs`).

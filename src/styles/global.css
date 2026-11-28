@@ -4,6 +4,8 @@
    l'éditeur (« hidden », « grid ») ne doit pas changer la feuille de style.
    Les classes de forme sont écrites en toutes lettres dans src/contenu/formes.ts. */
 @source not "../../contenu";
+/* Le script d'édition de l'aperçu non plus : il ne va jamais sur le site public, sa feuille non plus. */
+@source not "../contenu/apercu";
 
 @theme {
   /* Aurore Terracotta — palette validée

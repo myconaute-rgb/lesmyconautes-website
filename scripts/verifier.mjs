@@ -226,7 +226,13 @@ await controle("Construction publique sans repères ni script d'édition", async
       const p = join(d, e.name);
       if (e.isDirectory()) { marcher(p); continue; }
       const f = p.slice(dist.length + 1);
-      if (/\.(html|js|css|json|xml|txt|webmanifest)$/.test(f) && readFileSync(p, "utf8").includes("__editionSite")) erreurs.push(`${f} : contient le script d'édition`);
+      if (/\.(html|js|css|json|xml|txt|webmanifest)$/.test(f)) {
+        const texte = readFileSync(p, "utf8");
+        // Le script d'édition (pas 3) et ses données : ni l'un ni les autres sur le site public.
+        for (const marque of ["__editionSite", "donneesEdition", "editeur-site"]) {
+          if (texte.includes(marque)) { erreurs.push(`${f} : contient le script d'édition (${marque})`); break; }
+        }
+      }
       if (!f.endsWith(".html")) continue;
       pages++;
       const voir = (n) => {

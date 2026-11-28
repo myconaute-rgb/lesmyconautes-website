@@ -38,11 +38,17 @@ function ciblesInconnues(noeuds: Noeud[], out: string[] = []): string[] {
   return out;
 }
 
-export const texte = (r: Regles & { max: number }) =>
-  z.string().min(1).max(r.max).superRefine((s, ctx) => {
+/** Les règles de chaque texte du schéma : l'aperçu de l'éditeur les donne à son script (signes permis à la saisie). */
+export const REGLES_DU_TEXTE = new WeakMap<z.ZodType, Regles & { max: number }>();
+
+export const texte = (r: Regles & { max: number }) => {
+  const s = z.string().min(1).max(r.max).superRefine((s, ctx) => {
     const a = analyserTexte(s, r);
     for (const e of [...a.erreurs, ...ciblesInconnues(a.noeuds)]) ctx.addIssue({ code: "custom", message: e });
   });
+  REGLES_DU_TEXTE.set(s, r);
+  return s;
+};
 
 /** Les règles de chaque sorte de texte : le schéma valide avec, le composant rend avec. */
 export const REGLES = {
