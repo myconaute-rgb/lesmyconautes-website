@@ -101,7 +101,7 @@ function motif(e: Estimation): string {
     if (c === "variete_sans_prix") return "une variété choisie n'a pas encore de prix";
   }
   if (codes.some((c) => c.startsWith("transport_"))) return "le transport jusqu'à chez vous se chiffre au cas par cas";
-  return "votre demande demande un prix sur mesure";
+  return "votre demande se chiffre sur mesure";
 }
 
 // ── Le calculateur ───────────────────────────────────────────────────────────────────────────────────────────
