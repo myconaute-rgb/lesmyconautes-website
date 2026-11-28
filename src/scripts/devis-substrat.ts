@@ -7,7 +7,7 @@
  * Règles :
  *   - aucun chiffre métier ici : variétés, mentions, palettes, minimum, délais et CGV viennent des variables ;
  *   - aucun prix sans le code reçu par mail ; le code n'est jamais dans une réponse ;
- *   - la demande est gardée côté serveur AVANT le code : quoi qu'il arrive, la page dit « Aline vous rappelle » ;
+ *   - la demande est gardée côté serveur AVANT le code : quoi qu'il arrive, la page dit « nous allons vous rappeler » ;
  *   - tout texte venu du serveur passe par textContent (jamais innerHTML).
  * Variables introuvables (panne) : on montre le formulaire de demande d'avant (repli), jamais moins bien qu'avant.
  */
@@ -93,7 +93,7 @@ async function appeler(chemin: string, corps?: unknown): Promise<Reponse> {
 }
 
 // Pourquoi une estimation n'est pas chiffrée : le visiteur lit une raison, jamais un code (mêmes mots que le mail).
-function motif(e: Estimation): string {
+function motif(e: Estimation): string | null {
   const codes = (e.motifs ?? []).map((m) => String(m?.code));
   for (const c of codes) {
     if (c === "sous_minimum") return `la quantité est sous le minimum de commande (${nb(e.minimum_kg)} kg)`;
@@ -101,7 +101,7 @@ function motif(e: Estimation): string {
     if (c === "variete_sans_prix") return "une variété choisie n'a pas encore de prix";
   }
   if (codes.some((c) => c.startsWith("transport_"))) return "le transport jusqu'à chez vous se chiffre au cas par cas";
-  return "votre demande se chiffre sur mesure";
+  return null; // pas de raison connue : la phrase s'arrête au point
 }
 
 // ── Le calculateur ───────────────────────────────────────────────────────────────────────────────────────────
@@ -219,7 +219,7 @@ export function wireDevisSubstrat(racine: HTMLElement, repli: HTMLElement | null
       return;
     }
     total.textContent = `Total : ${nb(kg)} kg.` + (kg < v.minimum_kg
-      ? ` En dessous de ${nb(v.minimum_kg)} kg, pas de prix en ligne : Aline vous rappelle avec un prix sur mesure.`
+      ? ` En dessous de ${nb(v.minimum_kg)} kg, pas de prix en ligne : nous allons vous rappeler pour vous faire un prix sur mesure.`
       : "");
   }
 
@@ -355,9 +355,9 @@ export function wireDevisSubstrat(racine: HTMLElement, repli: HTMLElement | null
         defiler(formCode);
         champCode.focus();
       } else if (d.motif === "repli") {
-        finSansCode("Votre demande est bien partie", "Le calcul en ligne est indisponible pour l'instant. Aline vous rappelle avec votre prix.");
+        finSansCode("Votre demande est bien partie", "Le calcul en ligne est indisponible pour l'instant. Nous allons vous rappeler avec votre prix.");
       } else {
-        finSansCode("Votre demande est bien partie", "Nous ne pouvons pas vous envoyer de code pour l'instant. Aline vous rappelle avec votre prix.");
+        finSansCode("Votre demande est bien partie", "Nous ne pouvons pas vous envoyer de code pour l'instant. Nous allons vous rappeler avec votre prix.");
       }
       return;
     }
@@ -415,10 +415,10 @@ export function wireDevisSubstrat(racine: HTMLElement, repli: HTMLElement | null
       return recalculer(renvoyer);
     }
     if (r.http === 200 && typeof d.motif === "string" && d.motif.startsWith("limite")) {
-      return messageCode("Trop de codes demandés pour l'instant. Votre demande est enregistrée : Aline vous rappelle.", true);
+      return messageCode("Trop de codes demandés pour l'instant. Votre demande est enregistrée : nous allons vous rappeler.", true);
     }
     if (r.http === 200 && d.motif === "mail") {
-      return messageCode("Le mail n'a pas pu partir. Votre demande est enregistrée : Aline vous rappelle.", true);
+      return messageCode("Le mail n'a pas pu partir. Votre demande est enregistrée : nous allons vous rappeler.", true);
     }
     messageCode(typeof d.message === "string" ? d.message : "Le service ne répond pas. Réessayez dans un instant.", true);
   });
@@ -478,7 +478,7 @@ export function wireDevisSubstrat(racine: HTMLElement, repli: HTMLElement | null
       } else if (l.statut === "bientot_disponible") {
         rangee(l.nom, "Bientôt disponible : on vous prévient.", "—");
       } else {
-        rangee(l.nom, "Prix sur mesure : Aline vous rappelle.", "—");
+        rangee(l.nom, "Prix sur mesure : nous allons vous rappeler.", "—");
       }
     }
 
@@ -504,7 +504,8 @@ export function wireDevisSubstrat(racine: HTMLElement, repli: HTMLElement | null
         blocs.push(el("p", "text-sm px-4", `Un envoi toutes les ${nb(p.semaines_entre_envois)} semaines : environ ${eur(p.budget_mois_ht)} HT par mois.`));
       }
     } else {
-      blocs.push(el("p", "text-sm leading-relaxed", `Nous ne pouvons pas chiffrer cette demande tout de suite : ${motif(e)}. Aline vous rappelle avec un prix sur mesure.`));
+      const raison = motif(e);
+      blocs.push(el("p", "text-sm leading-relaxed", `Nous ne pouvons pas chiffrer cette demande tout de suite${raison ? ` : ${raison}` : ""}. Nous allons vous rappeler pour vous faire un prix sur mesure.`));
       if ((e.lignes ?? []).length) blocs.push(table);
     }
 
