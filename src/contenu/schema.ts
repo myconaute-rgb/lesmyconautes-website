@@ -131,8 +131,13 @@ const ImageAlt = z.object({ alt: Alt }).strict();
  * § 4.2). Le fichier doit exister : une image absente arrête la construction, fichier et champ en clair.
  */
 export const FORME_FICHIER = /^(photos|icons)\/([a-z0-9]+(-[a-z0-9]+)*\/)*[a-z0-9]+(-[a-z0-9]+)*\.(jpg|png)$/;
+/**
+ * Les images en attente d'un brouillon (déposées, pas encore publiées) : scripts/champ.mjs y met celles que l'atelier lui
+ * passe, pour qu'un fichier de contenu qui en cite une reste valide pendant les gestes suivants. Vide partout ailleurs.
+ */
+export const IMAGES_EN_ATTENTE = new Set<string>();
 export const Fichier = z.string().regex(FORME_FICHIER, "nom d'image : photos/… ou icons/…, minuscules, .jpg ou .png")
-  .refine((f) => existsSync(join(process.cwd(), "src/assets", f)), "image absente de src/assets");
+  .refine((f) => IMAGES_EN_ATTENTE.has(f) || existsSync(join(process.cwd(), "src/assets", f)), "image absente de src/assets");
 const Image = z.object({ fichier: Fichier, alt: Alt }).strict();
 export const VARIETES = ["pleurote", "eryngii", "black-pearl", "hericium"] as const;
 

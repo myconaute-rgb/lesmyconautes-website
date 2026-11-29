@@ -31,7 +31,7 @@ const RACINE = process.cwd();
 const { FICHIERS, enFrancais } = await import(join(RACINE, "src/contenu/schema.ts"));
 const { FICHES } = await import(join(RACINE, "src/contenu/edition.ts"));
 const { verifierEcriture } = await import(join(RACINE, "src/contenu/ecriture.ts"));
-const { FORME_FICHIER } = await import(join(RACINE, "src/contenu/schema.ts"));
+const { FORME_FICHIER, IMAGES_EN_ATTENTE } = await import(join(RACINE, "src/contenu/schema.ts"));
 import { existsSync } from "node:fs";
 const { analyserTexte } = await import(join(RACINE, "src/contenu/texte.ts"));
 
@@ -133,6 +133,8 @@ let geste, arbre, enAttente;
 try {
   ({ geste, arbre, enAttente = [] } = JSON.parse(entree));
   if (!Array.isArray(enAttente)) throw new Error("enAttente : une liste");
+  // Le schéma admet ces images-là comme si elles étaient dans src/assets (seulement des noms bien formés).
+  for (const f of enAttente) if (typeof f === "string" && FORME_FICHIER.test(f) && !f.split("/").includes("..")) IMAGES_EN_ATTENTE.add(f);
   if (!geste || typeof geste !== "object") throw new Error("geste absent");
 } catch (e) {
   process.stderr.write(`entrée illisible : ${e.message}\n`);
@@ -172,8 +174,8 @@ if (!r.success) {
 
 /**
  * Pas 5 : un geste d'image change un nom de fichier. Le fichier neuf existe déjà dans src/assets (une image d'avant, ou
- * un retour arrière), ou parmi les images en attente de ce brouillon. Le reste du fichier de contenu passe au schéma avec
- * l'ancien nom à cet endroit (le schéma, lui, ne connaît que src/assets).
+ * un retour arrière), ou parmi les images en attente de ce brouillon. Puis le fichier de contenu entier, avec ce nom,
+ * passe au schéma (qui admet les images en attente, IMAGES_EN_ATTENTE).
  */
 function gesteImage() {
   if (typeof avant !== "string" || typeof apres !== "string") refuser("R1", "Ce geste ne porte pas sur une image");
@@ -185,7 +187,7 @@ function gesteImage() {
   const surLeDisque = existsSync(join(RACINE, "src/assets", apres));
   if (!surLeDisque && !enAttente.includes(apres)) refuser("R47", "Cette image n'est ni sur le site ni parmi tes images déposées");
   if (avant !== actuel) repondre({ etat: "introuvable" }); // l'image a changé entre-temps : l'atelier en fait un conflit
-  const r = FICHIERS[fichier].safeParse(arbre, { error: enFrancais });
+  const r = FICHIERS[fichier].safeParse(ecrire(arbre, segs, apres), { error: enFrancais });
   if (!r.success) refuser("schema", [...new Set(r.error.issues.map((i) => i.message))].join(" ; "));
   const base = (f) => f.split("/").at(-1).replace(/\.(jpg|png)$/, "");
   repondre({
