@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "type": "devis",
+  "nom": "devis",
+  "intro": "Choisissez vos variétés et vos quantités. Vous recevez un code par mail : tapez-le, et votre estimation s'affiche, substrat, emballage et transport compris. Nous allons ensuite vous rappeler pour l'ajuster et répondre à vos questions techniques. On fabrique à la commande. Le substrat sert uniquement à produire des champignons frais, il ne se consomme pas. Voir nos [conditions générales de vente du substrat](page:/cgv-substrat-pro).",
+  "chargement": "Chargement du calculateur…",
+  "repli": "Le calcul en ligne est indisponible pour l'instant. Laissez-nous votre demande : nous allons vous rappeler avec votre prix.",
+  "demande": {
+    "varietes": "Vos variétés et quantités",
+    "livraison": "Livraison",
+    "domicile": "Livrée chez moi, sur palette",
+    "codePostal": "Code postal de livraison",
+    "retrait": "Je viens chercher à Rive-de-Gier",
+    "rythme": "Rythme",
+    "rythmes": [
+      {
+        "id": "une-fois",
+        "texte": "Une seule fois"
+      },
+      {
+        "id": "1-semaine",
+        "texte": "Toutes les semaines"
+      },
+      {
+        "id": "2-semaines",
+        "texte": "Toutes les 2 semaines"
+      },
+      {
+        "id": "3-semaines",
+        "texte": "Toutes les 3 semaines"
+      },
+      {
+        "id": "4-semaines",
+        "texte": "Toutes les 4 semaines"
+      },
+      {
+        "id": "6-semaines",
+        "texte": "Toutes les 6 semaines"
+      },
+      {
+        "id": "8-semaines",
+        "texte": "Toutes les 8 semaines"
+      }
+    ],
+    "coordonnees": "Vos coordonnées",
+    "nom": "Nom",
+    "structure": "Structure",
+    "facultatif": "(facultatif)",
+    "email": "Email",
+    "aideEmail": "Le code pour voir votre prix arrive ici.",
+    "telephone": "Téléphone",
+    "aideTelephone": "Pour ajuster votre estimation avec vous.",
+    "message": "Une question, une précision",
+    "envoyer": "Recevoir mon code"
+  },
+  "code": {
+    "titre": "Votre code est parti",
+    "libelle": "Code reçu par mail",
+    "confirmer": "Voir mon estimation",
+    "pasRecu": "Pas reçu ? Regardez dans vos indésirables. Votre demande est déjà enregistrée : sinon, nous allons vous rappeler.",
+    "renvoyer": "Recevoir un nouveau code",
+    "dernier": "Seul le dernier code reçu est valable.",
+    "corriger": "Corriger ma demande"
+  }
+}

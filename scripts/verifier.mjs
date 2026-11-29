@@ -61,6 +61,21 @@ const COMPOSANTS_MIGRES = [
   { fichier: "src/pages/particuliers.astro", verrouilles: [] },
   // Lot L5 : contenu/site/pages/{pros,myconautes}.json. Le certificat de myconautes : constante du code (R3).
   { fichier: "src/pages/pros.astro", verrouilles: [] },
+  // Lot L6 : contenu/site/pages/agriculteurs.json ; le formulaire de devis garde ses mots verrouillés (R3, R4).
+  { fichier: "src/pages/agriculteurs.astro", verrouilles: [] },
+  { fichier: "src/components/FormulaireDevis.astro", verrouilles: [
+    "Envoyer", "Pleurote, éryngii, hericium…", "Nombre de sacs · fréquence", "Type de production, calendrier, contraintes…",
+    "En envoyant ce formulaire, vous acceptez que vos données (nom, email, tél., code postal, espèces et volumes) soient utilisées pour établir un devis. Plus d'infos .",
+    "Merci, votre demande est partie. On revient vers vous très vite.",
+    "Une erreur est survenue. Réessayez, ou écrivez directement à myconautes &#x40; pm.me .",
+  ] },
+  // Le calculateur (éteint) : valeurs envoyées, placeholder, consentement (R4) et la phrase du code (deux valeurs
+  // posées par le script) restent ici. Ses messages construits dans le navigateur : exception R92 (devis-substrat.ts).
+  { fichier: "src/components/DevisSubstrat.astro", verrouilles: [
+    "expedition", "retrait", "Type de production, calendrier, contraintes…",
+    "Vos coordonnées et votre demande servent à vous envoyer votre estimation et à vous rappeler pour la préciser.",
+    "Vos données .", "Un code à 6 chiffres vient de partir à .", "Il est valable jusqu'à .",
+  ] },
   { fichier: "src/pages/myconautes.astro", verrouilles: [   // données structurées (R6, R63)
     "À propos — Champignonnière artisanale FR-BIO-01",
     "Champignonnière artisanale fondée en 2015 à Rive-de-Gier (Loire). Producteur direct certifié FR-BIO-01, variétés exotiques bio.",
