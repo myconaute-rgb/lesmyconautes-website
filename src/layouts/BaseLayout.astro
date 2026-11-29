@@ -12,7 +12,7 @@ import "@fontsource/chewy/400.css";
 import "../styles/global.css";
 import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
-import { scriptEdition } from "../contenu/apercu.ts";
+import { repere, repereBloc, scriptEdition } from "../contenu/apercu.ts";
 
 interface Props {
   title: string;
@@ -21,6 +21,11 @@ interface Props {
   description?: string;
   ogImage?: string;
   noindex?: boolean;
+  /**
+   * Lot T (éditeur du site) : la page dont le titre et la description viennent de contenu/site/pages/<page>.json.
+   * En aperçu seulement, le <head> porte le bloc « <page>-meta », le <title> et la description leurs repères.
+   */
+  google?: "accueil" | "contact" | "particuliers" | "pros" | "myconautes" | "agriculteurs";
 }
 
 const {
@@ -29,7 +34,9 @@ const {
   description = "Champignons bio cultivés à Rive-de-Gier (Loire). Pleurote, shiitaké, éryngii, hericium. Pour la cuisine maison, la restauration et la production agricole.",
   ogImage = "/scaphandre-logo.svg",
   noindex = false,
+  google,
 } = Astro.props;
+const reperes = (r: Record<string, string>) => (google ? r : {});
 
 /* Icônes : préfixées par la base, pour l'aperçu de l'éditeur servi sous /site/apercu/. À la racine : même HTML. */
 const icone = (fichier: string) => `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}${fichier}`;
@@ -42,15 +49,15 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? "https://lesmyconaut
 
 <!doctype html>
 <html lang="fr">
-  <head>
+  <head {...reperes(repereBloc(`${google}-meta`, `site/pages/${google}.json`))}>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex, follow" />}
 
-    <title>{title}</title>
-    <meta name="description" content={description} />
+    <title {...reperes(repere("/meta/titre"))}>{title}</title>
+    <meta name="description" content={description} {...reperes(repere("/meta/description"))} />
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />

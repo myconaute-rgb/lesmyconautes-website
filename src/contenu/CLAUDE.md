@@ -8,8 +8,7 @@ Conception : dépôt `claude_code`, `projets/08_editeur_site/rendu/` (07 = migra
 2. `npm run comparer -- <avant> <après>` : 0 différence sur les 15 pages ; feuille de style : 0 règle
    modifiée ou perdue, des ajouts permis. Rouge : on corrige le composant, jamais le comparateur.
 3. `npm run verifier` vert. Chaque composant migré entre dans `COMPOSANTS_MIGRES` (`scripts/verifier.mjs`).
-4. Captures sur le serveur de secours : 15 pages en 1 440 et 390 px, mouvement réduit, anti-robot bloqué,
-   0 pixel d'écart.
+4. Captures sur le serveur de secours : 15 pages en 1 440 et 390 px, mouvement réduit, 0 pixel d'écart.
 5. Avant et après la fusion : `npm run photo-en-ligne -- https://lesmyconautes.fr <dist> <dossier>`, puis
    `npm run comparer` entre les deux photos. Le script défait la protection des adresses mail de Cloudflare
    (domaine de production seulement, clé tirée au hasard à chaque visite).
@@ -50,11 +49,12 @@ Conception : dépôt `claude_code`, `projets/08_editeur_site/rendu/` (07 = migra
   preuve « sans effet visible » se fait éteint (construction normale), et allumé avec `DEVIS_APERCU=1`.
 
 ## Lots L2 à L7 (pas 4 et 7)
-- Pages : blocs par clé (`hero`, `univers`…), paragraphes et boutons à `id` ; `meta` (titre, description) hors fiche (lot T).
+- Pages : blocs par clé (`hero`, `univers`…), paragraphes et boutons à `id`. `meta` (lot T) : bloc `<page>-meta` sur le `<head>` en
+  aperçu, panneau « Pour Google » de l'app ; le périmètre n'y laisse changer que le titre et la description (et leurs `og:`).
 - Un bloc partagé ne porte que les mots communs à ses pages. Un mot propre à une page (intro du contact, appel de /pros) vit dans le
   fichier de la page, sous un bloc `<page>-<bloc>` : un nom de bloc = un fichier (`fiches.mjs` refuse sinon).
 - Formulaires (R4) : seuls les libellés s'éditent ; le périmètre masque leur texte, le reste reste identique.
 - Une section propre à une page reste dans la page (particuliers… agriculteurs), qui entre dans `COMPOSANTS_MIGRES`.
 - Un texte écrit deux fois sur une page (menu bureau et téléphone, L7) : un repère sur le premier, l'autre relit sans repère.
-- Un texte collé à une puce (« • ») ne s'édite pas sur place : dans `contenu/`, sans repère ni fiche (pas 6).
-- `donnees/publiques.json` (verrouillé) : tarifs, mentions. Textes alternatifs et `aria-label` : `contenu/`, hors fiches (pas 5).
+- Un texte collé à une puce (« • ») ne s'édite pas sur place : dans `contenu/`, sans repère ni fiche (pas 6). Données :
+  `donnees/publiques.json` (verrouillé) : tarifs, mentions. Textes alternatifs et `aria-label` : `contenu/`, hors fiches (pas 5).

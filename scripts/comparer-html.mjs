@@ -41,7 +41,9 @@
  *       - dans ces pages, chaque nœud qui diffère est sous un élément qui, dans la carte, porte un
  *         data-bloc touché ;
  *       - les formulaires sont identiques, sauf le texte d'un libellé éditable (data-champ dans la carte, R4) ;
- *       - l'en-tête (<head>), les données structurées et le plan du site sont identiques ;
+ *       - l'en-tête (<head>), les données structurées et le plan du site sont identiques ; seule exception (lot T) :
+ *         si la carte pose un bloc touché sur le <head> (« <page>-meta »), le texte du <title> et le content de
+ *         meta description, og:title et og:description peuvent changer, et rien d'autre du <head> ;
  *       - hors HTML : tout est identique, feuille de style comprise (aucune règle ajoutée).
  *
  *   --json : le rapport en JSON sur la sortie (pour l'atelier), au lieu du texte.
@@ -223,6 +225,23 @@ function serialiserMasque(n, libres, chemin = "") {
 }
 
 /**
+ * Lot T : le <head> sérialisé, ses quatre valeurs de « Pour Google » masquées (texte du <title>, content de meta
+ * description, og:title, og:description). Tout le reste, ordre et attributs compris, reste comparé tel quel.
+ */
+const META_GOOGLE = (n) => n.tagName === "meta" && (attr(n, "name") === "description" || ["og:title", "og:description"].includes(attr(n, "property")));
+function serialiserTete(head) {
+  const lignes = [];
+  const voir = (n) => {
+    if (n.tagName === "title") return lignes.push(`${signature(n)}\n  (titre éditable)`);
+    if (META_GOOGLE(n)) return lignes.push(`<meta ${n.attrs.map((a) => `${a.name}=${a.name === "content" ? "(éditable)" : JSON.stringify(a.value)}`).join(" ")}>`);
+    lignes.push(signature(n));
+    enfants(n).forEach(voir);
+  };
+  voir(head);
+  return lignes.join("\n");
+}
+
+/**
  * Témoin et contrôle marchent ensemble ; la carte suit le contrôle (même arbre, E1), script d'édition ôté.
  * Sous un élément de la carte qui porte un data-bloc touché, tout écart est permis. Ailleurs, aucun.
  */
@@ -257,13 +276,22 @@ function comparerPerimetre(htmlTemoin, htmlControle, htmlCarte, blocs) {
   const formes = (t) => trouver(t, (n) => n.tagName === "form").map((f, i) => serialiserMasque(f, libres[i] ?? new Set()));
   const [fa, fb] = [formes(ta), formes(tb)];
   if (fa.length !== fb.length || fa.some((z, i) => z !== fb[i])) ecarts.push("formulaire : différent entre le témoin et le contrôle (hors libellés éditables, R4)");
+  // Lot T : un <head> qui porte, dans la carte, un bloc touché n'est comparé que ses quatre valeurs Google masquées.
+  const teteLibre = trouver(tc, (n) => n.tagName === "head").some((h) => blocs.has(attr(h, "data-bloc")));
   const zones = [
-    ["en-tête", (n) => n.tagName === "head"],
-    ["données structurées", (n) => n.tagName === "script" && attr(n, "type") === "application/ld+json"],
+    ["en-tête", (n) => n.tagName === "head", teteLibre ? serialiserTete : serialiser],
+    ["données structurées", (n) => n.tagName === "script" && attr(n, "type") === "application/ld+json", serialiser],
   ];
-  for (const [nom, test] of zones) {
-    const za = trouver(ta, test).map(serialiser), zb = trouver(tb, test).map(serialiser);
+  for (const [nom, test, ecrire] of zones) {
+    const za = trouver(ta, test).map(ecrire), zb = trouver(tb, test).map(ecrire);
     if (za.length !== zb.length || za.some((z, i) => z !== zb[i])) ecarts.push(`${nom} : différent entre le témoin et le contrôle`);
+  }
+  if (teteLibre) for (const h of trouver(tb, (n) => n.tagName === "head")) {
+    const t = trouver(h, (n) => n.tagName === "title")[0];
+    const titre = t ? enfants(t).map((x) => x.value ?? "").join("") : "";
+    const desc = attr(trouver(h, (n) => n.tagName === "meta" && attr(n, "name") === "description")[0] ?? {}, "content") ?? "";
+    if (!titre.trim() || [...titre].length > 120) ecarts.push("en-tête : le titre de la page est vide ou dépasse 120 signes");
+    if ([...desc].length > 320) ecarts.push("en-tête : la description de la page dépasse 320 signes");
   }
   return { ecarts, blocsChanges: [...blocsChanges] };
 }
