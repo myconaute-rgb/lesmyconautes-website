@@ -5,7 +5,8 @@ import CTASection from "../components/CTASection.astro";
 import FAQItem from "../components/FAQItem.astro";
 import HoneypotField from "../components/HoneypotField.astro";
 import Turnstile from "../components/Turnstile.astro";
-import DevisSubstrat from "../components/DevisSubstrat.astro";
+import DevisSubstrat from "@devis-substrat";
+import { DEVIS_ACTIF } from "../config/devis";
 import ProductLd from "../components/seo/ProductLd.astro";
 import FaqLd from "../components/seo/FaqLd.astro";
 import BreadcrumbLd from "../components/seo/BreadcrumbLd.astro";
@@ -16,7 +17,9 @@ import agriPleurotePic from "../assets/photos/agri-pleurote.jpg";
 
 <BaseLayout
   title="Substrat pleurote professionnel bio — Ballots phase IV pour producteurs"
-  description="Substrat pleurote bio phase IV — ballots stérilisés en autoclave, fabriqués à la commande dans la Loire, certifiés AB FR-BIO-01. Producteur français, transport frigorifique. Prix calculé en ligne, transport compris."
+  description={DEVIS_ACTIF
+    ? "Substrat pleurote bio phase IV — ballots stérilisés en autoclave, fabriqués à la commande dans la Loire, certifiés AB FR-BIO-01. Producteur français, transport frigorifique. Prix calculé en ligne, transport compris."
+    : "Substrat pleurote bio phase IV — ballots stérilisés en autoclave, fabriqués à la commande dans la Loire, certifiés AB FR-BIO-01. Producteur français, transport frigorifique. Grille tarifaire pro à venir."}
 >
   <PageHero
     theme="terracotta"
@@ -24,7 +27,7 @@ import agriPleurotePic from "../assets/photos/agri-pleurote.jpg";
     title="Substrat pleurote professionnel — Fabriqué à la commande, prix au sac connu d'avance"
     highlight="prix au sac connu d'avance"
     description="Producteur français en circuit court. Ballots stérilisés en phase IV active, densité d'inoculation 2 % maîtrisée, premiers primordia en 7 à 12 jours dans nos salles. Certifié AB FR-BIO-01."
-    primaryCta={{ href: "#grille-pleurote", label: "Calculer mon prix" }}
+    primaryCta={{ href: "#grille-pleurote", label: DEVIS_ACTIF ? "Calculer mon prix" : "Recevoir notre grille tarifaire pro" }}
     secondaryCta={{ href: "#devis-pleurote", label: "Demander un devis palette" }}
   />
 
@@ -341,9 +344,15 @@ import agriPleurotePic from "../assets/photos/agri-pleurote.jpg";
           <p>
             Transport frigorifique organisé par nos soins avec un transporteur partenaire (les frais de transport et d'emballage figurent sur la confirmation de commande), ou enlèvement à Rive-de-Gier. Le substrat se paie avant le départ&nbsp;: vous connaissez le poids de votre lot et le prix exact environ trois semaines avant, et vous pouvez modifier ou annuler sans frais jusqu'à 21 jours avant le départ. Une <strong>page explicative</strong> simple et opérationnelle accompagne chaque commande, pour qu'elle soit transmissible aux nouvelles générations qu'on aimerait voir s'intéresser à la culture du champignon.
           </p>
+          {DEVIS_ACTIF ? (
           <p>
             <strong>Acheter du substrat pleurote bio en gros</strong>&nbsp;? On vend au sac&nbsp;: le prix du sac suit le poids annoncé de votre lot, et notre grille donne le prix pour chaque poids. Vous savez ce que vous achetez avant de payer. Calculez votre prix juste en dessous&nbsp;: l'estimation s'affiche tout de suite, transport et emballage compris.
           </p>
+          ) : (
+          <p>
+            <strong>Acheter du substrat pleurote bio en gros</strong>&nbsp;? On vend au sac&nbsp;: le prix du sac suit le poids annoncé de votre lot, et notre grille donne le prix pour chaque poids. Vous savez ce que vous achetez avant de payer. La grille tarifaire pro est envoyée sur demande — fiche en cours d'actualisation.
+          </p>
+          )}
         </div>
         <p class="mt-6 text-sm text-brun-clair leading-relaxed">
           Le substrat sert uniquement à produire des champignons frais. Il ne se consomme pas. Le détail est dans nos <a href="/cgv-substrat-pro" class="underline hover:text-violet-profond">conditions générales de vente du substrat</a>.
@@ -351,7 +360,9 @@ import agriPleurotePic from "../assets/photos/agri-pleurote.jpg";
       </div>
     </section>
 
-    <!-- H2 — Le prix, calculé tout de suite (calculateur de devis ; ancre gardée pour les liens existants) -->
+    <!-- H2 — Grille tarifaire pro (lead magnet) -->
+    {DEVIS_ACTIF ? (
+      <Fragment>
     <section id="grille-pleurote" class="px-6 py-16">
       <div class="max-w-3xl mx-auto">
         <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">Votre prix</span>
@@ -365,7 +376,6 @@ import agriPleurotePic from "../assets/photos/agri-pleurote.jpg";
 
         <DevisSubstrat />
 
-        <!-- Repli : le formulaire d'avant, montré seulement si le calculateur ne charge pas (panne). -->
         <div class="hidden" data-devis-repli>
           <form class="grid gap-4 bg-creme rounded-2xl p-8 ring-1 ring-brun/5" data-grille-form>
             <p class="text-sm text-brun-clair">Le calcul en ligne est indisponible pour l'instant. Laissez-nous votre demande : nous allons vous rappeler avec votre prix.</p>
@@ -433,6 +443,89 @@ import agriPleurotePic from "../assets/photos/agri-pleurote.jpg";
         </div>
       </div>
     </section>
+      </Fragment>
+    ) : (
+      <Fragment>
+    <section id="grille-pleurote" class="px-6 py-16">
+      <div class="max-w-3xl mx-auto">
+        <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">Grille tarifaire</span>
+        <h2 class="mt-2 text-3xl md:text-4xl text-brun">Grille tarifaire pro — <em class="italic text-terracotta">prix au sac, connu d'avance</em></h2>
+
+        <div class="mt-6 space-y-4 text-brun-clair leading-relaxed">
+          <p>
+            Notre grille tarifaire pro est en finalisation. Elle donne le <strong>prix du sac selon le poids annoncé du lot</strong>, par variété, avec les conditions de commande (à partir de 100 sacs) et de transport en France métropolitaine.
+          </p>
+          <p>
+            Recevez-la directement quand elle sera publiée. Laissez-nous votre nom, votre email, la variété qui vous intéresse et un volume estimé — on vous l'envoie dès qu'elle est prête, et on prend en compte votre profil pour la version qu'on vous transmet.
+          </p>
+        </div>
+
+        <form class="mt-8 grid gap-4 bg-creme rounded-2xl p-8 ring-1 ring-brun/5" data-grille-form>
+          <HoneypotField />
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label for="gp-name" class="block text-xs font-semibold uppercase tracking-wider text-brun-clair mb-1">Nom *</label>
+              <input id="gp-name" name="name" type="text" required class="w-full px-4 py-3 rounded-xl bg-ivoire border-2 border-brun/10 focus:border-terracotta focus:outline-none text-sm" />
+            </div>
+            <div>
+              <label for="gp-email" class="block text-xs font-semibold uppercase tracking-wider text-brun-clair mb-1">Email *</label>
+              <input id="gp-email" name="email" type="email" required class="w-full px-4 py-3 rounded-xl bg-ivoire border-2 border-brun/10 focus:border-terracotta focus:outline-none text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-brun-clair mb-2">Variété(s) d'intérêt *</label>
+            <div class="grid sm:grid-cols-2 gap-2">
+              <label class="flex items-center gap-2 text-sm text-brun-clair px-3 py-2 rounded-xl bg-ivoire border-2 border-brun/10 hover:border-terracotta cursor-pointer">
+                <input type="checkbox" name="varietes" value="pleurote_gris" class="accent-terracotta" />
+                <span>Pleurote gris (Karabella, Purati)</span>
+              </label>
+              <label class="flex items-center gap-2 text-sm text-brun-clair px-3 py-2 rounded-xl bg-ivoire border-2 border-brun/10 hover:border-terracotta cursor-pointer">
+                <input type="checkbox" name="varietes" value="hybride" class="accent-terracotta" />
+                <span>Hybride eryngii × ostreatus</span>
+              </label>
+              <label class="flex items-center gap-2 text-sm text-brun-clair px-3 py-2 rounded-xl bg-ivoire border-2 border-brun/10 hover:border-terracotta cursor-pointer">
+                <input type="checkbox" name="varietes" value="eryngii" class="accent-terracotta" />
+                <span>Eryngii (pleurote du panicaut)</span>
+              </label>
+              <label class="flex items-center gap-2 text-sm text-brun-clair px-3 py-2 rounded-xl bg-ivoire border-2 border-brun/10 hover:border-terracotta cursor-pointer">
+                <input type="checkbox" name="varietes" value="hericium" class="accent-terracotta" />
+                <span>Hericium (saisonnier)</span>
+              </label>
+            </div>
+          </div>
+          <div>
+            <label for="gp-volume" class="block text-xs font-semibold uppercase tracking-wider text-brun-clair mb-1">Volume estimé</label>
+            <select id="gp-volume" name="volume" class="w-full px-4 py-3 rounded-xl bg-ivoire border-2 border-brun/10 focus:border-terracotta focus:outline-none text-sm">
+              <option value="">— Sélectionnez —</option>
+              <option value="essai_100_sacs">Commande d'essai (100 sacs)</option>
+              <option value="100_300_sacs">100 à 300 sacs par commande</option>
+              <option value="plus_300_sacs">Plus de 300 sacs par commande</option>
+              <option value="ne_sait_pas">Je ne sais pas encore</option>
+            </select>
+          </div>
+          <div>
+            <label for="gp-postal" class="block text-xs font-semibold uppercase tracking-wider text-brun-clair mb-1">Code postal</label>
+            <input id="gp-postal" name="postal_code" type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" placeholder="42800" class="w-full px-4 py-3 rounded-xl bg-ivoire border-2 border-brun/10 focus:border-terracotta focus:outline-none text-sm" />
+            <p class="text-xs text-brun-clair/70 mt-1">Sert à estimer les frais de transport (facultatif).</p>
+          </div>
+          <Turnstile />
+          <button type="submit" class="justify-self-start inline-flex items-center gap-2 px-6 py-3 rounded-full bg-brun text-ivoire font-semibold hover:brightness-110 transition shadow-sm">
+            Recevoir la grille dès publication →
+          </button>
+          <p class="text-xs text-brun-clair/70 leading-relaxed">
+            En envoyant ce formulaire, vous acceptez que vos données (nom, email, variété, volume, code postal) soient utilisées pour vous transmettre la grille tarifaire et un éventuel suivi commercial. <a href="/mentions-legales" class="underline hover:text-violet-profond">Plus d'infos</a>.
+          </p>
+          <p class="hidden text-sm text-turquoise font-semibold" data-form-success>
+            Merci, votre demande est partie. On vous envoie la grille dès qu'elle est prête.
+          </p>
+          <p class="hidden text-sm text-terracotta font-semibold" data-form-error>
+            Une erreur est survenue. Réessayez, ou écrivez directement à <span class="underline">myconautes &#x40; pm.me</span>.
+          </p>
+        </form>
+      </div>
+    </section>
+      </Fragment>
+    )}
 
     <!-- H2 11 — Certification AB FR-BIO-01 — produits transmissibles en AB à vos clients -->
     <section class="px-6 py-16">
@@ -473,12 +566,18 @@ import agriPleurotePic from "../assets/photos/agri-pleurote.jpg";
       <div class="max-w-3xl mx-auto text-center">
         <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">Devis substrat pleurote pro</span>
         <h2 class="mt-2 text-3xl md:text-4xl text-brun">Demandez un <em class="italic text-terracotta">devis palette</em></h2>
+        {DEVIS_ACTIF ? (
         <p class="mt-4 text-brun-clair leading-relaxed max-w-xl mx-auto">
           Indiquez votre volume cible, votre fréquence, et votre profil (production en cours, projet, diversification). Votre estimation s'affiche tout de suite, et nous allons vous rappeler pour l'ajuster.
         </p>
+        ) : (
+        <p class="mt-4 text-brun-clair leading-relaxed max-w-xl mx-auto">
+          Indiquez votre volume cible, votre fréquence, et votre profil (production en cours, projet, diversification). Réponse rapide, devis adapté, grille tarifaire transmise.
+        </p>
+        )}
         <div class="mt-8 flex flex-wrap justify-center gap-3">
           <a
-            href="#grille-pleurote"
+            href={DEVIS_ACTIF ? "#grille-pleurote" : "/agriculteurs#contact-agri"}
             class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-brun text-ivoire font-semibold hover:brightness-110 transition shadow-sm"
           >
             Demander un devis palette <span aria-hidden="true">→</span>
@@ -504,9 +603,6 @@ import agriPleurotePic from "../assets/photos/agri-pleurote.jpg";
 
 <script>
   import { wireContactForm } from "../scripts/contact-form";
-  import { wireDevisSubstrat } from "../scripts/devis-substrat";
   const form = document.querySelector<HTMLFormElement>("[data-grille-form]");
   if (form) wireContactForm(form, "grille_tarifaire_pleurote");
-  const devis = document.querySelector<HTMLElement>("[data-devis]");
-  if (devis) wireDevisSubstrat(devis, document.querySelector<HTMLElement>("[data-devis-repli]"));
 </script>

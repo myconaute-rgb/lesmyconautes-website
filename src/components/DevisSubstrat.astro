@@ -78,7 +78,7 @@ const boutonLeger =
           <p data-devis-erreur-champ="nom" class="hidden text-sm text-terracotta font-semibold mt-1.5"></p>
         </div>
         <div>
-          <label for="dv-etab" class={libelle}>Structure <span class="normal-case font-normal">(facultatif)</span></label>
+          <label for="dv-etab" class={libelle}>Structure <span class="normal-case font-[400]">(facultatif)</span></label>
           <input id="dv-etab" name="etablissement" type="text" autocomplete="organization" maxlength="200" class={champ} />
           <p data-devis-erreur-champ="etablissement" class="hidden text-sm text-terracotta font-semibold mt-1.5"></p>
         </div>
@@ -98,7 +98,7 @@ const boutonLeger =
         </div>
       </div>
       <div>
-        <label for="dv-msg" class={libelle}>Une question, une précision <span class="normal-case font-normal">(facultatif)</span></label>
+        <label for="dv-msg" class={libelle}>Une question, une précision <span class="normal-case font-[400]">(facultatif)</span></label>
         <textarea id="dv-msg" name="message" rows="3" maxlength="5000" placeholder="Type de production, calendrier, contraintes…" class={`${champ} resize-y`}></textarea>
         <p data-devis-erreur-champ="message" class="hidden text-sm text-terracotta font-semibold mt-1.5"></p>
       </div>
@@ -146,3 +146,9 @@ const boutonLeger =
   <!-- Fin sans code (limite, mail en panne, calcul indisponible) : la demande est partie quand même -->
   <div data-devis-fin class="hidden grid gap-3" role="status"></div>
 </div>
+
+<script>
+  import { wireDevisSubstrat } from "../scripts/devis-substrat";
+  const devis = document.querySelector<HTMLElement>("[data-devis]");
+  if (devis) wireDevisSubstrat(devis, document.querySelector<HTMLElement>("[data-devis-repli]"));
+</script>
