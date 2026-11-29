@@ -41,3 +41,13 @@ Conception : dépôt `claude_code`, `projets/08_editeur_site/rendu/` (07 = migra
   (source des fichiers éditables, règles de chaque champ via `REGLES_DU_TEXTE` de `schema.ts`, liens externes).
 - Tailwind ne lit pas `src/contenu/apercu/` (`@source not`) : un mot du script ne doit pas créer de classe publique.
 - Banc d'essai (Chromium, Beelink) : `scripts/banc-edition/` (`servir.mjs <aperçu> <port>`, puis `essai.mjs`).
+
+## Devis de substrat : interrupteur et exception R92 (Florestan, 29/11/2026)
+- Textes du calculateur en dur (`DevisSubstrat.astro`, `src/scripts/devis-substrat.ts`, blocs `DEVIS_ACTIF` des
+  pages agriculteurs et substrat-pleurote-pro), écrits avant R92 : ils sortent vers `contenu/` dans le lot de ces
+  pages. Les messages construits dans le navigateur demandent un mécanisme que l'éditeur n'a pas encore.
+- `src/config/devis.ts` : fusionné éteint. Le vrai site (branche main) garde les blocs d'avant ; le composant n'y
+  entre même pas (alias `@devis-substrat` → `DevisEteint.astro`). Toute préversion montre le calculateur.
+- Un lot qui migre ces pages migre les DEUX branches de `{DEVIS_ACTIF ? … : …}` tant que l'interrupteur existe ; la
+  preuve « sans effet visible » se fait éteint (construction normale), et allumé avec `DEVIS_APERCU=1`.
+

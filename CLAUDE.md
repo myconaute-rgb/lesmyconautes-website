@@ -24,7 +24,8 @@ scripts/         comparer-html.mjs (preuve « sans effet visible », modes --ape
   nouveau — incident 16/06 : les demandes grille tarifaire/devis à message vide étaient droppées **en
   silence** côté n8n, ~6 semaines de leads perdus (`claude_code/ANTI_BUGS.md` §92). Exceptions décidées par
   Florestan le 28/11/2026 et laissées telles quelles : message obligatoire sur accueil, contact et
-  myconautes ; « Espèces » obligatoire sur agriculteurs.
+  myconautes ; « Espèces » obligatoire sur agriculteurs ; téléphone obligatoire dans le **calculateur de devis**
+  (`DevisSubstrat.astro`), refus montré sous le champ, jamais silencieux, et demande gardée avant le code.
 - **Anti-bot = honeypot + Turnstile uniquement.** Jamais d'heuristique (User-Agent, contenu…) qui peut
   bloquer des humains.
 - **Écriture inclusive maline dès la 1re rédaction** : collectifs et verbes plutôt que doublets, doublets
@@ -39,6 +40,7 @@ repères : `src/contenu/CLAUDE.md`, à lire avant de toucher un composant, `cont
 - **R92** Aucun texte nouveau en dur, nulle part, dès maintenant (décision A). Dans une page migrée : un texte
   se change dans `contenu/`, jamais dans un composant, et un test (« aucun texte en dur ») échoue sinon.
   Dans une page pas encore migrée : on ne déplace rien hors lot, mais tout texte ajouté va dans `contenu/`.
+  Exception (Florestan, 29/11) : le calculateur de devis, voir `src/contenu/CLAUDE.md` § Devis.
 - **R93** Un identifiant (`id`) ne se renomme pas et ne se réutilise pas.
 - **R94** Avant de toucher à la structure d'un bloc : `scripts/editeur-etat.sh` dit s'il y a un brouillon
   ouvert dessus (il lit l'état de l'atelier, `/srv/atelier_site/etat.json`).
