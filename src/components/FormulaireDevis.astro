@@ -1,0 +1,78 @@
+---
+/**
+ * Le formulaire de demande de devis de /agriculteurs (pas 7, lot L6). Deux places, même formulaire : la page quand le
+ * calculateur est éteint, le repli du calculateur quand il est allumé (`repli`).
+ *
+ * Les libellés et l'aide du code postal vivent dans contenu/site/pages/agriculteurs.json (`devis.formulaire`, R4).
+ * Restent ici, verrouillés (R3, R4) : « Envoyer », le consentement, les messages de réussite et d'erreur, les
+ * placeholder, les name, required et pattern. La phrase du repli (calcul indisponible) vit dans partages/devis.json.
+ */
+import HoneypotField from "./HoneypotField.astro";
+import Turnstile from "./Turnstile.astro";
+import { chargerPage, chargerPartage, contexteTexte } from "../contenu/charger.ts";
+import { REGLES } from "../contenu/schema.ts";
+import { rendreTexte } from "../contenu/texte.ts";
+import { repere } from "../contenu/apercu.ts";
+
+interface Props {
+  repli?: boolean;
+}
+const { repli = false } = Astro.props;
+const f = chargerPage("agriculteurs").devis.formulaire;
+const d = chargerPartage("devis");
+const ctx = contexteTexte();
+const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendreTexte(s, regles, ctx);
+const libelle = "block text-xs font-semibold uppercase tracking-wider text-brun mb-1.5";
+const champ = "w-full px-4 py-3.5 rounded-btn bg-ivoire border border-brun/15 focus:border-anis focus:outline-none text-sm";
+/* Le formulaire est sous le bloc agriculteurs-devis (la section de la page) : ses repères partent de /devis/formulaire. */
+const ici = (cle: string) => repere(`/devis/formulaire/${cle}`);
+---
+
+<form class="grid gap-4 bg-creme/60 p-8" data-agri-form>
+  {repli && <p class="text-sm text-brun/80">{d.repli}</p>}
+  <HoneypotField />
+  <div class="grid sm:grid-cols-2 gap-4">
+    <div>
+      <label for="af-name" class={libelle} {...ici("nom")} set:html={html(f.nom, REGLES.libelle)} />
+      <input id="af-name" name="name" type="text" required class={champ} />
+    </div>
+    <div>
+      <label for="af-email" class={libelle} {...ici("email")} set:html={html(f.email, REGLES.libelle)} />
+      <input id="af-email" name="email" type="email" required class={champ} />
+    </div>
+  </div>
+  <div>
+    <label for="af-phone" class={libelle} {...ici("telephone")} set:html={html(f.telephone, REGLES.libelle)} />
+    <input id="af-phone" name="phone" type="tel" class={champ} />
+  </div>
+  <div>
+    <label for="af-postal" class={libelle} {...ici("codePostal")} set:html={html(f.codePostal, REGLES.libelle)} />
+    <input id="af-postal" name="postal_code" type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" placeholder="42800" class={champ} />
+    <p class="text-xs text-brun/60 mt-1.5" {...ici("aideCodePostal")} set:html={html(f.aideCodePostal, REGLES.phrase)} />
+  </div>
+  <div>
+    <label for="af-species" class={libelle} {...ici("especes")} set:html={html(f.especes, REGLES.libelle)} />
+    <input id="af-species" name="species" type="text" required placeholder="Pleurote, éryngii, hericium…" class={champ} />
+  </div>
+  <div>
+    <label for="af-volume" class={libelle} {...ici("volume")} set:html={html(f.volume, REGLES.libelle)} />
+    <input id="af-volume" name="volume" type="text" placeholder="Nombre de sacs · fréquence" class={champ} />
+  </div>
+  <div>
+    <label for="af-msg" class={libelle} {...ici("message")} set:html={html(f.message, REGLES.libelle)} />
+    <textarea id="af-msg" name="message" rows="4" maxlength="5000" placeholder="Type de production, calendrier, contraintes…" class={`${champ} resize-y`}></textarea>
+  </div>
+  {repli ? <div data-turnstile-repli></div> : <Turnstile />}
+  <button type="submit" class="justify-self-start inline-flex items-center px-8 py-4 rounded-btn bg-cacao text-page text-sm font-semibold tracking-wide uppercase hover:bg-cacao/90 transition-colors">
+    Envoyer
+  </button>
+  <p class="text-xs text-brun/60 leading-relaxed">
+    En envoyant ce formulaire, vous acceptez que vos données (nom, email, tél., code postal, espèces et volumes) soient utilisées pour établir un devis. <a href="/mentions-legales" class="underline hover:text-violet">Plus d'infos</a>.
+  </p>
+  <p class="hidden text-sm text-anis font-semibold" data-form-success>
+    Merci, votre demande est partie. On revient vers vous très vite.
+  </p>
+  <p class="hidden text-sm text-terracotta font-semibold" data-form-error>
+    Une erreur est survenue. Réessayez, ou écrivez directement à <span class="underline">myconautes &#x40; pm.me</span>.
+  </p>
+</form>

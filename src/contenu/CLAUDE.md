@@ -43,18 +43,18 @@ Conception : dépôt `claude_code`, `projets/08_editeur_site/rendu/` (07 = migra
 - Banc d'essai (Chromium, Beelink) : `scripts/banc-edition/` (`servir.mjs <aperçu> <port>`, puis `essai.mjs`).
 
 ## Devis de substrat : interrupteur et exception R92 (Florestan, 29/11/2026)
-- Textes du calculateur en dur (`DevisSubstrat.astro`, `src/scripts/devis-substrat.ts`, blocs `DEVIS_ACTIF` des
-  pages agriculteurs et substrat-pleurote-pro), écrits avant R92 : ils sortent vers `contenu/` dans le lot de ces
-  pages. Les messages construits dans le navigateur demandent un mécanisme que l'éditeur n'a pas encore.
+- Gabarit du calculateur : `partages/devis.json` (L6), sans fiche tant qu'il est éteint. Restent en dur : les messages
+  construits dans le navigateur (`devis-substrat.ts`), et les blocs `DEVIS_ACTIF` de substrat-pleurote-pro (lot L8).
 - `src/config/devis.ts` : fusionné éteint. Le vrai site (branche main) garde les blocs d'avant ; le composant n'y
   entre même pas (alias `@devis-substrat` → `DevisEteint.astro`). Toute préversion montre le calculateur.
 - Un lot qui migre ces pages migre les DEUX branches de `{DEVIS_ACTIF ? … : …}` tant que l'interrupteur existe ; la
   preuve « sans effet visible » se fait éteint (construction normale), et allumé avec `DEVIS_APERCU=1`.
 
-## Lots L2 à L5 (pas 4 et 7)
+## Lots L2 à L6 (pas 4 et 7)
 - Pages : blocs par clé (`hero`, `univers`…), paragraphes et boutons à `id` ; `meta` (titre, description) hors fiche (lot T).
 - Un bloc partagé ne porte que les mots communs à ses pages. Un mot propre à une page (intro du contact, appel de /pros) vit dans le
   fichier de la page, sous un bloc `<page>-<bloc>` : un nom de bloc = un fichier (`fiches.mjs` refuse sinon).
 - Formulaires (R4) : seuls les libellés s'éditent ; le périmètre masque leur texte, le reste reste identique.
-- Une section propre à une page reste dans la page (particuliers, pros, myconautes), qui entre dans `COMPOSANTS_MIGRES`.
+- Une section propre à une page reste dans la page (particuliers… agriculteurs), qui entre dans `COMPOSANTS_MIGRES`.
+- Un texte collé à une puce (« • ») ne s'édite pas sur place : dans `contenu/`, sans repère ni fiche (pas 6).
 - `donnees/publiques.json` (verrouillé) : tarifs, mentions. Textes alternatifs dans `contenu/`, hors fiches (pas 5).

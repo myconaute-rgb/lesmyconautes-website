@@ -1,0 +1,364 @@
+{
+  "schema": 1,
+  "type": "page-agriculteurs",
+  "page": "/agriculteurs",
+  "nom": "agriculteurs",
+  "meta": {
+    "titre": "Substrat champignon bio FR-BIO-01 — Producteur Rhône-Alpes | Les Myconautes",
+    "description": "Fournisseur direct de substrat champignon bio en France. Éryngii, hericium, pleurote — bientôt nameko, shiitaké. Certifié FR-BIO-01 par Ecocert. Fabriqué à la commande, à partir de 100 sacs. Devis sur demande."
+  },
+  "haut": {
+    "titre": "Substrat et mycélium *bio*\nprêt à fructifier",
+    "bandeau": {
+      "alt": "Cagette d'eryngii fraîchement récoltés — Les Myconautes"
+    }
+  },
+  "pourquoi": {
+    "titre": "Substrat de champignon certifié FR-BIO-01\n*fabriqué en Rhône-Alpes*",
+    "sousTitre": "pourquoi nous choisir ?",
+    "paragraphes": [
+      {
+        "id": "accessible",
+        "texte": "Après six ans de culture, on a fabriqué notre propre substrat bio **– et on le rend accessible**."
+      },
+      {
+        "id": "francais",
+        "texte": "**Bio français,** cultivé et conditionné dans la Loire, sous le numéro Ecocert FR-BIO-01.250-0043443.2026.003. Vous savez exactement d'où vient votre substrat."
+      },
+      {
+        "id": "direct",
+        "texte": "**Producteur direct :** on le fabrique dans notre atelier, vous ne passez pas par un distributeur."
+      },
+      {
+        "id": "sans-compromis",
+        "texte": "**Bio sans compromis :** tout le cycle est suivi par Ecocert. Nos champignons poussent sans traitement : dans nos salles, on mise sur l'hygiène et le soin plutôt que sur la chimie."
+      }
+    ],
+    "boutons": [
+      {
+        "id": "tarifs",
+        "texte": "Demander nos tarifs",
+        "lien": {
+          "ancre": "contact-agri"
+        }
+      },
+      {
+        "id": "catalogue",
+        "texte": "Voir le catalogue",
+        "lien": {
+          "ancre": "especes"
+        }
+      }
+    ]
+  },
+  "especes": {
+    "titre": "Substrats *prêts à l'emploi*",
+    "sousTitre": "nos substrats",
+    "texte": "Fabriqués dans notre atelier à Rive-de-Gier. Mycélium ensemencé, stérilisé à l'autoclave, prêts à fructifier.",
+    "elements": [
+      {
+        "id": "pleurote",
+        "nom": "Pleurote gris",
+        "latin": "Pleurotus ostreatus",
+        "texte": "Cycle très court, grande tolérance aux aléas de culture. Bonne espèce pour démarrer. Entailler le sac, maintenir humide, ça pousse vite.",
+        "reperes": [
+          {
+            "id": "cycle",
+            "texte": "Cycle très court"
+          },
+          {
+            "id": "tolerance",
+            "texte": "Haute tolérance"
+          },
+          {
+            "id": "atout",
+            "texte": "Variété généreuse"
+          }
+        ],
+        "image": {
+          "alt": "Pleurote en culture sur sac substrat — Les Myconautes"
+        }
+      },
+      {
+        "id": "eryngii",
+        "nom": "Eryngii",
+        "latin": "Pleurotus eryngii",
+        "texte": "Chair ferme rappelant la coquille St-Jacques, conservation longue. Cycle court, tolérance faible. Sensible aux bactéries : salles propres indispensables.",
+        "reperes": [
+          {
+            "id": "cycle",
+            "texte": "Cycle court"
+          },
+          {
+            "id": "tolerance",
+            "texte": "Tolérance faible"
+          },
+          {
+            "id": "atout",
+            "texte": "1 volée principale"
+          }
+        ],
+        "image": {
+          "alt": "Éryngii en culture sur sac substrat — Les Myconautes"
+        }
+      },
+      {
+        "id": "black-pearl",
+        "nom": "Black Pearl",
+        "latin": "Pleurotus ostreatus var. black pearl",
+        "texte": "Pleurote noire à chair dense, parfum naturellement fumé. Cycle court, bonne tolérance — un atout différenciant en restauration et marché.",
+        "reperes": [
+          {
+            "id": "cycle",
+            "texte": "Cycle court"
+          },
+          {
+            "id": "tolerance",
+            "texte": "Tolérance moyenne"
+          },
+          {
+            "id": "atout",
+            "texte": "Parfum fumé"
+          }
+        ],
+        "etiquette": "Bientôt de retour !",
+        "image": {
+          "alt": "Pleurote Black Pearl en culture sur sac substrat — Les Myconautes"
+        }
+      },
+      {
+        "id": "hericium",
+        "nom": "Hericium",
+        "latin": "hericium erinaceus",
+        "texte": "Crinière de lion. Texture de chair de crabe ou de homard, parfum de fruits à coque. Besoin d'air frais, ne tolère pas les espaces confinés.",
+        "reperes": [
+          {
+            "id": "cycle",
+            "texte": "Cycle court"
+          },
+          {
+            "id": "tolerance",
+            "texte": "Tolérance faible"
+          },
+          {
+            "id": "atout",
+            "texte": "2-3 volées chez nous"
+          }
+        ],
+        "etiquette": "Bientôt de retour !",
+        "image": {
+          "alt": "Hericium en culture sur sac substrat — Les Myconautes"
+        }
+      },
+      {
+        "id": "shiitake",
+        "nom": "Shiitaké",
+        "latin": "lentinula edodes",
+        "texte": "Champion des étals : conservation longue, chair moelleuse, parfum boisé, attrait gustatif majeur. Connu des palais du monde entier.",
+        "reperes": [
+          {
+            "id": "cycle",
+            "texte": "Cycle moyen"
+          },
+          {
+            "id": "tolerance",
+            "texte": "Tolérance moyenne"
+          },
+          {
+            "id": "atout",
+            "texte": "Conservation longue"
+          }
+        ],
+        "etiquette": "A venir …",
+        "image": {
+          "alt": "Shiitaké — illustration"
+        }
+      },
+      {
+        "id": "nameko",
+        "nom": "Nameko",
+        "latin": "Pholiota nameko",
+        "texte": "Cycle long : attendre l'apparition des primordias dans le sac avant d'ouvrir. Sensible au CO₂ et aux courants d'air. Salles propres indispensables.",
+        "reperes": [
+          {
+            "id": "cycle",
+            "texte": "Cycle long d'environ 3 semaines"
+          },
+          {
+            "id": "tolerance",
+            "texte": "Tolérance faible"
+          },
+          {
+            "id": "atout",
+            "texte": "Sensible au CO₂"
+          }
+        ],
+        "etiquette": "A venir …",
+        "image": {
+          "alt": "Nameko — illustration"
+        }
+      }
+    ]
+  },
+  "etapes": {
+    "titre": "Du substrat à la *récolte*",
+    "sousTitre": "procédés & expertise",
+    "image": {
+      "alt": "Chariots de substrat en salle d'incubation — Les Myconautes"
+    },
+    "elements": [
+      {
+        "id": "fabrication",
+        "titre": "Fabrication",
+        "texte": "Fabrication et stérilisation par autoclave dans notre atelier. Formulation propre à chaque variété."
+      },
+      {
+        "id": "ensemencement",
+        "titre": "Ensemencement",
+        "texte": "Inoculation avec du mycélium de qualité. Mise en sac stérile dans notre laboratoire."
+      },
+      {
+        "id": "incubation",
+        "titre": "Incubation",
+        "texte": "Le mycélium colonise le substrat. On vous le livre prêt à fructifier."
+      },
+      {
+        "id": "fructification",
+        "titre": "Fructification",
+        "texte": "Chez vous : ouvrez le sac, maintenez l'humidité et l'air frais. C'est à la première volée que le sac donne le plus."
+      }
+    ]
+  },
+  "fiches": {
+    "titre": "Substrat par *espèce*",
+    "sousTitre": "fiches techniques",
+    "texte": "Pages dédiées avec, pour chaque variété : les paramètres de culture, nos repères de récolte, une méthodologie avancée. Bref, le nécessaire pour répondre à vos questions techniques.",
+    "elements": [
+      {
+        "id": "pleurote",
+        "titre": "Substrat de pleurote",
+        "texte": "Souches Karabella, Purati, hybride Eryngii x Ostreatus",
+        "lienTexte": "Voir la fiche",
+        "lien": {
+          "page": "/substrat-pleurote-pro"
+        }
+      },
+      {
+        "id": "eryngii",
+        "titre": "Substrat d'eryngii",
+        "texte": "Gamme premium",
+        "lienTexte": "Voir la fiche",
+        "lien": {
+          "page": "/substrat-eryngii-panicaut"
+        }
+      },
+      {
+        "id": "hericium",
+        "titre": "Substrat d'hericium",
+        "texte": "Gamme premium",
+        "lienTexte": "Voir la fiche",
+        "lien": {
+          "page": "/substrat-hericium-pro"
+        }
+      },
+      {
+        "id": "incube",
+        "titre": "Substrat incubé prêt à fructifier",
+        "texte": "Phase IV active expliquée, gain de temps.",
+        "lienTexte": "Voir la fiche",
+        "lien": {
+          "page": "/substrat-incube-pret-fructifier"
+        }
+      }
+    ]
+  },
+  "formules": {
+    "titre": "De la commande d'essai au *programme*",
+    "sousTitre": "conditionnements professionnels",
+    "elements": [
+      {
+        "id": "essai",
+        "titre": "Commande d'essai",
+        "poids": "dès 100 sacs",
+        "texte": "Pour tester nos sacs dans vos installations, avant de vous engager.",
+        "image": {
+          "alt": "Substrat Commande d'essai — dès 100 sacs"
+        },
+        "bouton": {
+          "texte": "Demander un devis",
+          "lien": {
+            "ancre": "contact-agri"
+          }
+        }
+      },
+      {
+        "id": "programme",
+        "titre": "Programme",
+        "poids": "3 commandes sur 3 mois",
+        "texte": "Notre façon de travailler : un calendrier de livraisons convenu ensemble.",
+        "image": {
+          "alt": "Substrat Programme — 3 commandes sur 3 mois"
+        },
+        "bouton": {
+          "texte": "Demander un devis",
+          "lien": {
+            "ancre": "contact-agri"
+          }
+        }
+      },
+      {
+        "id": "long-cours",
+        "titre": "Au long cours",
+        "poids": "tarif négocié",
+        "texte": "Quand le programme se prolonge au-delà de trois mois.",
+        "image": {
+          "alt": "Substrat Au long cours — tarif négocié"
+        },
+        "bouton": {
+          "texte": "Demander un devis",
+          "lien": {
+            "ancre": "contact-agri"
+          }
+        }
+      }
+    ]
+  },
+  "devis": {
+    "titre": "Des *solutions* adaptées",
+    "sousTitre": "tarifs & conditions de vente",
+    "intro": "Indiquez les variétés et volumes souhaités. Partagez toutes vos questions techniques. Réponse rapide avec proposition adaptée. On fabrique à la commande : comptez au moins 4 semaines entre votre commande et la semaine de départ. Le substrat sert uniquement à produire des champignons frais, il ne se consomme pas. Voir nos [conditions générales de vente du substrat](page:/cgv-substrat-pro).",
+    "formulaire": {
+      "nom": "Nom / structure",
+      "email": "Email",
+      "telephone": "Téléphone",
+      "codePostal": "Code postal",
+      "aideCodePostal": "Sert à estimer les frais de transport (facultatif).",
+      "especes": "Espèces souhaitées",
+      "volume": "Volume estimé",
+      "message": "Détails"
+    }
+  },
+  "question": {
+    "titre": "Une\n*question ?*",
+    "description": "On peut échanger par téléphone, par mail ou de visu sur place, avant de se lancer.",
+    "image": {
+      "alt": "Florestan en salle de culture, un bloc de substrat en fructification dans les mains — Les Myconautes"
+    },
+    "boutons": [
+      {
+        "id": "devis",
+        "texte": "Demander un devis",
+        "lien": {
+          "ancre": "contact-agri"
+        }
+      },
+      {
+        "id": "accueil",
+        "texte": "Retour accueil",
+        "lien": {
+          "page": "/"
+        }
+      }
+    ]
+  }
+}

@@ -226,6 +226,47 @@ export const PageMyconautes = z.object({ schema: z.literal(1), type: z.literal("
   contact: IntroContact,
 }).strict();
 
+/* ── 8. Le lot L6 : la page agriculteurs, et les mots du calculateur de devis ──────── */
+
+/** Une espèce du catalogue substrat : couleur, photo et code de variété restent dans le code (par id). */
+const Espece = z.object({ id: Id, nom: Libelle, latin: Libelle, texte: Phrase,
+  reperes: z.array(z.object({ id: Id, texte: Libelle }).strict()).length(3), etiquette: Libelle.optional(),
+  image: ImageAlt }).strict();
+/** Une formule (commande d'essai, programme, au long cours) : la photo reste dans le code (par id). */
+const Formule = z.object({ id: Id, titre: Libelle, poids: Libelle, texte: Phrase, image: ImageAlt, bouton: Bouton }).strict();
+/** Les libellés du formulaire de devis (R4) : « Envoyer », le consentement et les messages restent dans le code. */
+const FormulaireDevis = z.object({ nom: Libelle, email: Libelle, telephone: Libelle, codePostal: Libelle,
+  aideCodePostal: Phrase, especes: Libelle, volume: Libelle, message: Libelle }).strict();
+
+/** contenu/site/pages/agriculteurs.json — haut, pourquoi nous, espèces, étapes, fiches, formules, devis, « Une question ? ». */
+export const PageAgriculteurs = z.object({ schema: z.literal(1), type: z.literal("page-agriculteurs"),
+  page: z.literal("/agriculteurs"), nom: Libelle, meta: Meta,
+  haut: z.object({ titre: Titre, bandeau: ImageAlt }).strict(),
+  pourquoi: z.object({ ...entete, paragraphes: paragraphes(Paragraphe), boutons: z.array(BoutonId).length(2) }).strict(),
+  especes: z.object({ ...entete, texte: Paragraphe, elements: z.array(Espece).min(1).max(9) }).strict(),
+  etapes: z.object({ ...entete, image: ImageAlt,
+    elements: z.array(z.object({ id: Id, titre: Libelle, texte: Phrase }).strict()).min(1).max(6) }).strict(),
+  fiches: z.object({ ...entete, texte: Paragraphe,
+    elements: z.array(z.object({ id: Id, titre: Libelle, texte: Phrase, lienTexte: Libelle, lien: Lien }).strict()).min(1).max(8) }).strict(),
+  formules: z.object({ ...entete, elements: z.array(Formule).length(3) }).strict(),
+  devis: z.object({ ...entete, intro: Paragraphe, formulaire: FormulaireDevis }).strict(),
+  question: AppelPage,
+}).strict();
+
+/**
+ * contenu/site/partages/devis.json — les mots du gabarit du calculateur (éteint) : sans fiche d'édition tant qu'il
+ * est éteint (rien ne s'y constaterait en ligne). Ses lignes de fiche arrivent avec son ouverture.
+ */
+export const Devis = z.object({ schema: z.literal(1), type: z.literal("devis"), nom: Libelle,
+  intro: Paragraphe, chargement: Libelle, repli: Phrase,
+  demande: z.object({ varietes: Libelle, livraison: Libelle, domicile: Libelle, codePostal: Libelle, retrait: Libelle,
+    rythme: Libelle, rythmes: z.array(z.object({ id: Id, texte: Libelle }).strict()).min(1).max(12),
+    coordonnees: Libelle, nom: Libelle, structure: Libelle, facultatif: Libelle, email: Libelle, aideEmail: Phrase,
+    telephone: Libelle, aideTelephone: Phrase, message: Libelle, envoyer: Libelle }).strict(),
+  code: z.object({ titre: Libelle, libelle: Libelle, confirmer: Libelle, pasRecu: Phrase, renvoyer: Libelle,
+    dernier: Phrase, corriger: Libelle }).strict(),
+}).strict();
+
 /** contenu/donnees/publiques.json — copie de données métier (R98). Verrouillé : hors de l'éditeur jusqu'au pas 8. */
 const Prix = z.string().regex(/^[0-9]+,[0-9]{2}€$/);
 export const Publiques = z.object({ schema: z.literal(1), verrou: z.literal("code"),
@@ -247,6 +288,8 @@ export type PageParticuliers = z.infer<typeof PageParticuliers>;
 export type PagePros = z.infer<typeof PagePros>;
 export type PageMyconautes = z.infer<typeof PageMyconautes>;
 export type AppelPage = z.infer<typeof AppelPage>;
+export type PageAgriculteurs = z.infer<typeof PageAgriculteurs>;
+export type Devis = z.infer<typeof Devis>;
 
 /** Chaque fichier de contenu/ et son schéma. Un fichier absent de cette liste est refusé. */
 export const FICHIERS = {
@@ -262,6 +305,8 @@ export const FICHIERS = {
   "site/pages/particuliers.json": PageParticuliers,
   "site/pages/pros.json": PagePros,
   "site/pages/myconautes.json": PageMyconautes,
+  "site/pages/agriculteurs.json": PageAgriculteurs,
+  "site/partages/devis.json": Devis,
   "donnees/publiques.json": Publiques,
 } as const;
 
