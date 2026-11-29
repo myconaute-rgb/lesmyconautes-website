@@ -267,6 +267,32 @@ export const Devis = z.object({ schema: z.literal(1), type: z.literal("devis"), 
     dernier: Phrase, corriger: Libelle }).strict(),
 }).strict();
 
+/* ── 9. Le lot L7 : l'en-tête et le pied, sur les 15 pages ────────── */
+
+/** Un lien de menu ou de pied : son texte s'édite ; son adresse, non (verrouillée, R57). */
+const LienMenu = z.object({ id: Id, texte: Libelle, lien: Lien }).strict();
+/** Le texte lu par un lecteur d'écran (aria-label) : dans contenu/, hors fiche (comme les textes alternatifs, pas 5). */
+const Aria = texte(REGLES.alt);
+
+/** contenu/site/partages/entete.json — le haut de page des 15 pages. Le menu mobile relit les mêmes mots. */
+export const Entete = z.object({ schema: z.literal(1), type: z.literal("entete"), nom: Libelle,
+  logo: z.object({ alt: Alt, lienAccueil: Aria }).strict(),
+  menu: z.array(LienMenu).min(1).max(6),
+  commander: Bouton,
+  mobile: z.object({ ouvrir: Aria, fermer: Aria }).strict(),
+}).strict();
+
+/** Une colonne du pied : un titre et ses liens. La classe des liens vient du composant (par colonne). */
+const ColonnePied = z.object({ titre: Libelle, liens: z.array(LienMenu).min(1).max(6) }).strict();
+/** contenu/site/partages/pied.json — le bas de page des 15 pages. « © année … SCEA … » reste dans le code (R3). */
+export const Pied = z.object({ schema: z.literal(1), type: z.literal("pied"), nom: Libelle,
+  logo: ImageAlt,
+  texte: Paragraphe,
+  jeSuis: ColonnePied, jeCommande: ColonnePied, jExplore: ColonnePied,
+  // Les liens vers les pages légales : leur texte dans contenu/, sans fiche (pages verrouillées, R3).
+  legal: z.array(LienMenu).length(4),
+}).strict();
+
 /** contenu/donnees/publiques.json — copie de données métier (R98). Verrouillé : hors de l'éditeur jusqu'au pas 8. */
 const Prix = z.string().regex(/^[0-9]+,[0-9]{2}€$/);
 export const Publiques = z.object({ schema: z.literal(1), verrou: z.literal("code"),
@@ -290,6 +316,8 @@ export type PageMyconautes = z.infer<typeof PageMyconautes>;
 export type AppelPage = z.infer<typeof AppelPage>;
 export type PageAgriculteurs = z.infer<typeof PageAgriculteurs>;
 export type Devis = z.infer<typeof Devis>;
+export type Entete = z.infer<typeof Entete>;
+export type Pied = z.infer<typeof Pied>;
 
 /** Chaque fichier de contenu/ et son schéma. Un fichier absent de cette liste est refusé. */
 export const FICHIERS = {
@@ -307,6 +335,8 @@ export const FICHIERS = {
   "site/pages/myconautes.json": PageMyconautes,
   "site/pages/agriculteurs.json": PageAgriculteurs,
   "site/partages/devis.json": Devis,
+  "site/partages/entete.json": Entete,
+  "site/partages/pied.json": Pied,
   "donnees/publiques.json": Publiques,
 } as const;
 

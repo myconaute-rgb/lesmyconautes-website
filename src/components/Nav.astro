@@ -4,25 +4,33 @@
  * Identique sur toutes les pages : logo rond seul (sans « Les Myconautes »
  * en toutes lettres), onglets Particuliers · Pros · Agriculteurs · Myconautes,
  * bouton Commander violet. La classe theme-refonte scope les règles typo DA.
+ *
+ * Éditeur du site, lot L7 : les mots vivent dans contenu/site/partages/entete.json (règle R92). Les liens ne
+ * s'éditent pas (R57). Le menu est écrit deux fois (bureau, téléphone) : le repère d'un champ est sur le menu de
+ * bureau seulement, le menu du téléphone relit le même texte sans repère (jamais deux fois un data-champ par page).
+ * Le texte alternatif et les textes pour lecteur d'écran sont dans contenu/, hors fiche (pas 5).
  */
 import { Image } from "astro:assets";
 import emblemePic from "../assets/logos/embleme-myconautes.png";
+import { chargerPartage, contexteTexte } from "../contenu/charger.ts";
+import { REGLES } from "../contenu/schema.ts";
+import { rendreTexte } from "../contenu/texte.ts";
+import { adresse } from "../contenu/liens.ts";
+import { repere, repereBloc } from "../contenu/apercu.ts";
 
-const links = [
-  { href: "/particuliers", label: "Particuliers" },
-  { href: "/pros", label: "Pros" },
-  { href: "/agriculteurs", label: "Agriculteurs" },
-  { href: "/myconautes", label: "Myconautes" },
-];
-const orderHref = "https://www.pourdebon.com/les-myconautes-s1527";
+const e = chargerPartage("entete");
+const ctx = contexteTexte();
+const libelle = (s: string) => rendreTexte(s, REGLES.libelle, ctx);
+const orderHref = adresse(e.commander.lien);
+const fichier = "site/partages/entete.json";
 ---
 
-<nav class="theme-refonte sticky top-0 z-50 bg-page/95 backdrop-blur-sm font-body">
+<nav class="theme-refonte sticky top-0 z-50 bg-page/95 backdrop-blur-sm font-body" {...repereBloc("entete", fichier)}>
   <div class="max-w-7xl mx-auto px-6 md:px-10 h-20 flex items-center justify-between">
-    <a href="/" class="flex items-center text-brun" aria-label="Les Myconautes — accueil">
+    <a href="/" class="flex items-center text-brun" aria-label={e.logo.lienAccueil}>
       <Image
         src={emblemePic}
-        alt="Les Myconautes"
+        alt={e.logo.alt}
         loading="eager"
         widths={[56, 112, 168]}
         sizes="56px"
@@ -32,11 +40,9 @@ const orderHref = "https://www.pourdebon.com/les-myconautes-s1527";
     </a>
 
     <ul class="hidden md:flex items-center gap-10">
-      {links.map((l) => (
+      {e.menu.map((l) => (
         <li>
-          <a href={l.href} class="font-body text-sm font-medium tracking-wide uppercase text-brun hover:text-violet transition-colors">
-            {l.label}
-          </a>
+          <a href={adresse(l.lien)} class="font-body text-sm font-medium tracking-wide uppercase text-brun hover:text-violet transition-colors" {...repere(`/menu/@${l.id}/texte`)} set:html={libelle(l.texte)} />
         </li>
       ))}
       <li>
@@ -45,16 +51,16 @@ const orderHref = "https://www.pourdebon.com/les-myconautes-s1527";
           target="_blank"
           rel="noopener"
           class="inline-flex items-center px-6 py-3 rounded-btn bg-violet text-page font-body text-sm font-semibold tracking-wide uppercase hover:bg-violet/90 transition-colors"
-        >
-          Commander
-        </a>
+          {...repere("/commander/texte")}
+          set:html={libelle(e.commander.texte)}
+        />
       </li>
     </ul>
 
     <button
       type="button"
       class="md:hidden p-2 -mr-2 text-brun"
-      aria-label="Ouvrir le menu"
+      aria-label={e.mobile.ouvrir}
       data-mobile-toggle
     >
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -67,28 +73,28 @@ const orderHref = "https://www.pourdebon.com/les-myconautes-s1527";
 <div
   class="theme-refonte md:hidden fixed inset-0 z-[60] bg-page flex-col items-center justify-center gap-6 hidden font-body"
   data-mobile-menu
+  {...repereBloc("entete-mobile", fichier)}
 >
   <button
     type="button"
     class="absolute top-4 right-4 p-2 text-brun"
-    aria-label="Fermer le menu"
+    aria-label={e.mobile.fermer}
     data-mobile-close
   >
     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
       <path d="M6 6l12 12M6 18L18 6" />
     </svg>
   </button>
-  {links.map((l) => (
-    <a href={l.href} class="font-title text-3xl text-violet uppercase">{l.label}</a>
+  {e.menu.map((l) => (
+    <a href={adresse(l.lien)} class="font-title text-3xl text-violet uppercase" set:html={libelle(l.texte)} />
   ))}
   <a
     href={orderHref}
     target="_blank"
     rel="noopener"
     class="mt-4 px-8 py-4 rounded-btn bg-violet text-page font-body text-sm font-semibold tracking-wide uppercase"
-  >
-    Commander
-  </a>
+    set:html={libelle(e.commander.texte)}
+  />
 </div>
 
 <script>

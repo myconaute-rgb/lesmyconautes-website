@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "type": "pied",
+  "nom": "pied",
+  "logo": {
+    "alt": "Les Myconautes"
+  },
+  "texte": "Champignonnière artisanale certifiée bio. Champignons cultivés, récoltés à la main et conditionnés à Rive-de-Gier (Loire). Producteur direct, sans intermédiaire.",
+  "jeSuis": {
+    "titre": "Je suis ?",
+    "liens": [
+      {
+        "id": "particulier",
+        "texte": "Particulier",
+        "lien": {
+          "page": "/particuliers"
+        }
+      },
+      {
+        "id": "pro",
+        "texte": "Pro",
+        "lien": {
+          "page": "/pros"
+        }
+      },
+      {
+        "id": "agriculteur",
+        "texte": "Agriculteur",
+        "lien": {
+          "page": "/agriculteurs"
+        }
+      },
+      {
+        "id": "myconaute",
+        "texte": "Myconaute",
+        "lien": {
+          "page": "/myconautes"
+        }
+      }
+    ]
+  },
+  "jeCommande": {
+    "titre": "Je commande :",
+    "liens": [
+      {
+        "id": "pour-de-bon",
+        "texte": "Pour de Bon",
+        "lien": {
+          "externe": "pour-de-bon"
+        }
+      },
+      {
+        "id": "contact",
+        "texte": "Contact",
+        "lien": {
+          "page": "/contact"
+        }
+      }
+    ]
+  },
+  "jExplore": {
+    "titre": "J'explore :",
+    "liens": [
+      {
+        "id": "instagram",
+        "texte": "Instagram",
+        "lien": {
+          "externe": "instagram"
+        }
+      },
+      {
+        "id": "facebook",
+        "texte": "Facebook",
+        "lien": {
+          "externe": "facebook"
+        }
+      }
+    ]
+  },
+  "legal": [
+    {
+      "id": "mentions-legales",
+      "texte": "Mentions légales",
+      "lien": {
+        "page": "/mentions-legales"
+      }
+    },
+    {
+      "id": "confidentialite",
+      "texte": "Confidentialité",
+      "lien": {
+        "page": "/politique-confidentialite"
+      }
+    },
+    {
+      "id": "cgv",
+      "texte": "CGV",
+      "lien": {
+        "page": "/cgv"
+      }
+    },
+    {
+      "id": "cgv-substrat-pro",
+      "texte": "CGV substrat pro",
+      "lien": {
+        "page": "/cgv-substrat-pro"
+      }
+    }
+  ]
+}

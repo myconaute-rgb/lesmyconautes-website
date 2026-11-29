@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "type": "entete",
+  "nom": "entete",
+  "logo": {
+    "alt": "Les Myconautes",
+    "lienAccueil": "Les Myconautes — accueil"
+  },
+  "menu": [
+    {
+      "id": "particuliers",
+      "texte": "Particuliers",
+      "lien": {
+        "page": "/particuliers"
+      }
+    },
+    {
+      "id": "pros",
+      "texte": "Pros",
+      "lien": {
+        "page": "/pros"
+      }
+    },
+    {
+      "id": "agriculteurs",
+      "texte": "Agriculteurs",
+      "lien": {
+        "page": "/agriculteurs"
+      }
+    },
+    {
+      "id": "myconautes",
+      "texte": "Myconautes",
+      "lien": {
+        "page": "/myconautes"
+      }
+    }
+  ],
+  "commander": {
+    "texte": "Commander",
+    "lien": {
+      "externe": "pour-de-bon"
+    }
+  },
+  "mobile": {
+    "ouvrir": "Ouvrir le menu",
+    "fermer": "Fermer le menu"
+  }
+}

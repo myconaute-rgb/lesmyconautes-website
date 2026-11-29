@@ -76,6 +76,9 @@ const COMPOSANTS_MIGRES = [
     "Vos coordonnées et votre demande servent à vous envoyer votre estimation et à vous rappeler pour la préciser.",
     "Vos données .", "Un code à 6 chiffres vient de partir à .", "Il est valable jusqu'à .",
   ] },
+  // Lot L7 : contenu/site/partages/{entete,pied}.json, sur les 15 pages. Verrouillé (R3) : la ligne « © … SCEA … ».
+  { fichier: "src/components/Nav.astro", verrouilles: [] },
+  { fichier: "src/components/Footer.astro", verrouilles: ["© Les Myconautes - SCEA GRANGE CHAMPIGNONS"] },
   { fichier: "src/pages/myconautes.astro", verrouilles: [   // données structurées (R6, R63)
     "À propos — Champignonnière artisanale FR-BIO-01",
     "Champignonnière artisanale fondée en 2015 à Rive-de-Gier (Loire). Producteur direct certifié FR-BIO-01, variétés exotiques bio.",
