@@ -11,6 +11,8 @@
  */
 
 import type { NomCadre } from "./cadres.ts";
+import { BLOCS, reglagesSur, type DeclListe } from "./blocs.ts";
+import { LISTE_DU_REGLAGE, NOMS_DES_CRANS, NOM_DU_REGLAGE, type Reglage } from "./formes.ts";
 
 /** Un champ tel qu'Aline le voit. */
 export type ChampEdition = {
@@ -38,7 +40,61 @@ export type FicheEdition = {
   champs: Record<string, ChampEdition>;
   /** Pas 5 : les images du fichier, par chemin de fiche (« univers.cartes[].image.fichier »). */
   images?: Record<string, ImageEdition>;
+  /** Pas 6 : la forme et les listes de chaque bloc du fichier (data-bloc → ce qu'on y règle), tirées de blocs.ts. */
+  formes?: Record<string, FormeEdition>;
 };
+
+/** Pas 6 : un réglage tel qu'Aline le voit. `actuel` : le cran d'aujourd'hui, page par page (absent : aucun cran). */
+export type ReglageEdition = { nom: string; crans: { cle: string; nom: string }[]; actuel: Record<string, string> };
+/** Pas 6 : ce qu'on fait d'un bloc (brief 17 § 4.4 à § 4.9). */
+export type FormeEdition = {
+  /** Le chemin du bloc dans son fichier ("" : le fichier entier, un bloc partagé). La forme est sous `<chemin>/forme`. */
+  chemin: string;
+  pages: string[];
+  /** Un bloc partagé : « partout » (le fichier partagé) ou « seulement ici » (`/ici/<bloc>` du fichier de la page). */
+  partage: boolean;
+  /** R50 : premier bloc de ces pages (ni masqué). R59 : un formulaire (masquer demande une confirmation). */
+  premier: string[];
+  formulaire: boolean;
+  /** R30 : le titre garde sa couleur quel que soit l'accent. */
+  sansAccent: boolean;
+  /** Un bloc de page se masque (`<chemin>/masque`) ; un bloc partagé, seulement ici (`/ici/<bloc>/masque`). */
+  masquable: boolean;
+  reglages: Record<string, ReglageEdition>;
+  /** Les listes (clé de fiche → ce qu'on en fait). Leur ordre se change toujours. */
+  listes: Record<string, DeclListe>;
+};
+
+/** La section `formes` d'une fiche : chaque bloc de blocs.ts qui vit dans ce fichier. */
+export function formesDuFichier(fichier: string): Record<string, FormeEdition> | undefined {
+  const out: Record<string, FormeEdition> = {};
+  for (const [nom, d] of Object.entries(BLOCS)) {
+    if (d.fichier !== fichier) continue;
+    const reglages: Record<string, ReglageEdition> = {};
+    for (const page of d.pages) {
+      for (const [r, decl] of Object.entries(reglagesSur(nom, page)) as [Reglage, { actuel?: string }][]) {
+        const e = (reglages[r] ??= {
+          nom: NOM_DU_REGLAGE[r],
+          crans: Object.keys(LISTE_DU_REGLAGE[r]).map((cle) => ({ cle, nom: NOMS_DES_CRANS[r][cle] })),
+          actuel: {},
+        });
+        if (decl.actuel) e.actuel[page] = decl.actuel;
+      }
+    }
+    out[nom] = {
+      chemin: d.chemin, pages: d.pages, partage: !!d.partage, premier: d.premier ?? [], formulaire: !!d.formulaire,
+      sansAccent: !!d.sansAccent, masquable: d.pages.some((p) => !d.premier?.includes(p)), reglages, listes: d.listes ?? {},
+    };
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
+/**
+ * Les bandeaux de haut de page, relevés dans le site construit le 29/11/2026 (accueil, particuliers, pros, agriculteurs,
+ * myconautes) : 1 440 × 384 en vue ordinateur (1 440 × 900), 390 × 256 en vue téléphone (390 × 844).
+ * À relever de nouveau si la hauteur d'un bandeau change dans un composant.
+ */
+export const FENETRES_BANDEAU = { ordinateur: 1440 / 384, telephone: 390 / 256 } as const;
 
 /** Une image telle qu'Aline la voit : son cadre dit ce que l'atelier en fait (src/contenu/cadres.ts). */
 export type ImageEdition = {
@@ -49,6 +105,8 @@ export type ImageEdition = {
   commune?: boolean;
   /** R49 : l'image contient du texte (adresse, horaires) : le dire à cet endroit. */
   texteDansImage?: boolean;
+  /** Pas 6 (brief 17 § 4.3) : les rapports largeur / hauteur affichés à 1 440 et 390 px (object-cover), pour les deux fenêtres du panneau. */
+  fenetres?: { ordinateur: number; telephone: number };
   /** Le format (largeur / hauteur) d'un cadre « demi-page » : celui de l'image d'aujourd'hui (brief 16 § 4.3). */
   format?: number;
   /** L'aplat d'un visuel détouré à cet endroit (R42 : un autre fond est signalé, avec les deux couleurs). */
@@ -121,7 +179,7 @@ export const FICHES: Record<string, FicheEdition> = {
     },
     images: {
       "univers.cartes[].image.fichier": { libelle: "Photo de la carte", cadre: "carre" },
-      "hero.bandeau.fichier": { libelle: "Bandeau photo", cadre: "bandeau" },
+      "hero.bandeau.fichier": { libelle: "Bandeau photo", cadre: "bandeau", fenetres: FENETRES_BANDEAU },
       "explorateurs.image.fichier": { libelle: "Photo du bloc", cadre: "demi-page", format: 1440 / 1600 },
       "hero.visuel.fichier": { libelle: "Visuel détouré (cagette)", cadre: "detoure-large", aide: DETOURE, aplat: "#fffaf1" },
     },
@@ -263,7 +321,7 @@ export const FICHES: Record<string, FicheEdition> = {
       "culture.image.alt": { libelle: "Texte du visuel", aide: ALT, confort: 120, attribut: "alt" },
     },
     images: {
-      "haut.bandeau.fichier": { libelle: "Bandeau photo", cadre: "bandeau" },
+      "haut.bandeau.fichier": { libelle: "Bandeau photo", cadre: "bandeau", fenetres: FENETRES_BANDEAU },
       "offre.cartes[].image.fichier": { libelle: "Visuel détouré de la carte", cadre: "detoure-carre", aide: DETOURE, aplat: "#fffaf1" },
       "culture.image.fichier": { libelle: "Visuel détouré de la culture", cadre: "detoure-carre", aide: DETOURE, aplat: "#87b800" },
       "culture.conseils[].picto.fichier": { libelle: "Picto du conseil", cadre: "picto", aide: PICTO },
@@ -300,7 +358,7 @@ export const FICHES: Record<string, FicheEdition> = {
       "envieDeGouter.image.alt": { libelle: "Texte de la photo", aide: ALT, confort: 120, attribut: "alt" },
     },
     images: {
-      "haut.bandeau.fichier": { libelle: "Bandeau photo", cadre: "bandeau" },
+      "haut.bandeau.fichier": { libelle: "Bandeau photo", cadre: "bandeau", fenetres: FENETRES_BANDEAU },
       "envieDeGouter.image.fichier": { libelle: "Photo de « Envie de goûter ? »", cadre: "demi-page", format: 1800 / 1260 },
       "avantages.elements[].picto.fichier": { libelle: "Picto de l'avantage", cadre: "picto", aide: PICTO },
       "conseils.elements[].picto.fichier": { libelle: "Picto du conseil", cadre: "picto", aide: PICTO },
@@ -365,7 +423,7 @@ export const FICHES: Record<string, FicheEdition> = {
       "question.image.alt": { libelle: "Texte de la photo", aide: ALT, confort: 140, attribut: "alt" },
     },
     images: {
-      "haut.bandeau.fichier": { libelle: "Bandeau photo", cadre: "bandeau" },
+      "haut.bandeau.fichier": { libelle: "Bandeau photo", cadre: "bandeau", fenetres: FENETRES_BANDEAU },
       "especes.elements[].image.fichier": { libelle: "Photo de l'espèce", cadre: "espece" },
       "etapes.image.fichier": { libelle: "Photo des étapes", cadre: "demi-page", format: 1280 / 896 },
       "formules.elements[].image.fichier": { libelle: "Photo de la formule", cadre: "carre" },
@@ -400,7 +458,7 @@ export const FICHES: Record<string, FicheEdition> = {
       "aventure.image.alt": { libelle: "Texte de la photo", aide: ALT, confort: 120, attribut: "alt" },
     },
     images: {
-      "haut.bandeau.fichier": { libelle: "Bandeau photo", cadre: "bandeau" },
+      "haut.bandeau.fichier": { libelle: "Bandeau photo", cadre: "bandeau", fenetres: FENETRES_BANDEAU },
       "aventure.image.fichier": { libelle: "Photo de l'aventure", cadre: "demi-page", format: 1440 / 1600 },
       "valeurs.elements[].picto.fichier": { libelle: "Picto de la valeur", cadre: "picto", aide: PICTO },
     },
@@ -434,3 +492,9 @@ export const FICHES: Record<string, FicheEdition> = {
     },
   },
 };
+
+// Pas 6 : chaque fiche reçoit la forme de ses blocs (blocs.ts : une seule table pour le composant, la fiche, champ.mjs).
+for (const fiche of Object.values(FICHES)) {
+  const formes = formesDuFichier(fiche.fichier);
+  if (formes) fiche.formes = formes;
+}

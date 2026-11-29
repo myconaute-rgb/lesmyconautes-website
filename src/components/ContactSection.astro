@@ -25,6 +25,8 @@ import { chargerPage, chargerPartage, contexteTexte } from "../contenu/charger.t
 import { REGLES } from "../contenu/schema.ts";
 import { rendreTexte } from "../contenu/texte.ts";
 import { repere, repereBloc } from "../contenu/apercu.ts";
+import { formeDe } from "../contenu/forme.ts";
+import { classes } from "../contenu/formes.ts";
 
 interface Props {
   formType: ContactFormType;
@@ -38,11 +40,15 @@ interface Props {
   headingLevel?: "h1" | "h2";
 }
 const { formType, introDe, intro, messageRequired = false, scriptTone = "violet", headingLevel = "h2" } = Astro.props;
-const scriptColor = scriptTone === "anis" ? "text-anis" : "text-violet";
+// Pas 6 : la forme du bloc (src/contenu/blocs.ts, « contact »). Masqué (R59, confirmation dans l'app) : un <div hidden>,
+// le script du formulaire reste (le composant est rendu), il ne trouve aucun formulaire.
+const fo = formeDe("contact", Astro.url);
+const scriptColor = fo.sousTitre(scriptTone === "anis" ? "text-anis" : "text-violet");
 const Heading = headingLevel;
 
 const c = chargerPartage("contact");
-const contactDemiPagePic = await imageDe(c.image.fichier);
+// Un bloc masqué n'importe aucune image (elle partirait telle quelle dans le site).
+const contactDemiPagePic = fo.masque ? null : await imageDe(c.image.fichier);
 const f = c.formulaire;
 const ctx = contexteTexte();
 const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendreTexte(s, regles, ctx);
@@ -53,12 +59,13 @@ const titre = "\n        " + html(c.titre, REGLES.titre) + "\n      ";
 const classeLibelle = "block text-xs font-semibold uppercase tracking-wider text-brun mb-1.5";
 ---
 
-<section id="contact" class="px-6 md:px-10 py-14 md:py-20 font-body" {...repereBloc("contact", "site/partages/contact.json")}>
+{fo.masque ? <div hidden {...repereBloc("contact", "site/partages/contact.json")}></div> : (
+<section id="contact" class={classes("px-6 md:px-10", fo.classe("bloc.espacement"), "font-body")} {...repereBloc("contact", "site/partages/contact.json")}>
   <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-12 lg:gap-20">
     <div>
-      <Heading class="font-title text-[clamp(2.2rem,5vw,4rem)] leading-[1.02] text-cacao" {...repere("/titre")} set:html={titre} />
+      <Heading class={classes("font-title", fo.classe("titre.taille"), "leading-[1.02]", fo.classe("titre.couleur"))} {...repere("/titre")} set:html={titre} />
       {c.sousTitre && (
-        <p class={`script-sub text-[clamp(1.6rem,3vw,2.2rem)] ${scriptColor}`} {...repere("/sousTitre")} set:html={html(c.sousTitre, REGLES.script)} />
+        <p class={classes("script-sub", fo.classe("sousTitre.taille"), scriptColor)} {...repere("/sousTitre")} set:html={html(c.sousTitre, REGLES.script)} />
       )}
       {introPage !== null ? (
         <p class="mt-8 text-brun leading-relaxed" {...repereBloc(`${introDe}-contact`, `site/pages/${introDe}.json`)} {...repere("/contact/intro")} set:html={html(introPage, REGLES.paragraphe)} />
@@ -130,6 +137,7 @@ const classeLibelle = "block text-xs font-semibold uppercase tracking-wider text
     </div>
   </div>
 </section>
+)}
 
 <script>
   import { wireContactForm, type ContactFormType } from "../scripts/contact-form";

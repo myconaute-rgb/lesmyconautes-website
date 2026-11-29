@@ -16,6 +16,8 @@ import { REGLES, type AppelPage } from "../contenu/schema.ts";
 import { rendreTexte } from "../contenu/texte.ts";
 import { repere, repereBloc } from "../contenu/apercu.ts";
 import { adresse, sortant } from "../contenu/liens.ts";
+import { formeDe } from "../contenu/forme.ts";
+import { classes } from "../contenu/formes.ts";
 
 interface Props {
   /** Cible du second bouton, si la page en veut une autre (ex. « #contact »). */
@@ -31,8 +33,12 @@ const { cibleEcrire, depuis } = Astro.props;
 const a = depuis?.appel ?? chargerPartage("envie-de-gouter");
 const bloc = depuis ? repereBloc(depuis.bloc, depuis.fichier) : repereBloc("envie-de-gouter", "site/partages/envie-de-gouter.json");
 const ici = depuis?.chemin ?? "";
+// Pas 6 : la forme du bloc (src/contenu/blocs.ts : « envie-de-gouter », ou celui de la page, « pros-envie-de-gouter »…).
+const nomBloc = depuis?.bloc ?? "envie-de-gouter";
+const f = formeDe(nomBloc, Astro.url);
+// Un bloc masqué n'importe aucune image (elle partirait telle quelle dans le site).
+const photo = f.masque ? null : await imageDe(a.image.fichier);
 // Pas 5 (I4) : la photo vient du contenu (le fichier partagé, ou celui de la page).
-const photo = await imageDe(a.image.fichier);
 const ctx = contexteTexte();
 const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendreTexte(s, regles, ctx);
 const [primaire, secondaire] = a.boutons;
@@ -40,6 +46,7 @@ const hrefPrimaire = adresse(primaire.lien);
 const hrefSecondaire = cibleEcrire ?? adresse(secondaire.lien);
 ---
 
+{f.masque ? <div hidden {...bloc}></div> : (
 <section class="bg-page font-body" {...bloc}>
   <div class="grid md:grid-cols-2 items-center">
     <div class="relative min-h-[300px] md:min-h-[460px]">
@@ -56,10 +63,10 @@ const hrefSecondaire = cibleEcrire ?? adresse(secondaire.lien);
       />
     </div>
     <!-- Patch DA 25/07 : texte aligné à gauche du cadre (était à droite). -->
-    <div class="px-8 md:px-16 py-12 md:py-16 md:text-left">
-      <h2 class="font-title text-[clamp(2.4rem,5.5vw,4.5rem)] leading-[1.02] text-violet" {...repere(`${ici}/titre`)} set:html={html(a.titre, REGLES.titre)} />
-      <p class="mt-6 text-brun leading-relaxed max-w-md" {...repere(`${ici}/description`)} set:html={html(a.description, REGLES.phrase)} />
-      <div class="mt-10 flex flex-wrap md:justify-start gap-4">
+    <div class={classes("px-8 md:px-16 py-12 md:py-16", f.classe("texte.alignement"))}>
+      <h2 class={classes("font-title", f.classe("titre.taille"), "leading-[1.02]", f.classe("titre.couleur"))} {...repere(`${ici}/titre`)} set:html={html(a.titre, REGLES.titre)} />
+      <p class={classes("mt-6 text-brun leading-relaxed", f.classe("texte.largeur"))} {...repere(`${ici}/description`)} set:html={html(a.description, REGLES.phrase)} />
+      <div class={classes("mt-10 flex flex-wrap", f.classe("boutons.alignement"), "gap-4")}>
         <a
           href={hrefPrimaire}
           {...sortant(hrefPrimaire)}
@@ -78,3 +85,4 @@ const hrefSecondaire = cibleEcrire ?? adresse(secondaire.lien);
     </div>
   </div>
 </section>
+)}

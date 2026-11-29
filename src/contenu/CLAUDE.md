@@ -10,16 +10,14 @@ Conception : dépôt `claude_code`, `projets/08_editeur_site/rendu/` (07 = migra
 3. `npm run verifier` vert. Chaque composant migré entre dans `COMPOSANTS_MIGRES` (`scripts/verifier.mjs`).
 4. Captures sur le serveur de secours : 15 pages en 1 440 et 390 px, mouvement réduit, 0 pixel d'écart.
 5. Avant et après la fusion : `npm run photo-en-ligne -- https://lesmyconautes.fr <dist> <dossier>`, puis
-   `npm run comparer` entre les deux photos. Le script défait la protection des adresses mail de Cloudflare
-   (domaine de production seulement, clé tirée au hasard à chaque visite).
+   `npm run comparer` entre les deux photos (le script défait la protection des adresses mail de Cloudflare).
 
 ## Repères
-- `texte.ts` est la seule fonction texte → HTML ; les classes des balises viennent du composant.
+- `texte.ts` est la seule fonction texte → HTML ; les classes des balises viennent du composant ; les blancs d'avant restent.
 - `schema.ts` : `REGLES` sert au schéma et au rendu ; `FICHIERS` liste chaque fichier de `contenu/` (inconnu : arrêt).
 - Une page pas encore migrée passe toujours ses différences en paramètres au bloc partagé déjà migré (K15).
-- Les blancs du HTML d'avant se reproduisent tels quels (exemple : la réponse de `FaqCommune`).
-- La migration ne corrige rien : fautes, doublons, code mort viennent après, à part.
-- Tailwind ne lit pas `contenu/` (`@source not` dans `global.css`) : ne jamais retirer cette ligne. JSON : R97, vérifié.
+- La migration ne corrige rien : fautes, doublons, code mort viennent après, à part. Texte écrit deux fois : repère sur le premier.
+- Tailwind ne lit pas `contenu/` (`@source not`, `global.css`) : ne jamais retirer cette ligne. JSON : R97, vérifié.
 
 ## L'aperçu de l'éditeur (pas 2)
 - `APERCU_BASE=/site/apercu/ npm run build` : même construction, plus les repères (`apercu.ts` : `repere`,
@@ -50,11 +48,13 @@ Conception : dépôt `claude_code`, `projets/08_editeur_site/rendu/` (07 = migra
 - Un bloc partagé ne porte que les mots communs à ses pages. Un mot propre à une page (intro du contact, appel de /pros) vit dans le
   fichier de la page, sous un bloc `<page>-<bloc>` : un nom de bloc = un fichier (`fiches.mjs` refuse sinon).
 - Formulaires (R4) : seuls les libellés s'éditent. Une section propre à une page reste dans la page (`COMPOSANTS_MIGRES`).
-- Texte écrit deux fois (menu) : repère sur le premier. Collé à une puce : sans repère. `publiques.json` : verrouillé.
+
+## La forme et la structure (pas 6, brief rendu/17)
+- `blocs.ts` (réglages, `defaut` = classe d'avant, `actuel`, listes) : lu par `formeDe` (forme.ts), la fiche, champ-structure.mjs.
+- Absent ou cran actuel choisi = classe d'avant (`classe()`, formes.ts). Masqué : `<div hidden>` avec son repère, aucune image importée.
+- Règles entre fichiers (R29 à R31, R50, R51, R54, R56) : `regles-forme.ts`, à chaque construction. Preuve : `scripts/formes-essai.mjs`.
 
 ## Les images (pas 5, brief rendu/16)
-- `contenu/` : `{ fichier: "photos/x.jpg", alt }`, picto décoratif `{ fichier }` (R45) ; le composant lit `imageDe(fichier)`.
-  Le glob d'`images.ts` exclut nommément les fichiers non affichés (sinon ils entrent dans `dist`) ; `verifier` le contrôle.
-- Fiche `images` : cadre (`cadres.ts`), `format` d'une demi-page, `aplat` d'un détouré, `commune` (R48). Alt : `attribut: "alt"`.
-  Une image partagée par deux pages : une entrée par page (bandeaux). Un picto en couleur (drapeau) : sans repère (R44).
-- `scripts/image.mjs` (sharp) remplace `prep_assets_v5/v6.py` ; `node scripts/image-essai.mjs` le compare aux vagues v5 et v6.
+- `{ fichier: "photos/x.jpg", alt }`, picto `{ fichier }` (R45), lu par `imageDe` ; le glob exclut les fichiers non affichés.
+- Fiche `images` : cadre, `format`, `aplat`, `commune` (R48) ; alt : `attribut: "alt"` ; bandeau : une entrée par page.
+- `scripts/image.mjs` (sharp) remplace `prep_assets_v5/v6.py`, comparé par `node scripts/image-essai.mjs`.

@@ -12,22 +12,29 @@ import { REGLES } from "../contenu/schema.ts";
 import { rendreTexte } from "../contenu/texte.ts";
 import { repere, repereBloc } from "../contenu/apercu.ts";
 import { adresse } from "../contenu/liens.ts";
+import { formeDe } from "../contenu/forme.ts";
+import { classes } from "../contenu/formes.ts";
 
 const e = chargerPage("accueil").explorateurs;
-const florestanPic = await imageDe(e.image.fichier);
 const ctx = contexteTexte();
 const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendreTexte(s, regles, ctx);
-const classesParagraphe = ["text-brun leading-relaxed max-w-md ml-auto", "mt-4 text-brun leading-relaxed max-w-md ml-auto"];
+// Pas 6 : la forme du bloc (src/contenu/blocs.ts, « explorateurs »).
+const f = formeDe("explorateurs", Astro.url);
+// Un bloc masqué n'importe aucune image (elle partirait telle quelle dans le site).
+const florestanPic = f.masque ? null : await imageDe(e.image.fichier);
+const largeur = f.classe("texte.largeur");
+const classesParagraphe = [classes("text-brun leading-relaxed", largeur, "ml-auto"), classes("mt-4 text-brun leading-relaxed", largeur, "ml-auto")];
 ---
 
-<section id="about" class="py-14 md:py-20" {...repereBloc("explorateurs", "site/pages/accueil.json")}>
+{f.masque ? <div hidden {...repereBloc("explorateurs", "site/pages/accueil.json")}></div> : (
+<section id="about" class={f.classe("bloc.espacement")} {...repereBloc("explorateurs", "site/pages/accueil.json")}>
   <div class="grid md:grid-cols-2">
     <div class="flex flex-col justify-center">
       <div class="px-6 md:px-10 lg:pl-20 pb-12 reveal">
-        <h2 class="font-title text-[clamp(2.2rem,5vw,4.2rem)] leading-[1.02] text-violet" {...repere("/explorateurs/titre")} set:html={html(e.titre, REGLES.titre)} />
+        <h2 class={classes("font-title", f.classe("titre.taille"), "leading-[1.02]", f.classe("titre.couleur"))} {...repere("/explorateurs/titre")} set:html={html(e.titre, REGLES.titre)} />
       </div>
 
-      <div class="bg-lilas px-6 md:px-10 lg:pl-20 py-12 md:py-16 text-right reveal">
+      <div class={classes("bg-lilas px-6 md:px-10 lg:pl-20 py-12 md:py-16", f.classe("texte.alignement"), "reveal")}>
         {e.paragraphes.map((p, i) => (
           <p class={classesParagraphe[Math.min(i, 1)]} {...repere(`/explorateurs/paragraphes/@${p.id}/texte`)} set:html={html(p.texte, REGLES.paragraphe)} />
         ))}
@@ -57,3 +64,4 @@ const classesParagraphe = ["text-brun leading-relaxed max-w-md ml-auto", "mt-4 t
     </div>
   </div>
 </section>
+)}

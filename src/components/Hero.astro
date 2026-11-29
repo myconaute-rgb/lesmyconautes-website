@@ -17,13 +17,18 @@ import { REGLES } from "../contenu/schema.ts";
 import { rendreTexte } from "../contenu/texte.ts";
 import { repere, repereBloc } from "../contenu/apercu.ts";
 import { adresse, sortant } from "../contenu/liens.ts";
+import { formeDe } from "../contenu/forme.ts";
+import { classes } from "../contenu/formes.ts";
 
 const h = chargerPage("accueil").hero;
 const bandeauPic = await imageDe(h.bandeau.fichier);
 const heroCagettePic = await imageDe(h.visuel.fichier);
 const ctx = contexteTexte();
 const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendreTexte(s, regles, ctx);
-const classesParagraphe = ["mt-8 text-base md:text-lg leading-relaxed max-w-md", "mt-4 text-base md:text-lg leading-relaxed max-w-md"];
+// Pas 6 : la forme du bloc (src/contenu/blocs.ts, « hero ») ; le premier bloc ne se masque pas (R50).
+const f = formeDe("hero", Astro.url);
+const texte = (marge: string) => classes(marge, f.classe("texte.taille"), "leading-relaxed", f.classe("texte.largeur"));
+const classesParagraphe = [texte("mt-8"), texte("mt-4")];
 const [primaire, secondaire] = h.boutons;
 const hrefPrimaire = adresse(primaire.lien);
 const hrefSecondaire = adresse(secondaire.lien);
@@ -32,7 +37,7 @@ const hrefSecondaire = adresse(secondaire.lien);
 <section class="bg-page font-body" {...repereBloc("hero", "site/pages/accueil.json")}>
   <!-- Titre-affiche -->
   <div class="max-w-7xl mx-auto px-6 md:px-10 pt-10 md:pt-14 pb-10 md:pb-14">
-    <h1 class="font-title text-[clamp(2.6rem,7.5vw,6.5rem)] leading-[0.98] text-violet" {...repere("/hero/titre")} set:html={html(h.titre, REGLES.titre)} />
+    <h1 class={classes("font-title", f.classe("titre.taille"), "leading-[0.98]", f.classe("titre.couleur"))} {...repere("/hero/titre")} set:html={html(h.titre, REGLES.titre)} />
   </div>
 
   <!-- Bandeau photo pleine largeur (patch DA 25/07), commun à toutes les pages -->
@@ -69,12 +74,12 @@ const hrefSecondaire = adresse(secondaire.lien);
 
     <!-- Volet violet : script + texte + CTA -->
     <div class="bg-violet text-page px-8 md:px-16 py-14 md:py-20 flex flex-col justify-center">
-      <p class="font-script uppercase tracking-[0.02em] text-[clamp(1.8rem,3.5vw,2.6rem)] leading-tight" {...repere("/hero/accroche")} set:html={html(h.accroche, REGLES.script)} />
+      <p class={classes("font-script", f.classe("accroche.casse"), "tracking-[0.02em] text-[clamp(1.8rem,3.5vw,2.6rem)] leading-tight")} {...repere("/hero/accroche")} set:html={html(h.accroche, REGLES.script)} />
       {h.paragraphes.map((p, i) => (
         <p class={classesParagraphe[Math.min(i, 1)]} {...repere(`/hero/paragraphes/@${p.id}/texte`)} set:html={html(p.texte, REGLES.phrase)} />
       ))}
 
-      <div class="mt-10 flex flex-wrap gap-4">
+      <div class={classes("mt-10 flex flex-wrap", f.classe("boutons.alignement"), "gap-4")}>
         <a
           href={hrefPrimaire}
           {...sortant(hrefPrimaire)}
