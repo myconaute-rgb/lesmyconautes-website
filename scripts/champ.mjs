@@ -164,7 +164,8 @@ if (!r.success) {
 function nomDuBloc() {
   const tete = String(segs[0]?.cle ?? "");
   const page = /^site\/pages\/([a-z0-9-]+)\.json$/.exec(fichier)?.[1];
-  return fiche.blocs?.[tete] ?? (page ? fiche.blocs?.[`${page}-${tete}`] : undefined) ?? fiche.nom;
+  const kebab = tete.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`); // envieDeGouter → envie-de-gouter
+  return fiche.blocs?.[tete] ?? (page ? fiche.blocs?.[`${page}-${kebab}`] : undefined) ?? fiche.nom;
 }
 
 repondre({

@@ -57,6 +57,14 @@ const COMPOSANTS_MIGRES = [
     "Ouvert du lundi au vendredi, de 7h à 13h",
     "@les_myconautes",
   ] },
+  // Lot L4 : contenu/site/pages/particuliers.json. Les sections propres à la page restent dans la page.
+  { fichier: "src/pages/particuliers.astro", verrouilles: [] },
+  // Lot L5 : contenu/site/pages/{pros,myconautes}.json. Le certificat de myconautes : constante du code (R3).
+  { fichier: "src/pages/pros.astro", verrouilles: [] },
+  { fichier: "src/pages/myconautes.astro", verrouilles: [   // données structurées (R6, R63)
+    "À propos — Champignonnière artisanale FR-BIO-01",
+    "Champignonnière artisanale fondée en 2015 à Rive-de-Gier (Loire). Producteur direct certifié FR-BIO-01, variétés exotiques bio.",
+  ] },
 ];
 
 /** Les attributs d'un composant qui ne portent jamais de mots lus par un visiteur (lot L2 : <Image class sizes>). */
@@ -89,7 +97,8 @@ function textesEnDur(source, verrouillesBruts = []) {
   // Une phrase passée en paramètre à un composant (<FAQItem question="…">).
   for (const tag of s.matchAll(/<[A-Z][A-Za-z0-9.]*\b[^>]*>/g)) {
     for (const m of tag[0].matchAll(/\s([a-zA-Z][\w-]*)="([^"]*)"/g)) {
-      if (ATTRIBUTS_TECHNIQUES.has(m[1])) continue; // classes, tailles d'image : jamais lus par un visiteur
+      // classes, tailles d'image, paramètres de classes (sectionClass…) : jamais lus par un visiteur
+      if (ATTRIBUTS_TECHNIQUES.has(m[1]) || /Class$/.test(m[1])) continue;
       if (/\p{L}/u.test(m[2]) && /\s/.test(m[2].trim()) && !verrouilles.includes(net(m[2]))) {
         trouves.push(`ligne ${ligne(tag.index)} : ${m[1]}="${m[2]}"`);
       }
@@ -128,6 +137,8 @@ await controle(`Aucun texte en dur (${COMPOSANTS_MIGRES.length} composant${COMPO
   assert.equal(textesEnDur('<FAQItem variant="editorial" question="Faut-il les laver ?" />').length, 1);
   assert.deepEqual(textesEnDur('<Image class="w-full h-full object-cover" sizes="(min-width: 768px) 50vw, 100vw" />'), []);
   assert.ok(textesEnDur('<Image class="w-full" alt="Une cagette" />').length >= 1); // un alt reste vu
+  assert.deepEqual(textesEnDur('<LivraisonEtapes sectionClass="px-6 md:px-10 py-12" />'), []);
+  assert.equal(textesEnDur('<LivraisonEtapes sectionClass="px-6" titre="Comment recevoir ?" />').length, 1);
   return erreurs;
 });
 

@@ -1,8 +1,8 @@
 ---
 /**
  * « Envie de goûter ? » — photo à gauche, texte à droite (accueil, contact, myconautes, particuliers).
- * Même rendu que CTASection, variante « editorial » avec image ; /pros, /agriculteurs et les pages
- * substrat gardent CTASection et leurs propres mots jusqu'à leur lot.
+ * Même rendu que CTASection, variante « editorial » avec image ; /agriculteurs et les pages substrat gardent
+ * CTASection et leurs propres mots jusqu'à leur lot. /pros lit le sien dans pages/pros.json (`depuis`).
  *
  * Éditeur du site, lot L2 : les mots vivent dans contenu/site/partages/envie-de-gouter.json (règle R92 :
  * aucun texte en dur ici). Le titre porte lui-même son retour à la ligne et son italique (« Envie de\n*goûter ?* ») :
@@ -12,7 +12,7 @@
 import { Image } from "astro:assets";
 import envieGouterPic from "../assets/photos/envie-gouter.jpg";
 import { chargerPartage, contexteTexte } from "../contenu/charger.ts";
-import { REGLES } from "../contenu/schema.ts";
+import { REGLES, type AppelPage } from "../contenu/schema.ts";
 import { rendreTexte } from "../contenu/texte.ts";
 import { repere, repereBloc } from "../contenu/apercu.ts";
 import { adresse, sortant } from "../contenu/liens.ts";
@@ -20,10 +20,17 @@ import { adresse, sortant } from "../contenu/liens.ts";
 interface Props {
   /** Cible du second bouton, si la page en veut une autre (ex. « #contact »). */
   cibleEcrire?: string;
+  /**
+   * Une page dont les mots diffèrent (pas 7, lot L5 : /pros) lit son propre « Envie de goûter ? » dans son fichier,
+   * sous son propre bloc : un bloc partagé ne se montre que là où ses mots sont les mêmes.
+   */
+  depuis?: { appel: AppelPage; bloc: string; fichier: string; chemin: string };
 }
-const { cibleEcrire } = Astro.props;
+const { cibleEcrire, depuis } = Astro.props;
 
-const a = chargerPartage("envie-de-gouter");
+const a = depuis?.appel ?? chargerPartage("envie-de-gouter");
+const bloc = depuis ? repereBloc(depuis.bloc, depuis.fichier) : repereBloc("envie-de-gouter", "site/partages/envie-de-gouter.json");
+const ici = depuis?.chemin ?? "";
 const ctx = contexteTexte();
 const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendreTexte(s, regles, ctx);
 const [primaire, secondaire] = a.boutons;
@@ -31,7 +38,7 @@ const hrefPrimaire = adresse(primaire.lien);
 const hrefSecondaire = cibleEcrire ?? adresse(secondaire.lien);
 ---
 
-<section class="bg-page font-body" {...repereBloc("envie-de-gouter", "site/partages/envie-de-gouter.json")}>
+<section class="bg-page font-body" {...bloc}>
   <div class="grid md:grid-cols-2 items-center">
     <div class="relative min-h-[300px] md:min-h-[460px]">
       <Image
@@ -47,21 +54,21 @@ const hrefSecondaire = cibleEcrire ?? adresse(secondaire.lien);
     </div>
     <!-- Patch DA 25/07 : texte aligné à gauche du cadre (était à droite). -->
     <div class="px-8 md:px-16 py-12 md:py-16 md:text-left">
-      <h2 class="font-title text-[clamp(2.4rem,5.5vw,4.5rem)] leading-[1.02] text-violet" {...repere("/titre")} set:html={html(a.titre, REGLES.titre)} />
-      <p class="mt-6 text-brun leading-relaxed max-w-md" {...repere("/description")} set:html={html(a.description, REGLES.phrase)} />
+      <h2 class="font-title text-[clamp(2.4rem,5.5vw,4.5rem)] leading-[1.02] text-violet" {...repere(`${ici}/titre`)} set:html={html(a.titre, REGLES.titre)} />
+      <p class="mt-6 text-brun leading-relaxed max-w-md" {...repere(`${ici}/description`)} set:html={html(a.description, REGLES.phrase)} />
       <div class="mt-10 flex flex-wrap md:justify-start gap-4">
         <a
           href={hrefPrimaire}
           {...sortant(hrefPrimaire)}
           class="inline-flex items-center px-8 py-4 rounded-btn bg-violet text-page text-sm font-semibold tracking-wide uppercase hover:bg-violet/90 transition-colors"
-          {...repere(`/boutons/@${primaire.id}/texte`)}
+          {...repere(`${ici}/boutons/@${primaire.id}/texte`)}
           set:html={html(primaire.texte, REGLES.libelle)}
         />
         <a
           href={hrefSecondaire}
           {...sortant(hrefSecondaire)}
           class="inline-flex items-center px-8 py-4 rounded-btn border-2 border-violet text-violet text-sm font-semibold tracking-wide uppercase hover:bg-violet/10 transition-colors"
-          {...repere(`/boutons/@${secondaire.id}/texte`)}
+          {...repere(`${ici}/boutons/@${secondaire.id}/texte`)}
           set:html={html(secondaire.texte, REGLES.libelle)}
         />
       </div>

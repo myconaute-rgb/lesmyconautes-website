@@ -1,0 +1,134 @@
+{
+  "schema": 1,
+  "type": "page-pros",
+  "page": "/pros",
+  "nom": "pros",
+  "meta": {
+    "titre": "Champignons bio frais Lyon & Saint-Étienne pour restauration | Les Myconautes",
+    "description": "Champignon frais bio pour cheffes et chefs : pleurote, éryngii, hericium, Black Pearl. Livraison directe Lyon (vendredi) et Saint-Étienne (jeudi). Certifié FR-BIO-01, qualité constante toute l'année. Grille pro sur demande."
+  },
+  "haut": {
+    "titre": "Des champignons bio *d'exception*",
+    "bandeau": {
+      "alt": "Cagette d'eryngii fraîchement récoltés — Les Myconautes"
+    },
+    "paragraphes": [
+      {
+        "id": "gamme",
+        "texte": "Restauration, distribution, épicerie fine, AMAP : une gamme complète, des volumes réguliers, une qualité constante, toute l'année."
+      },
+      {
+        "id": "palais",
+        "texte": "Cultivés pour les palais exigeants, nos champignons sont récoltés chaque jour, et livrés au plus près de la récolte. En vrac ou dans différents conditionnements adapté aux circuits professionnels."
+      },
+      {
+        "id": "cuisine",
+        "texte": "Un résultat magnifique en Cuisine : propres et parés, aucun lavage nécessaire et très peu de réduction à la cuisson."
+      }
+    ],
+    "boutons": [
+      {
+        "id": "tarifs",
+        "texte": "Demander nos tarifs",
+        "lien": {
+          "ancre": "contact"
+        }
+      },
+      {
+        "id": "gamme",
+        "texte": "Découvrir notre gamme",
+        "lien": {
+          "ancre": "gamme"
+        }
+      }
+    ]
+  },
+  "avantages": {
+    "titre": "Un *partenaire* fiable pour vos approvisionnements",
+    "sousTitre": "pourquoi nous choisir ?",
+    "elements": [
+      {
+        "id": "bio",
+        "titre": "100% bio certifié",
+        "texte": "Label FR-BIO-01. Cultivés sans pesticide, gestion raisonnée de l'eau et des emballages."
+      },
+      {
+        "id": "conditionnement",
+        "titre": "Conditionnement pro",
+        "texte": "Vrac ou conditionnement adapté. Caissettes, colis — on s'adapte à votre flux."
+      },
+      {
+        "id": "volumes",
+        "titre": "volumes réguliers",
+        "texte": "Production maîtrisée toute l'année. Qualité constante, logistique fiable, tournées chaque semaine."
+      },
+      {
+        "id": "livraison",
+        "titre": "livraison directe",
+        "texte": "Tournées Lyon (vendredi) et Saint-Étienne (jeudi). France entière via Pour de Bon."
+      },
+      {
+        "id": "circuit",
+        "titre": "circuit court",
+        "texte": "Cultivés, récoltés et conditionnés à Rive-de-Gier. Zéro intermédiaire, traçabilité totale."
+      },
+      {
+        "id": "tarifs",
+        "titre": "tarifs pro",
+        "texte": "Grille tarifaire et conditions de vente sur demande, dégressifs selon les volumes."
+      }
+    ]
+  },
+  "conseils": {
+    "titre": "Conservation & utilisation",
+    "sousTitre": "conseils pro",
+    "elements": [
+      {
+        "id": "temperature",
+        "titre": "Température idéale",
+        "texte": "1 à 2°C en chambre froide pour stopper le développement et optimiser le temps de conservation de nos champignons."
+      },
+      {
+        "id": "humidite",
+        "titre": "Atmosphère",
+        "texte": "Atmosphère humide et propre en chambre froide pour prévenir la déshydratation. Ne jamais arroser directement."
+      },
+      {
+        "id": "duree",
+        "titre": "Durée",
+        "texte": "8 à 10 jours au réfrigérateur dans l'emballage d'origine. Livrés propres et parés, aucun lavage nécessaire."
+      },
+      {
+        "id": "congelation",
+        "titre": "Congélation",
+        "texte": "Poêlez légèrement avant congélation pour préserver texture et goût. Idéal pour vos préparations à l'avance."
+      }
+    ]
+  },
+  "contact": {
+    "intro": "Vous souhaitez obtenir plus d'information sur nos tarifs & conditions de vente ? Laissez nous votre message, on vous rappelle !"
+  },
+  "envieDeGouter": {
+    "titre": "Envie de\n*goûter ?*",
+    "description": "Contactez-nous pour passer commande ou RDV directement sur Pour de Bon PRO.",
+    "image": {
+      "alt": "Dégustation de champignons poêlés"
+    },
+    "boutons": [
+      {
+        "id": "commander",
+        "texte": "Commander en ligne",
+        "lien": {
+          "externe": "pour-de-bon"
+        }
+      },
+      {
+        "id": "ecrire",
+        "texte": "Nous écrire",
+        "lien": {
+          "ancre": "contact"
+        }
+      }
+    ]
+  }
+}
