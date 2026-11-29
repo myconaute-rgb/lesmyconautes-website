@@ -1,4 +1,9 @@
 ---
+/**
+ * Pros — éditeur du site, lot L5 : les mots vivent dans contenu/site/pages/pros.json (haut, avantages, conseils,
+ * intro du contact, son « Envie de goûter ? » ; règle R92 : aucun texte en dur ici). Photos, pictos (par id) et
+ * couleurs restent ici (pas 5 et 6). Gamme, grille de livraison, FAQ et bloc contact lisent leurs fichiers partagés.
+ */
 import { Image } from "astro:assets";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import GammeSection from "../components/GammeSection.astro";
@@ -6,35 +11,31 @@ import FeatureIcon from "../components/FeatureIcon.astro";
 import GrilleLivraison from "../components/GrilleLivraison.astro";
 import FaqCommune from "../components/FaqCommune.astro";
 import ContactSection from "../components/ContactSection.astro";
-import CTASection from "../components/CTASection.astro";
+import EnvieDeGouter from "../components/EnvieDeGouter.astro";
 import BreadcrumbLd from "../components/seo/BreadcrumbLd.astro";
+import { chargerPage, contexteTexte } from "../contenu/charger.ts";
+import { REGLES } from "../contenu/schema.ts";
+import { rendreTexte } from "../contenu/texte.ts";
+import { repere, repereBloc } from "../contenu/apercu.ts";
+import { adresse, sortant } from "../contenu/liens.ts";
 
 import heroBandPic from "../assets/photos/bandeau-eryngii.jpg";
-import envieGouterPic from "../assets/photos/envie-gouter.jpg";
 
-
-const AVANTAGES = [
-  { icon: "bio", title: "100% bio certifié", text: "Label FR-BIO-01. Cultivés sans pesticide, gestion raisonnée de l'eau et des emballages." },
-  { icon: "conditionnement", title: "Conditionnement pro", text: "Vrac ou conditionnement adapté. Caissettes, colis — on s'adapte à votre flux." },
-  { icon: "volumes", title: "volumes réguliers", text: "Production maîtrisée toute l'année. Qualité constante, logistique fiable, tournées chaque semaine." },
-  { icon: "livraison", title: "livraison directe", text: "Tournées Lyon (vendredi) et Saint-Étienne (jeudi). France entière via Pour de Bon." },
-  { icon: "circuit", title: "circuit court", text: "Cultivés, récoltés et conditionnés à Rive-de-Gier. Zéro intermédiaire, traçabilité totale." },
-  { icon: "tarifs", title: "tarifs pro", text: "Grille tarifaire et conditions de vente sur demande, dégressifs selon les volumes." },
-] as const;
-
+const { meta, haut, avantages, conseils, envieDeGouter } = chargerPage("pros");
+const FICHIER = "site/pages/pros.json";
+const ctx = contexteTexte();
+const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendreTexte(s, regles, ctx);
+const BOUTON_HAUT = [
+  "inline-flex items-center px-8 py-4 rounded-btn bg-cacao text-page text-sm font-semibold tracking-wide uppercase hover:bg-cacao/90 transition-colors",
+  "inline-flex items-center px-8 py-4 rounded-btn border-2 border-cacao text-cacao text-sm font-semibold tracking-wide uppercase hover:bg-cacao/10 transition-colors",
+];
 /* Pictos des conseils : jeu HD d'Aline (v5 du 29/07) — température, humidité (atmosphère),
-   tempo (durée), congélation — présentés dans des ronds violets. */
-const CONSEILS = [
-  { icon: "temperature", title: "Température idéale", text: "1 à 2°C en chambre froide pour stopper le développement et optimiser le temps de conservation de nos champignons." },
-  { icon: "humidite", title: "Atmosphère", text: "Atmosphère humide et propre en chambre froide pour prévenir la déshydratation. Ne jamais arroser directement." },
-  { icon: "duree", title: "Durée", text: "8 à 10 jours au réfrigérateur dans l'emballage d'origine. Livrés propres et parés, aucun lavage nécessaire." },
-  { icon: "congelation", title: "Congélation", text: "Poêlez légèrement avant congélation pour préserver texture et goût. Idéal pour vos préparations à l'avance." },
-] as const;
+   tempo (durée), congélation — présentés dans des ronds violets. Le picto suit l'id de l'élément. */
 ---
 
 <BaseLayout
-  title="Champignons bio frais Lyon & Saint-Étienne pour restauration | Les Myconautes"
-  description="Champignon frais bio pour cheffes et chefs : pleurote, éryngii, hericium, Black Pearl. Livraison directe Lyon (vendredi) et Saint-Étienne (jeudi). Certifié FR-BIO-01, qualité constante toute l'année. Grille pro sur demande."
+  title={meta.titre}
+  description={meta.description}
   skin="refonte"
 >
   <BreadcrumbLd items={[
@@ -44,24 +45,24 @@ const CONSEILS = [
 
   <div class="bg-page font-body text-brun">
     <!-- Hero cacao -->
-    <section class="bg-page">
+    <section class="bg-page" {...repereBloc("pros-haut", FICHIER)}>
       <div class="max-w-7xl mx-auto px-6 md:px-10 pt-10 md:pt-14 pb-8">
-        <h1 class="font-title text-[clamp(2.4rem,6.5vw,5.5rem)] leading-[0.98] text-cacao">
-          Des champignons bio <em class="italic">d'exception</em>
-        </h1>
+        <h1 class="font-title text-[clamp(2.4rem,6.5vw,5.5rem)] leading-[0.98] text-cacao" {...repere("/haut/titre")} set:html={html(haut.titre, REGLES.titre)} />
       </div>
       <div class="relative h-64 md:h-96 bg-cacao overflow-hidden">
-        <Image src={heroBandPic} alt="Cagette d'eryngii fraîchement récoltés — Les Myconautes" loading="eager" decoding="async" widths={[640,960,1280,1600]} sizes="100vw" formats={["avif","webp"]} class="w-full h-full object-cover" />
+        <Image src={heroBandPic} alt={haut.bandeau.alt} loading="eager" decoding="async" widths={[640,960,1280,1600]} sizes="100vw" formats={["avif","webp"]} class="w-full h-full object-cover" />
       </div>
       <div class="max-w-7xl mx-auto px-6 md:px-10 py-10">
         <div class="max-w-3xl text-brun leading-relaxed space-y-4">
-          <p>Restauration, distribution, épicerie fine, AMAP : une gamme complète, des volumes réguliers, une qualité constante, toute l'année.</p>
-          <p>Cultivés pour les palais exigeants, nos champignons sont récoltés chaque jour, et livrés au plus près de la récolte. En vrac ou dans différents conditionnements adapté aux circuits professionnels.</p>
-          <p>Un résultat magnifique en Cuisine : propres et parés, aucun lavage nécessaire et très peu de réduction à la cuisson.</p>
+          {haut.paragraphes.map((p) => (
+            <p {...repere(`/haut/paragraphes/@${p.id}/texte`)} set:html={html(p.texte, REGLES.paragraphe)} />
+          ))}
         </div>
         <div class="mt-8 flex flex-wrap justify-center gap-4">
-          <a href="#contact" class="inline-flex items-center px-8 py-4 rounded-btn bg-cacao text-page text-sm font-semibold tracking-wide uppercase hover:bg-cacao/90 transition-colors">Demander nos tarifs</a>
-          <a href="#gamme" class="inline-flex items-center px-8 py-4 rounded-btn border-2 border-cacao text-cacao text-sm font-semibold tracking-wide uppercase hover:bg-cacao/10 transition-colors">Découvrir notre gamme</a>
+          {haut.boutons.map((bt, i) => {
+            const href = adresse(bt.lien);
+            return <a href={href} {...sortant(href)} class={BOUTON_HAUT[Math.min(i, 1)]} {...repere(`/haut/boutons/@${bt.id}/texte`)} set:html={html(bt.texte, REGLES.libelle)} />;
+          })}
         </div>
       </div>
     </section>
@@ -69,18 +70,20 @@ const CONSEILS = [
     <GammeSection id="gamme" titleTone="cacao" scriptTone="violet" />
 
     <!-- Avantages : 6 bulles violettes -->
-    <section class="px-6 md:px-10 py-14 md:py-20">
+    <section class="px-6 md:px-10 py-14 md:py-20" {...repereBloc("pros-avantages", FICHIER)}>
       <div class="max-w-7xl mx-auto">
         <div class="mb-14">
-          <h2 class="font-title text-[clamp(2rem,5vw,4rem)] leading-[1.02] text-cacao">Un <em class="italic">partenaire</em> fiable pour vos approvisionnements</h2>
-          <p class="script-sub text-[clamp(1.6rem,3vw,2.2rem)] text-violet">pourquoi nous choisir ?</p>
+          <h2 class="font-title text-[clamp(2rem,5vw,4rem)] leading-[1.02] text-cacao" {...repere("/avantages/titre")} set:html={html(avantages.titre, REGLES.titre)} />
+          {avantages.sousTitre && (
+            <p class="script-sub text-[clamp(1.6rem,3vw,2.2rem)] text-violet" {...repere("/avantages/sousTitre")} set:html={html(avantages.sousTitre, REGLES.script)} />
+          )}
         </div>
         <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12">
-          {AVANTAGES.map((a) => (
+          {avantages.elements.map((a) => (
             <div class="text-center">
-              <FeatureIcon name={a.icon} />
-              <h3 class="mt-4 font-title text-lg text-cacao">{a.title}</h3>
-              <p class="mt-2 text-sm text-brun leading-relaxed max-w-xs mx-auto">{a.text}</p>
+              <FeatureIcon name={a.id} />
+              <h3 class="mt-4 font-title text-lg text-cacao" {...repere(`/avantages/elements/@${a.id}/titre`)} set:html={html(a.titre, REGLES.libelle)} />
+              <p class="mt-2 text-sm text-brun leading-relaxed max-w-xs mx-auto" {...repere(`/avantages/elements/@${a.id}/texte`)} set:html={html(a.texte, REGLES.phrase)} />
             </div>
           ))}
         </div>
@@ -95,19 +98,21 @@ const CONSEILS = [
     </section>
 
     <!-- Conseils conservation : 4 bulles carrées -->
-    <section class="px-6 md:px-10 py-14 md:py-20">
+    <section class="px-6 md:px-10 py-14 md:py-20" {...repereBloc("pros-conseils", FICHIER)}>
       <div class="max-w-7xl mx-auto">
         <div class="mb-14">
-          <h2 class="font-title text-[clamp(2rem,5vw,4rem)] leading-[1.02] text-cacao">Conservation &amp; utilisation</h2>
-          <p class="script-sub text-[clamp(1.6rem,3vw,2.2rem)] text-violet">conseils pro</p>
+          <h2 class="font-title text-[clamp(2rem,5vw,4rem)] leading-[1.02] text-cacao" {...repere("/conseils/titre")} set:html={html(conseils.titre, REGLES.titre)} />
+          {conseils.sousTitre && (
+            <p class="script-sub text-[clamp(1.6rem,3vw,2.2rem)] text-violet" {...repere("/conseils/sousTitre")} set:html={html(conseils.sousTitre, REGLES.script)} />
+          )}
         </div>
         <div class="grid sm:grid-cols-2 gap-x-10 gap-y-10 max-w-4xl">
-          {CONSEILS.map((c) => (
+          {conseils.elements.map((c) => (
             <div class="flex gap-5">
-              <FeatureIcon name={c.icon} shape="circle" size="md" />
+              <FeatureIcon name={c.id} shape="circle" size="md" />
               <div>
-                <h3 class="font-title text-lg text-cacao">{c.title}</h3>
-                <p class="mt-1 text-sm text-brun leading-relaxed">{c.text}</p>
+                <h3 class="font-title text-lg text-cacao" {...repere(`/conseils/elements/@${c.id}/titre`)} set:html={html(c.titre, REGLES.libelle)} />
+                <p class="mt-1 text-sm text-brun leading-relaxed" {...repere(`/conseils/elements/@${c.id}/texte`)} set:html={html(c.texte, REGLES.phrase)} />
               </div>
             </div>
           ))}
@@ -121,17 +126,9 @@ const CONSEILS = [
       formType="contact_pro"
       messageRequired={false}
       scriptTone="violet"
-      intro="Vous souhaitez obtenir plus d'information sur nos tarifs & conditions de vente ? Laissez nous votre message, on vous rappelle !"
+      introDe="pros"
     />
 
-    <CTASection
-      variant="editorial"
-      title="Envie de goûter ?"
-      description="Contactez-nous pour passer commande ou RDV directement sur Pour de Bon PRO."
-      image={envieGouterPic}
-      imageAlt="Dégustation de champignons poêlés"
-      primaryCta={{ href: "https://www.pourdebon.com/les-myconautes-s1527", label: "Commander en ligne" }}
-      secondaryCta={{ href: "#contact", label: "Nous écrire" }}
-    />
+    <EnvieDeGouter depuis={{ appel: envieDeGouter, bloc: "pros-envie-de-gouter", fichier: FICHIER, chemin: "/envieDeGouter" }} />
   </div>
 </BaseLayout>

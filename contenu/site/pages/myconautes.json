@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "type": "page-myconautes",
+  "page": "/myconautes",
+  "nom": "myconautes",
+  "meta": {
+    "titre": "À propos — Champignonnière artisanale FR-BIO-01 | Les Myconautes",
+    "description": "Champignonnière artisanale fondée en 2015 à Rive-de-Gier (Loire). Producteur direct certifié FR-BIO-01, variétés exotiques bio (Hericium, Éryngii, Nameko). Florestan Grange et l'équipe."
+  },
+  "haut": {
+    "titre": "Explorateurs du champignon *depuis 2015*",
+    "bandeau": {
+      "alt": "Cagette d'eryngii fraîchement récoltés — Les Myconautes"
+    }
+  },
+  "aventure": {
+    "titre": "Une champignonnière, dix ans d'expérience, et un terrain de 1,7 hectare",
+    "sousTitre": "l'aventure",
+    "image": {
+      "alt": "Florestan, fondateur des Myconautes, avec une brassée de champignons"
+    },
+    "paragraphes": [
+      {
+        "id": "fondation",
+        "texte": "Florestan a fondé sa première champignonnière en 2015. Dix ans plus tard, c'est devenu un refuge pour la biodiversité de 1,7 hectare niché à Rive-de-Gier, dans la Loire — entre Lyon et Saint-Étienne."
+      },
+      {
+        "id": "ici",
+        "texte": "Chaque champignon est cultivé, récolté à la main et conditionné ici même. Circuit court strict, traçabilité totale, et la conviction que le bio en France ne devrait pas se limiter au champignon de Paris."
+      },
+      {
+        "id": "catalogue",
+        "texte": "Au catalogue : pleurote, éryngii, hericium, Black Pearl. Et pour les pros qui veulent se lancer dans la culture, des substrats inoculés certifiés FR-BIO-01."
+      }
+    ],
+    "boutons": [
+      {
+        "id": "commander",
+        "texte": "Commander",
+        "lien": {
+          "externe": "pour-de-bon"
+        }
+      },
+      {
+        "id": "univers",
+        "texte": "Découvrir nos univers",
+        "lien": {
+          "page": "/",
+          "ancre": "univers"
+        }
+      }
+    ]
+  },
+  "valeurs": {
+    "titre": "Bio total, sans compromis",
+    "sousTitre": "nos valeurs, nos choix",
+    "texte": "Notre certification FR-BIO-01 couvre tout le cycle : culture, conditionnement, traçabilité — c'est Ecocert qui contrôle. Concrètement, nos champignons poussent sans traitement, et dans les salles, on mise sur l'hygiène et le soin plutôt que sur la chimie.",
+    "elements": [
+      {
+        "id": "bio",
+        "titre": "100% bio certifié",
+        "texte": "Certifié FR-BIO-01 jusqu'aux ingrédients du substrat."
+      },
+      {
+        "id": "francais",
+        "titre": "Français",
+        "texte": "Cultivés et récoltés en France, dans la Loire."
+      },
+      {
+        "id": "main",
+        "titre": "Récolte à la main",
+        "texte": "Pas de robotisation. Des yeux humains, du soin."
+      },
+      {
+        "id": "durable",
+        "titre": "Agriculture durable",
+        "texte": "Gestion raisonnée de l'eau, des emballages, des cycles."
+      },
+      {
+        "id": "circuit",
+        "titre": "Circuit court",
+        "texte": "Cultivés, récoltés, conditionnés ici. Zéro intermédiaire."
+      }
+    ]
+  },
+  "contact": {
+    "intro": "Que ce soit pour partager une recette, obtenir nos tarifs & conditions de vente, demander des détails techniques sur nos substrats ou nous avouer que vous adorez nos champignons … on vous réponds !"
+  }
+}
