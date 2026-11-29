@@ -175,4 +175,27 @@ export const FICHES: Record<string, FicheEdition> = {
       "contact.intro": { libelle: "Introduction du contact", aide: INTRO_CONTACT, confort: 260 },
     },
   },
+
+  // Lot L4. Limites de confort au-dessus des textes d'aujourd'hui (paragraphe de bienvenue 433 signes).
+  particuliers: {
+    fichier: "site/pages/particuliers.json",
+    type: "page-particuliers",
+    nom: "Particuliers",
+    blocs: { "particuliers-haut": "Haut de la page", "particuliers-offre": "Tout un monde à explorer",
+      "particuliers-culture": "La culture maison" },
+    champs: {
+      "haut.titre": { libelle: "Grand titre", aide: "C'est le titre que lit Google. Le mot en italique se met en valeur.", confort: 70 },
+      "haut.paragraphes[].texte": { libelle: "Texte", confort: 520 },
+      "haut.boutons[].texte": { libelle: "Bouton", aide: BOUTON, confort: 28 },
+      "offre.titre": { libelle: "Titre du bloc", aide: "Le mot en italique se met en valeur.", confort: 40 },
+      "offre.sousTitre": { libelle: "Petit titre manuscrit", confort: 40 },
+      "offre.cartes[].titre": { libelle: "Titre de la carte", confort: 22 },
+      "offre.cartes[].texte": { libelle: "Texte de la carte", confort: 110 },
+      "offre.cartes[].boutons[].texte": { libelle: "Bouton de la carte", aide: BOUTON, confort: 18 },
+      "culture.titre": { libelle: "Titre du bloc", aide: "Le mot en italique se met en valeur.", confort: 50 },
+      "culture.texte": { libelle: "Texte du volet vert", confort: 280 },
+      "culture.conseils[].titre": { libelle: "Titre du conseil", confort: 32 },
+      "culture.conseils[].texte": { libelle: "Texte du conseil", confort: 170 },
+    },
+  },
 };
