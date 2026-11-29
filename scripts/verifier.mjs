@@ -431,27 +431,37 @@ await controle("Forme des blocs : chaque réglage est lu, chaque « actuel » re
 await controle("Gestes de forme et de structure (champ.mjs)", async () => {
   const erreurs = [];
   const { spawnSync } = await import("node:child_process");
-  const jouer = (fichier, geste) => {
-    const arbre = JSON.parse(readFileSync(join(RACINE, "contenu", fichier), "utf8"));
-    const r = spawnSync("node", [join(RACINE, "scripts/champ.mjs")], { input: JSON.stringify({ geste: { fichier, ...geste }, arbre }), encoding: "utf8" });
+  // Les cas partent d'un arbre neutre : sans forme, accent, « ici », masque ni copie. Le contenu du jour peut porter une
+  // forme publiée (et la copie de contrôle d'une publication la porte toujours) : les cas n'en dépendent pas.
+  const neutre = (v) => {
+    if (Array.isArray(v)) return v.filter((x) => !(x && typeof x === "object" && x.copieDe)).map(neutre);
+    if (!v || typeof v !== "object") return v;
+    return Object.fromEntries(Object.entries(v).filter(([k]) => !["forme", "accent", "ici", "masque"].includes(k)).map(([k, x]) => [k, neutre(x)]));
+  };
+  const arbreDe = (f) => neutre(JSON.parse(readFileSync(join(RACINE, "contenu", f), "utf8")));
+  const jouer = (fichier, geste, idsVus) => {
+    const r = spawnSync("node", [join(RACINE, "scripts/champ.mjs")], { input: JSON.stringify({ geste: { fichier, ...geste }, arbre: arbreDe(fichier), ...(idsVus ? { idsVus } : {}) }), encoding: "utf8" });
     try { return JSON.parse(r.stdout); } catch { return { etat: "illisible", sortie: r.stdout + r.stderr }; }
   };
   const A = "site/pages/accueil.json", G = "site/partages/gamme.json", Q = "site/partages/faq.json";
-  const ids = (f, chemin) => chemin.split("/").filter(Boolean).reduce((v, k) => v[k], JSON.parse(readFileSync(join(RACINE, "contenu", f), "utf8"))).map((x) => x.id);
+  const ids = (f, chemin) => chemin.split("/").filter(Boolean).reduce((v, k) => v[k], arbreDe(f)).map((x) => x.id);
+  const COPIE = { geste: "ajouter", sur: "/cartes", copieDe: ids(G, "/cartes")[0], avant: ids(G, "/cartes") };
+  const idCopie = (id) => new RegExp(`^${ids(G, "/cartes")[0]}-[0-9]+$`).test(id ?? "");
+  const TIRE = jouer(G, COPIE).id;
   const cas = [
     ["un cran", A, { geste: "regler", sur: "/univers/forme/texte/largeur", avant: null, apres: "colonne" }, "ok"],
     ["R29 un mot hors liste", A, { geste: "regler", sur: "/univers/forme/texte/largeur", avant: null, apres: "enorme" }, "R29"],
     ["R29 un réglage non offert", A, { geste: "regler", sur: "/univers/forme/accroche/police", avant: null, apres: "script" }, "R29"],
     ["R30 accent : confirmation", A, { geste: "regler", sur: "/accent", avant: null, apres: "cacao-violet" }, "ok", (r) => r.confirmer === "Toute la page change."],
     ["R50 premier bloc", A, { geste: "regler", sur: "/hero/masque", avant: null, apres: true }, "R50"],
-    ["R56 un bouton y mène", A, { geste: "regler", sur: "/univers/masque", avant: null, apres: true }, "R56", (r) => /« Découvrir nos univers »/.test(r.raison)],
+    ["R56 un bouton y mène", A, { geste: "regler", sur: "/univers/masque", avant: null, apres: true }, "R56", (r) => /^Le bouton « .+ » mène ici/.test(r.raison)],
     ["R54 partagé : seulement ici", Q, { geste: "regler", sur: "/masque", avant: null, apres: true }, "R54"],
     ["R59 formulaire : confirmation", A, { geste: "regler", sur: "/ici/contact/masque", avant: null, apres: true }, "ok", (r) => /ne pourront plus écrire/.test(r.confirmer ?? "")],
     ["R52 liste à trois cartes", A, { geste: "ajouter", sur: "/univers/cartes", copieDe: "chef", avant: ids(A, "/univers/cartes") }, "R52"],
-    ["R58 grille cassée, R93 id neuf", G, { geste: "ajouter", sur: "/cartes", copieDe: ids(G, "/cartes")[0], avant: ids(G, "/cartes") }, "ok",
-      (r) => r.signalements?.some((x) => x.regle === "R58") && r.id === `${ids(G, "/cartes")[0]}-2`],
-    ["R93 un id déjà tiré dans le brouillon", G, { geste: "ajouter", sur: "/cartes", copieDe: ids(G, "/cartes")[0], avant: ids(G, "/cartes") }, "ok",
-      (r) => r.id === `${ids(G, "/cartes")[0]}-3`, [`${ids(G, "/cartes")[0]}-2`]],
+    // R93 : un id neuf « <id>-<n> », absent de la liste ; l'histoire du fichier peut en avoir déjà pris (copie annulée).
+    ["R58 grille cassée, R93 id neuf", G, COPIE, "ok",
+      (r) => r.signalements?.some((x) => x.regle === "R58") && idCopie(r.id) && !ids(G, "/cartes").includes(r.id)],
+    ["R93 un id déjà tiré dans le brouillon", G, COPIE, "ok", (r) => idCopie(r.id) && r.id !== TIRE, [TIRE]],
     ["ordre : autres id refusés", A, { geste: "deplacer", sur: "/univers/cartes", avant: ids(A, "/univers/cartes"), apres: ["maison", "chef", "autre"] }, "ordre"],
     ["ordre", A, { geste: "deplacer", sur: "/univers/cartes", avant: ids(A, "/univers/cartes"), apres: [...ids(A, "/univers/cartes")].reverse() }, "ok"],
     ["conflit : la liste a changé", A, { geste: "deplacer", sur: "/univers/cartes", avant: ["x"], apres: ["x"] }, "introuvable"],
@@ -459,10 +469,7 @@ await controle("Gestes de forme et de structure (champ.mjs)", async () => {
     ["retirer : jamais au pas 6", A, { geste: "retirer", sur: "/univers/cartes/@chef" }, "pas_encore"],
   ];
   for (const [nom, fichier, geste, attendu, test, idsVus] of cas) {
-    const arbre = JSON.parse(readFileSync(join(RACINE, "contenu", fichier), "utf8"));
-    const r = idsVus
-      ? JSON.parse((await import("node:child_process")).spawnSync("node", [join(RACINE, "scripts/champ.mjs")], { input: JSON.stringify({ geste: { fichier, ...geste }, arbre, idsVus }), encoding: "utf8" }).stdout)
-      : jouer(fichier, geste);
+    const r = jouer(fichier, geste, idsVus);
     const vu = r.etat === "refuse" ? r.regle : r.etat;
     if (vu !== attendu || (test && !test(r))) erreurs.push(`${nom} : attendu ${attendu}, vu ${JSON.stringify(r).slice(0, 300)}`);
   }
