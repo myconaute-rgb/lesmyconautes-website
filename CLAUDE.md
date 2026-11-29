@@ -40,13 +40,7 @@ repères : `src/contenu/CLAUDE.md`, à lire avant de toucher un composant, `cont
 - **R92** Aucun texte nouveau en dur, nulle part, dès maintenant (décision A). Dans une page migrée : un texte
   se change dans `contenu/`, jamais dans un composant, et un test (« aucun texte en dur ») échoue sinon.
   Dans une page pas encore migrée : on ne déplace rien hors lot, mais tout texte ajouté va dans `contenu/`.
-  **Exception décidée par Florestan le 29/11/2026** : les textes du calculateur de devis de substrat
-  (`DevisSubstrat.astro`, `src/scripts/devis-substrat.ts`, blocs `DEVIS_ACTIF` des pages agriculteurs et
-  substrat-pleurote-pro) sont en dur, écrits avant l'arrivée de R92 ; ils sortent vers `contenu/` dans le lot
-  de ces pages (les messages construits dans le navigateur demandent un mécanisme que l'éditeur n'a pas encore).
-- **Interrupteur du devis** (`src/config/devis.ts`) : fusionné éteint, le vrai site (branche main) garde les
-  blocs d'avant, toute préversion montre le calculateur. Un lot qui migre ces pages migre les DEUX branches de
-  `{DEVIS_ACTIF ? … : …}` tant que l'interrupteur existe ; la preuve « sans effet visible » se fait éteint.
+  Exception (Florestan, 29/11) : le calculateur de devis, voir `src/contenu/CLAUDE.md` § Devis.
 - **R93** Un identifiant (`id`) ne se renomme pas et ne se réutilise pas.
 - **R94** Avant de toucher à la structure d'un bloc : `scripts/editeur-etat.sh` dit s'il y a un brouillon
   ouvert dessus (il lit l'état de l'atelier, `/srv/atelier_site/etat.json`).
