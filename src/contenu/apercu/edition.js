@@ -466,7 +466,11 @@ function editeur() {
         }
         for (var j = 0; j < neufs.length; j++) {
           if (actif && vieux[j] === actif.el) continue;
-          if (vieux[j].innerHTML !== neufs[j].innerHTML) vieux[j].innerHTML = neufs[j].innerHTML;
+          if (vieux[j].tagName === "META") {
+            // Lot T : la description vit dans un attribut, pas dans le contenu de la balise.
+            var c = neufs[j].getAttribute("content") || "";
+            if (vieux[j].getAttribute("content") !== c) vieux[j].setAttribute("content", c);
+          } else if (vieux[j].innerHTML !== neufs[j].innerHTML) vieux[j].innerHTML = neufs[j].innerHTML;
         }
         var s = doc.querySelector("script[data-edition]");
         var texte = s ? s.textContent : "", k = texte.indexOf(MARQUE);
@@ -481,9 +485,27 @@ function editeur() {
           } catch (x) { /* données illisibles : on garde les anciennes */ }
         }
         envoyer("recharge", { page: pageIci() });
+        envoyerGoogle();
       })
       .catch(function () { if (!actif) window.location.reload(); });
   }
 
+  /**
+   * Lot T : le titre et la description de la page (Google) ne se voient pas dans la page, on ne les choisit pas au clic.
+   * Le module les reçoit à part (message « google », après « pret » et après chaque « recharge ») : leur source et leur
+   * limite. Il les change par son panneau « Pour Google », avec le même geste qu'un texte de la page.
+   */
+  function envoyerGoogle() {
+    var tete = document.head, b = tete && tete.getAttribute("data-bloc"), f = tete && tete.getAttribute("data-repere");
+    if (!b || !f || !DONNEES.sources[f]) return;
+    var champ = function (chemin) {
+      var source = lire(DONNEES.sources[f], chemin), regles = (DONNEES.regles[f] || {})[cleFiche(chemin)];
+      return typeof source === "string" && regles ? { chemin: chemin, valeur: source, max: regles.max || 0 } : null;
+    };
+    var titre = champ("/meta/titre"), description = champ("/meta/description");
+    if (titre && description) envoyer("google", { fichier: f, bloc: b, page: pageIci(), titre: titre, description: description });
+  }
+
   envoyer("pret", { page: pageIci(), reperes: reperes, titre: document.title.slice(0, 200) });
+  envoyerGoogle();
 }

@@ -6,7 +6,8 @@
  * Lot L0 : le type seul. Les fiches arrivent avec leur lot (L1 : la FAQ commune ; L2 : le reste de l'accueil ;
  * L3 : le bloc contact et la page contact).
  * Ce qui n'a pas de ligne ici ne s'édite pas : les liens, les textes alternatifs (pas 5, avec les images),
- * les données de contenu/donnees/ (pas 8), le titre et la description des pages (`meta`, lot T).
+ * les données de contenu/donnees/ (pas 8). Le titre et la description des pages (`meta`) s'éditent depuis le lot T,
+ * dans le panneau « Pour Google » de l'app (ils ne se voient pas dans la page).
  */
 
 /** Un champ tel qu'Aline le voit. */
@@ -35,6 +36,9 @@ export type FicheEdition = {
 const BOUTON = "Le texte du bouton. Le lien, lui, ne change pas ici.";
 const INTRO_CONTACT = "Propre à cette page : les autres pages gardent la leur.";
 const LIBELLE = "Le nom affiché au-dessus de la case. La case elle-même ne change pas ici.";
+// Lot T : le titre et la description que Google montre. Ils ne se voient pas dans la page (panneau « Pour Google »).
+const META_TITRE = "Le titre bleu dans Google et le nom de l'onglet. Google en montre environ 60 signes.";
+const META_DESCRIPTION = "Les deux lignes sous le titre, dans Google. Google en montre environ 155 signes.";
 
 // Limites de confort : au-dessus des textes d'aujourd'hui (titre 33 signes, question 48,
 // réponse 315), bien en dessous des limites du schéma (120, 120, 900).
@@ -65,9 +69,11 @@ export const FICHES: Record<string, FicheEdition> = {
     fichier: "site/pages/accueil.json",
     type: "page-accueil",
     nom: "Accueil",
-    blocs: { hero: "Haut de l'accueil", univers: "Nos univers", explorateurs: "Explorateurs du champignon",
+    blocs: { "accueil-meta": "Pour Google", hero: "Haut de l'accueil", univers: "Nos univers", explorateurs: "Explorateurs du champignon",
       "accueil-contact": "Contact : introduction" },
     champs: {
+      "meta.titre": { libelle: "Titre pour Google", aide: META_TITRE, confort: 80 },
+      "meta.description": { libelle: "Description pour Google", aide: META_DESCRIPTION, confort: 240 },
       "hero.titre": { libelle: "Grand titre", aide: "C'est le titre que lit Google. Le mot en italique se met en valeur.", confort: 45 },
       "hero.accroche": { libelle: "Ligne manuscrite", confort: 30 },
       "hero.paragraphes[].texte": { libelle: "Texte du volet violet", confort: 130 },
@@ -170,8 +176,10 @@ export const FICHES: Record<string, FicheEdition> = {
     fichier: "site/pages/contact.json",
     type: "page-contact",
     nom: "Page contact",
-    blocs: { "contact-contact": "Contact : introduction" },
+    blocs: { "contact-meta": "Pour Google", "contact-contact": "Contact : introduction" },
     champs: {
+      "meta.titre": { libelle: "Titre pour Google", aide: META_TITRE, confort: 80 },
+      "meta.description": { libelle: "Description pour Google", aide: META_DESCRIPTION, confort: 240 },
       "contact.intro": { libelle: "Introduction du contact", aide: INTRO_CONTACT, confort: 260 },
     },
   },
@@ -181,9 +189,11 @@ export const FICHES: Record<string, FicheEdition> = {
     fichier: "site/pages/particuliers.json",
     type: "page-particuliers",
     nom: "Particuliers",
-    blocs: { "particuliers-haut": "Haut de la page", "particuliers-offre": "Tout un monde à explorer",
+    blocs: { "particuliers-meta": "Pour Google", "particuliers-haut": "Haut de la page", "particuliers-offre": "Tout un monde à explorer",
       "particuliers-culture": "La culture maison" },
     champs: {
+      "meta.titre": { libelle: "Titre pour Google", aide: META_TITRE, confort: 80 },
+      "meta.description": { libelle: "Description pour Google", aide: META_DESCRIPTION, confort: 240 },
       "haut.titre": { libelle: "Grand titre", aide: "C'est le titre que lit Google. Le mot en italique se met en valeur.", confort: 70 },
       "haut.paragraphes[].texte": { libelle: "Texte", confort: 520 },
       "haut.boutons[].texte": { libelle: "Bouton", aide: BOUTON, confort: 28 },
@@ -204,10 +214,12 @@ export const FICHES: Record<string, FicheEdition> = {
     fichier: "site/pages/pros.json",
     type: "page-pros",
     nom: "Pros",
-    blocs: { "pros-haut": "Haut de la page", "pros-avantages": "Pourquoi nous choisir ?",
+    blocs: { "pros-meta": "Pour Google", "pros-haut": "Haut de la page", "pros-avantages": "Pourquoi nous choisir ?",
       "pros-conseils": "Conseils pro", "pros-contact": "Contact : introduction",
       "pros-envie-de-gouter": "Envie de goûter ? (pros)" },
     champs: {
+      "meta.titre": { libelle: "Titre pour Google", aide: META_TITRE, confort: 80 },
+      "meta.description": { libelle: "Description pour Google", aide: META_DESCRIPTION, confort: 240 },
       "haut.titre": { libelle: "Grand titre", aide: "C'est le titre que lit Google. Le mot en italique se met en valeur.", confort: 50 },
       "haut.paragraphes[].texte": { libelle: "Texte", confort: 260 },
       "haut.boutons[].texte": { libelle: "Bouton", aide: BOUTON, confort: 26 },
@@ -229,11 +241,13 @@ export const FICHES: Record<string, FicheEdition> = {
     fichier: "site/pages/agriculteurs.json",
     type: "page-agriculteurs",
     nom: "Agriculteurs",
-    blocs: { "agriculteurs-haut": "Haut de la page", "agriculteurs-pourquoi": "Pourquoi nous choisir ?",
+    blocs: { "agriculteurs-meta": "Pour Google", "agriculteurs-haut": "Haut de la page", "agriculteurs-pourquoi": "Pourquoi nous choisir ?",
       "agriculteurs-especes": "Nos substrats", "agriculteurs-etapes": "Du substrat à la récolte",
       "agriculteurs-fiches": "Fiches techniques", "agriculteurs-formules": "Conditionnements",
       "agriculteurs-devis": "Devis : texte et formulaire", "agriculteurs-question": "Une question ?" },
     champs: {
+      "meta.titre": { libelle: "Titre pour Google", aide: META_TITRE, confort: 80 },
+      "meta.description": { libelle: "Description pour Google", aide: META_DESCRIPTION, confort: 240 },
       "haut.titre": { libelle: "Grand titre", aide: "C'est le titre que lit Google. Après le retour à la ligne, la suite est décalée.", confort: 50 },
       "pourquoi.titre": { libelle: "Titre du bloc", aide: "Un retour à la ligne et l'italique se gardent.", confort: 70 },
       "pourquoi.sousTitre": { libelle: "Petit titre manuscrit", confort: 30 },
@@ -281,9 +295,11 @@ export const FICHES: Record<string, FicheEdition> = {
     fichier: "site/pages/myconautes.json",
     type: "page-myconautes",
     nom: "Myconautes",
-    blocs: { "myconautes-haut": "Haut de la page", "myconautes-aventure": "L'aventure",
+    blocs: { "myconautes-meta": "Pour Google", "myconautes-haut": "Haut de la page", "myconautes-aventure": "L'aventure",
       "myconautes-valeurs": "Nos valeurs", "myconautes-contact": "Contact : introduction" },
     champs: {
+      "meta.titre": { libelle: "Titre pour Google", aide: META_TITRE, confort: 80 },
+      "meta.description": { libelle: "Description pour Google", aide: META_DESCRIPTION, confort: 240 },
       "haut.titre": { libelle: "Grand titre", aide: "C'est le titre que lit Google. Le mot en italique se met en valeur.", confort: 55 },
       "aventure.titre": { libelle: "Titre du bloc", confort: 90 },
       "aventure.sousTitre": { libelle: "Petit titre manuscrit", confort: 30 },
