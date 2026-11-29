@@ -51,3 +51,13 @@ Conception : dépôt `claude_code`, `projets/08_editeur_site/rendu/` (07 = migra
 - Un lot qui migre ces pages migre les DEUX branches de `{DEVIS_ACTIF ? … : …}` tant que l'interrupteur existe ; la
   preuve « sans effet visible » se fait éteint (construction normale), et allumé avec `DEVIS_APERCU=1`.
 
+
+## Lot L2 : le reste de l'accueil (pas 4)
+- `contenu/site/pages/accueil.json` : trois blocs par clé (`hero`, `univers`, `explorateurs`), pas en liste (chemins
+  par clé et par `id`, jamais par rang). Paragraphes et boutons portent un `id`.
+- Partagés : `gamme.json`, `livraison.json` (en-tête + étapes : accueil, particuliers), `grille-livraison.json`
+  (accueil, particuliers, pros), `envie-de-gouter.json` (accueil, contact, myconautes, particuliers ; pros garde
+  CTASection jusqu'à L5). Un bloc partagé ne se montre que là où ses mots sont les mêmes : le constat les y cherche.
+- `contenu/donnees/publiques.json` (verrouillé) : tarif de tournée, mentions des variétés. `GrilleLivraison` lit le
+  tarif selon `tarif="particuliers" | "pros"`. `DeliveryGrid.astro` (variante v1, 2,00 €) n'est plus utilisé : ménage à part.
+- Textes alternatifs dans `contenu/`, hors fiches (pas 5) ; fichiers d'image et couleurs dans le code (`src/data/gamme.ts`).

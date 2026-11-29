@@ -1,0 +1,69 @@
+---
+/**
+ * « Livraison & retrait » — l'en-tête et les trois étapes, puis la grille (accueil, particuliers).
+ *
+ * Éditeur du site, lot L2 : les mots vivent dans contenu/site/partages/livraison.json (règle R92 :
+ * aucun texte en dur ici). La grille (retrait, tournée, France) est un autre bloc, avec son fichier
+ * (grille-livraison.json) : la page la passe dans le <slot>, parce que /pros la montre seule.
+ * Les pages passent leurs différences de forme en paramètres (K15) : classes de la section, de
+ * l'en-tête et du titre, apparition au défilement, blancs autour du texte des étapes.
+ */
+import StepCard from "./StepCard.astro";
+import etapeCommandeIcon from "../assets/icons/aline/clic.png";
+import etapeRecolteIcon from "../assets/icons/aline/pick.png";
+import etapeCartonIcon from "../assets/icons/aline/colis.png";
+import { chargerPartage, contexteTexte } from "../contenu/charger.ts";
+import { REGLES } from "../contenu/schema.ts";
+import { rendreTexte } from "../contenu/texte.ts";
+import { repere, repereBloc } from "../contenu/apercu.ts";
+
+interface Props {
+  id?: string;
+  /** Classes de la section (espacement). */
+  sectionClass: string;
+  /** Classes de l'en-tête (marge, apparition). */
+  enteteClass: string;
+  /** Taille du titre Anton. */
+  titreClass: string;
+  /** Chaque étape dans un <div class="reveal"> (l'accueil anime l'apparition). */
+  reveal?: boolean;
+  /** Les blancs autour du texte des étapes, tels que la page les écrivait. */
+  blancs: [string, string];
+}
+const { id, sectionClass, enteteClass, titreClass, reveal = false, blancs } = Astro.props;
+
+const ICONES = { commande: etapeCommandeIcon, recolte: etapeRecolteIcon, carton: etapeCartonIcon } as const;
+const l = chargerPartage("livraison");
+const ctx = contexteTexte();
+const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendreTexte(s, regles, ctx);
+const etapes = l.etapes.map((e) => {
+  const icon = ICONES[e.id as keyof typeof ICONES];
+  if (!icon) throw new Error(`livraison : étape « ${e.id} » sans picto dans LivraisonEtapes.astro`);
+  const ici = `/etapes/@${e.id}`;
+  return {
+    icon,
+    titleHtml: html(e.titre, REGLES.libelle),
+    textHtml: html(e.texte, REGLES.phrase),
+    blancs,
+    reperes: { titre: repere(`${ici}/titre`), texte: repere(`${ici}/texte`) },
+  };
+});
+---
+
+<section id={id} class={sectionClass} {...repereBloc("livraison", "site/partages/livraison.json")}>
+  <div class="max-w-7xl mx-auto">
+    <div class={enteteClass}>
+      <h2 class={titreClass} {...repere("/titre")} set:html={html(l.titre, REGLES.titre)} />
+      {l.sousTitre && (
+        <p class="script-sub text-[clamp(1.6rem,3vw,2.2rem)] text-anis" {...repere("/sousTitre")} set:html={html(l.sousTitre, REGLES.script)} />
+      )}
+      <p class="mt-4 md:text-right font-title text-[clamp(1.6rem,3.5vw,2.8rem)] leading-[1.05] text-violet" {...repere("/accroche")} set:html={html(l.accroche, REGLES.libelle)} />
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-12 lg:gap-16 mb-20">
+      {etapes.map((e) => (reveal ? <div class="reveal"><StepCard {...e} /></div> : <StepCard {...e} />))}
+    </div>
+
+    <slot />
+  </div>
+</section>

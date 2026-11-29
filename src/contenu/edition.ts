@@ -3,7 +3,9 @@
  * (projet 08, rendu/03 § 7). L'app ne connaît pas les types de blocs : elle lit ces fiches.
  *
  * Règle R96 : un nouveau type de bloc arrive avec son schéma, sa fiche d'édition et son exemple.
- * Lot L0 : le type seul. Les fiches arrivent avec leur lot (L1 : la FAQ commune).
+ * Lot L0 : le type seul. Les fiches arrivent avec leur lot (L1 : la FAQ commune ; L2 : le reste de l'accueil).
+ * Ce qui n'a pas de ligne ici ne s'édite pas : les liens, les textes alternatifs (pas 5, avec les images),
+ * les données de contenu/donnees/ (pas 8).
  */
 
 /** Un champ tel qu'Aline le voit. */
@@ -24,8 +26,12 @@ export type FicheEdition = {
   type: string;
   /** Le nom du bloc pour Aline (« Questions fréquentes »). */
   nom: string;
+  /** Le nom de chaque bloc du fichier, quand un fichier en porte plusieurs (data-bloc → nom pour Aline). */
+  blocs?: Record<string, string>;
   champs: Record<string, ChampEdition>;
 };
+
+const BOUTON = "Le texte du bouton. Le lien, lui, ne change pas ici.";
 
 // Limites de confort : au-dessus des textes d'aujourd'hui (titre 33 signes, question 48,
 // réponse 315), bien en dessous des limites du schéma (120, 120, 900).
@@ -48,6 +54,89 @@ export const FICHES: Record<string, FicheEdition> = {
         aide: "Italique, gras et liens permis. Un lien vers la boutique ou une page du site se choisit dans la liste.",
         confort: 400,
       },
+    },
+  },
+
+  // Lot L2. Limites de confort : au-dessus des textes d'aujourd'hui, bien en dessous du schéma.
+  accueil: {
+    fichier: "site/pages/accueil.json",
+    type: "page-accueil",
+    nom: "Accueil",
+    blocs: { hero: "Haut de l'accueil", univers: "Nos univers", explorateurs: "Explorateurs du champignon" },
+    champs: {
+      "hero.titre": { libelle: "Grand titre", aide: "C'est le titre que lit Google. Le mot en italique se met en valeur.", confort: 45 },
+      "hero.accroche": { libelle: "Ligne manuscrite", confort: 30 },
+      "hero.paragraphes[].texte": { libelle: "Texte du volet violet", confort: 130 },
+      "hero.boutons[].texte": { libelle: "Bouton", aide: BOUTON, confort: 26 },
+      "univers.titre": { libelle: "Titre du bloc", aide: "Le mot en italique se met en valeur.", confort: 55 },
+      "univers.sousTitre": { libelle: "Petit titre manuscrit", confort: 30 },
+      "univers.paragraphes[].texte": { libelle: "Texte", aide: "Italique et gras permis.", confort: 220 },
+      "univers.cartes[].texte": { libelle: "Texte de la carte", confort: 140 },
+      "univers.cartes[].bouton.texte": { libelle: "Bouton de la carte", aide: BOUTON, confort: 18 },
+      "explorateurs.titre": { libelle: "Titre du bloc", aide: "Le mot en italique se met en valeur.", confort: 50 },
+      "explorateurs.paragraphes[].texte": { libelle: "Texte du volet lilas", confort: 220 },
+      "explorateurs.bouton.texte": { libelle: "Bouton", aide: BOUTON, confort: 26 },
+    },
+  },
+  gamme: {
+    fichier: "site/partages/gamme.json",
+    type: "gamme",
+    nom: "Notre gamme",
+    champs: {
+      titre: { libelle: "Titre du bloc", aide: "Affiché sur l'accueil, pros et myconautes.", confort: 50 },
+      sousTitre: { libelle: "Petit titre manuscrit", confort: 30 },
+      intro: { libelle: "Introduction", confort: 300 },
+      "cartes[].titre": { libelle: "Nom de la carte", confort: 20 },
+      "cartes[].sous": { libelle: "Ligne manuscrite", aide: "Le nom latin, ou une petite phrase.", confort: 40 },
+      "cartes[].texte": {
+        libelle: "Description",
+        aide: "La mention « Bientôt de retour ! » n'est pas un texte : elle se changera dans « Données affichées ».",
+        confort: 300,
+      },
+    },
+  },
+  livraison: {
+    fichier: "site/partages/livraison.json",
+    type: "livraison",
+    nom: "Livraison & retrait",
+    champs: {
+      titre: { libelle: "Titre du bloc", aide: "Affiché sur l'accueil et particuliers.", confort: 45 },
+      sousTitre: { libelle: "Petit titre manuscrit", confort: 30 },
+      accroche: { libelle: "Accroche", confort: 30 },
+      "etapes[].titre": { libelle: "Titre de l'étape", confort: 30 },
+      "etapes[].texte": { libelle: "Texte de l'étape", confort: 130 },
+    },
+  },
+  "grille-livraison": {
+    fichier: "site/partages/grille-livraison.json",
+    type: "grille-livraison",
+    nom: "Retrait et livraison",
+    champs: {
+      "retrait.titre": { libelle: "Titre (retrait)", aide: "Affiché sur l'accueil, particuliers et pros.", confort: 30 },
+      "retrait.adresse": { libelle: "Adresse", aide: "Un retour à la ligne entre les deux lignes.", confort: 60 },
+      "retrait.horaires": { libelle: "Horaires", aide: "Un retour à la ligne entre les deux lignes.", confort: 50 },
+      "retrait.pied": { libelle: "Prix du retrait", aide: "Un mot, comme « Gratuit ». Un prix en euros ne s'écrit pas ici.", confort: 15 },
+      "tournee.titre": { libelle: "Titre (tournée)", aide: "Le tarif de la tournée est une donnée : il se changera dans « Données affichées ».", confort: 35 },
+      "tournee.villes[].titre": { libelle: "Ville", confort: 25 },
+      "tournee.villes[].texte": { libelle: "Jour et heures", aide: "Un retour à la ligne entre les deux lignes.", confort: 50 },
+      "france.titre": { libelle: "Titre (France)", confort: 30 },
+      "france.sousTitre": { libelle: "Sous-titre", confort: 25 },
+      "france.paragraphes[].texte": { libelle: "Texte", confort: 130 },
+      "france.pied.texte": { libelle: "Lien vers les tarifs", aide: BOUTON, confort: 25 },
+    },
+  },
+  "envie-de-gouter": {
+    fichier: "site/partages/envie-de-gouter.json",
+    type: "appel",
+    nom: "Envie de goûter ?",
+    champs: {
+      titre: {
+        libelle: "Titre",
+        aide: "Affiché sur l'accueil, contact, myconautes et particuliers. Un retour à la ligne et l'italique se gardent.",
+        confort: 30,
+      },
+      description: { libelle: "Texte", confort: 120 },
+      "boutons[].texte": { libelle: "Bouton", aide: BOUTON, confort: 24 },
     },
   },
 };

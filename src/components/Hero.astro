@@ -4,41 +4,41 @@
  * Titre-affiche Anton pleine largeur, puis bandeau deux volets :
  * photo cagette à gauche, aplat violet à droite avec la ligne script
  * « bio . locaux . délicieux », le texte en deux temps et les CTA.
+ *
+ * Éditeur du site, lot L2 : les mots vivent dans contenu/site/pages/accueil.json
+ * (bloc « hero » ; règle R92 : aucun texte en dur ici). Les images restent ici (pas 5).
  */
 import { Image } from "astro:assets";
 /* Visuel détouré d'Aline (v5 29/07), fond crème #fffaf1 = --color-page : affiché
    en object-contain, le raccord avec le fond de section est invisible. */
 import heroCagettePic from "../assets/photos/cagette-eryngii.jpg";
 import bandeauPic from "../assets/photos/bandeau-eryngii.jpg";
+import { chargerPage, contexteTexte } from "../contenu/charger.ts";
+import { REGLES } from "../contenu/schema.ts";
+import { rendreTexte } from "../contenu/texte.ts";
+import { repere, repereBloc } from "../contenu/apercu.ts";
+import { adresse, sortant } from "../contenu/liens.ts";
 
-interface Props {
-  title?: string;
-  highlight?: string;
-  primaryCta?: { href: string; label: string };
-  secondaryCta?: { href: string; label: string };
-}
-
-const {
-  title = "Explorez le monde des",
-  highlight = "champignons",
-  primaryCta = { href: "https://www.pourdebon.com/les-myconautes-s1527", label: "Commander en ligne" },
-  secondaryCta = { href: "#univers", label: "Découvrir nos univers" },
-} = Astro.props;
+const h = chargerPage("accueil").hero;
+const ctx = contexteTexte();
+const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendreTexte(s, regles, ctx);
+const classesParagraphe = ["mt-8 text-base md:text-lg leading-relaxed max-w-md", "mt-4 text-base md:text-lg leading-relaxed max-w-md"];
+const [primaire, secondaire] = h.boutons;
+const hrefPrimaire = adresse(primaire.lien);
+const hrefSecondaire = adresse(secondaire.lien);
 ---
 
-<section class="bg-page font-body">
+<section class="bg-page font-body" {...repereBloc("hero", "site/pages/accueil.json")}>
   <!-- Titre-affiche -->
   <div class="max-w-7xl mx-auto px-6 md:px-10 pt-10 md:pt-14 pb-10 md:pb-14">
-    <h1 class="font-title text-[clamp(2.6rem,7.5vw,6.5rem)] leading-[0.98] text-violet">
-      {title} <em class="italic">{highlight}</em>
-    </h1>
+    <h1 class="font-title text-[clamp(2.6rem,7.5vw,6.5rem)] leading-[0.98] text-violet" {...repere("/hero/titre")} set:html={html(h.titre, REGLES.titre)} />
   </div>
 
   <!-- Bandeau photo pleine largeur (patch DA 25/07), commun à toutes les pages -->
   <div class="relative h-64 md:h-96 overflow-hidden">
     <Image
       src={bandeauPic}
-      alt="Cagette d'eryngii fraîchement récoltés — Les Myconautes"
+      alt={h.bandeau.alt}
       loading="eager"
       decoding="async"
       widths={[768, 1280, 1920, 2560]}
@@ -54,7 +54,7 @@ const {
     <div class="relative bg-page min-h-[320px] md:min-h-[520px] overflow-hidden">
       <Image
         src={heroCagettePic}
-        alt="Cagette d'eryngii frais — Les Myconautes"
+        alt={h.visuel.alt}
         loading="eager"
         decoding="async"
         widths={[480, 720, 1024, 1440, 1920]}
@@ -66,31 +66,26 @@ const {
 
     <!-- Volet violet : script + texte + CTA -->
     <div class="bg-violet text-page px-8 md:px-16 py-14 md:py-20 flex flex-col justify-center">
-      <p class="font-script uppercase tracking-[0.02em] text-[clamp(1.8rem,3.5vw,2.6rem)] leading-tight">
-        bio . locaux . délicieux
-      </p>
-      <p class="mt-8 text-base md:text-lg leading-relaxed max-w-md">
-        Cultivés avec soin, récoltés à la main, conditionnés chaque jour ici, à Rive-de-Gier, dans la Loire.
-      </p>
-      <p class="mt-4 text-base md:text-lg leading-relaxed max-w-md">
-        Pour la cuisine maison, la restauration et la production agricole.
-      </p>
+      <p class="font-script uppercase tracking-[0.02em] text-[clamp(1.8rem,3.5vw,2.6rem)] leading-tight" {...repere("/hero/accroche")} set:html={html(h.accroche, REGLES.script)} />
+      {h.paragraphes.map((p, i) => (
+        <p class={classesParagraphe[Math.min(i, 1)]} {...repere(`/hero/paragraphes/@${p.id}/texte`)} set:html={html(p.texte, REGLES.phrase)} />
+      ))}
 
       <div class="mt-10 flex flex-wrap gap-4">
         <a
-          href={primaryCta.href}
-          target={primaryCta.href.startsWith("http") ? "_blank" : undefined}
-          rel={primaryCta.href.startsWith("http") ? "noopener" : undefined}
+          href={hrefPrimaire}
+          {...sortant(hrefPrimaire)}
           class="inline-flex items-center px-8 py-4 rounded-btn bg-page text-violet text-sm font-semibold tracking-wide uppercase hover:bg-page/90 transition-colors"
-        >
-          {primaryCta.label}
-        </a>
+          {...repere(`/hero/boutons/@${primaire.id}/texte`)}
+          set:html={html(primaire.texte, REGLES.libelle)}
+        />
         <a
-          href={secondaryCta.href}
+          href={hrefSecondaire}
+          {...sortant(hrefSecondaire)}
           class="inline-flex items-center px-8 py-4 rounded-btn border-2 border-page/70 text-page text-sm font-semibold tracking-wide uppercase hover:bg-page/10 transition-colors"
-        >
-          {secondaryCta.label}
-        </a>
+          {...repere(`/hero/boutons/@${secondaire.id}/texte`)}
+          set:html={html(secondaire.texte, REGLES.libelle)}
+        />
       </div>
     </div>
   </div>

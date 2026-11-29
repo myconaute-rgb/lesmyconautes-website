@@ -3,15 +3,18 @@
  * Encart gamme accueil — maquette-corps-page-accueil (brief V2 16/07).
  * Pas de lien ni de bouton « découvrir » : photo + zone texte sur aplat
  * couleur (titre Anton, nom latin/tagline en script, description).
+ * Lot L2 : les mots arrivent de GammeSection (contenu/site/partages/gamme.json), déjà rendus.
  */
 import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
 
 interface Props {
-  title: string;
-  /** Ligne script sous le titre (nom latin ou tagline). */
-  sub: string;
-  text: string;
+  /** Titre, ligne script (nom latin ou tagline) et description : du HTML rendu par texte.ts (lot L2). */
+  titleHtml: string;
+  subHtml: string;
+  textHtml: string;
+  /** Repères d'édition (aperçu seulement, src/contenu/apercu.ts) : vides dans la construction publique. */
+  reperes?: { titre?: Record<string, string>; sous?: Record<string, string>; texte?: Record<string, string> };
   image: ImageMetadata;
   imageAlt: string;
   tone: "mauve" | "jaune" | "bleu" | "sable" | "orange" | "anis";
@@ -20,7 +23,7 @@ interface Props {
   loading?: "lazy" | "eager";
 }
 
-const { title, sub, text, image, imageAlt, tone, badge, loading = "lazy" } = Astro.props;
+const { titleHtml, subHtml, textHtml, reperes = {}, image, imageAlt, tone, badge, loading = "lazy" } = Astro.props;
 
 const toneClass = {
   mauve: "bg-lilas",
@@ -51,8 +54,8 @@ const toneClass = {
     )}
   </div>
   <div class={`p-7 grow ${toneClass} text-brun`}>
-    <h3 class="font-title text-xl leading-tight text-cacao">{title}</h3>
-    <p class="font-script text-lg leading-tight text-cacao mt-0.5">{sub}</p>
-    <p class="mt-4 text-sm leading-relaxed">{text}</p>
+    <h3 class="font-title text-xl leading-tight text-cacao" {...reperes.titre} set:html={titleHtml} />
+    <p class="font-script text-lg leading-tight text-cacao mt-0.5" {...reperes.sous} set:html={subHtml} />
+    <p class="mt-4 text-sm leading-relaxed" {...reperes.texte} set:html={textHtml} />
   </div>
 </article>

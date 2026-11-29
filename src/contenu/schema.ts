@@ -59,6 +59,7 @@ export const REGLES = {
   paragraphe: { max: 900, italique: true, gras: true, liens: true, jetons: true, lignes: true },
   alt:        { max: 200 },
   question:   { max: 120 },
+  adresse:    { max: 160, lignes: true },                        // lignes courtes (adresse, horaires)
 } as const satisfies Record<string, Regles & { max: number }>;
 
 export const Libelle    = texte(REGLES.libelle);
@@ -67,6 +68,7 @@ export const Script     = texte(REGLES.script);
 export const Phrase     = texte(REGLES.phrase);
 export const Paragraphe = texte(REGLES.paragraphe);
 export const Alt        = texte(REGLES.alt);
+export const Adresse    = texte(REGLES.adresse);
 
 export const Lien = z.union([
   z.object({ page: z.enum(PAGES), ancre: Id.optional() }).strict(),
@@ -111,13 +113,76 @@ export const Faq = z.object({ schema: z.literal(1), type: z.literal("faq"), nom:
     questions: z.array(z.object({ id: Id, question: texte(REGLES.question), reponse: Paragraphe }).strict())
                 .min(1).max(10) }).strict()).min(1).max(6) }).strict();
 
+/* ── 4. Le lot L2 : l'accueil et ses blocs partagés ─────────────── */
+
+/** Un paragraphe porte un id : un champ se trouve par ses id, jamais par son rang (03 § 9). */
+const paragraphes = (t: z.ZodType, max = 4) => z.array(z.object({ id: Id, texte: t }).strict()).min(1).max(max);
+/** Un bouton : son texte s'édite ; son lien, non (verrouillé, se change par une session). */
+const Bouton = z.object({ texte: Libelle, lien: Lien }).strict();
+const BoutonId = z.object({ id: Id, texte: Libelle, lien: Lien }).strict();
+/** Le texte alternatif d'une image : dans contenu/, pas encore éditable (pas 5, avec les images). */
+const ImageAlt = z.object({ alt: Alt }).strict();
+export const VARIETES = ["pleurote", "eryngii", "black-pearl", "hericium"] as const;
+
+/** contenu/site/pages/accueil.json — les trois blocs propres à l'accueil (les blocs partagés ont leur fichier). */
+export const PageAccueil = z.object({ schema: z.literal(1), type: z.literal("page-accueil"), page: z.literal("/"), nom: Libelle,
+  hero: z.object({ titre: Titre, bandeau: ImageAlt, visuel: ImageAlt, accroche: Script,
+    paragraphes: paragraphes(Phrase), boutons: z.array(BoutonId).length(2) }).strict(),
+  univers: z.object({ ...entete, paragraphes: paragraphes(Paragraphe),
+    cartes: z.array(z.object({ id: Id, image: ImageAlt, texte: Phrase, bouton: Bouton }).strict()).length(3) }).strict(),
+  explorateurs: z.object({ titre: Titre, paragraphes: paragraphes(Paragraphe), image: ImageAlt, bouton: Bouton }).strict(),
+}).strict();
+
+/** contenu/site/partages/gamme.json — accueil, pros, myconautes. Les images restent dans le code (pas 5). */
+export const Gamme = z.object({ schema: z.literal(1), type: z.literal("gamme"), nom: Libelle, ...entete,
+  intro: Paragraphe,
+  cartes: z.array(z.object({ id: Id, titre: Libelle, sous: Script, texte: Paragraphe,
+    variete: z.enum(VARIETES).optional() }).strict()).min(1).max(9) }).strict();
+
+/** contenu/site/partages/livraison.json — l'en-tête et les trois étapes (accueil, particuliers). */
+export const Livraison = z.object({ schema: z.literal(1), type: z.literal("livraison"), nom: Libelle, ...entete,
+  accroche: Libelle,
+  etapes: z.array(z.object({ id: Id, titre: Libelle, texte: Phrase }).strict()).length(3) }).strict();
+
+/** contenu/site/partages/grille-livraison.json — retrait, tournée, France (accueil, particuliers, pros). Le tarif : publiques.json. */
+export const GrilleLivraison = z.object({ schema: z.literal(1), type: z.literal("grille-livraison"), nom: Libelle,
+  retrait: z.object({ titre: Libelle, adresse: Adresse, horaires: Adresse, pied: Libelle }).strict(),
+  tournee: z.object({ titre: Libelle,
+    villes: z.array(z.object({ id: Id, titre: Libelle, texte: Adresse }).strict()).min(1).max(4) }).strict(),
+  france: z.object({ titre: Libelle, sousTitre: Libelle, paragraphes: paragraphes(Phrase),
+    pied: z.object({ texte: Libelle, lien: Lien }).strict() }).strict(),
+}).strict();
+
+/** contenu/site/partages/envie-de-gouter.json — accueil, contact, myconautes, particuliers. */
+export const Appel = z.object({ schema: z.literal(1), type: z.literal("appel"), nom: Libelle,
+  titre: Titre, description: Phrase, image: ImageAlt, boutons: z.array(BoutonId).length(2) }).strict();
+
+/** contenu/donnees/publiques.json — copie de données métier (R98). Verrouillé : hors de l'éditeur jusqu'au pas 8. */
+const Prix = z.string().regex(/^[0-9]+,[0-9]{2}€$/);
+export const Publiques = z.object({ schema: z.literal(1), verrou: z.literal("code"),
+  tournee: z.object({ particuliers: Prix, pros: Prix }).strict(),
+  mentions: z.object({ frais: z.partialRecord(z.enum(VARIETES), Libelle) }).strict(),
+}).strict();
+
 export type Liens = z.infer<typeof Liens>;
+export type PageAccueil = z.infer<typeof PageAccueil>;
+export type Gamme = z.infer<typeof Gamme>;
+export type Livraison = z.infer<typeof Livraison>;
+export type GrilleLivraison = z.infer<typeof GrilleLivraison>;
+export type Appel = z.infer<typeof Appel>;
+export type Publiques = z.infer<typeof Publiques>;
 export type Faq = z.infer<typeof Faq>;
 
 /** Chaque fichier de contenu/ et son schéma. Un fichier absent de cette liste est refusé. */
 export const FICHIERS = {
   "site/partages/liens.json": Liens,
   "site/partages/faq.json": Faq,
+  "site/pages/accueil.json": PageAccueil,
+  "site/partages/gamme.json": Gamme,
+  "site/partages/livraison.json": Livraison,
+  "site/partages/grille-livraison.json": GrilleLivraison,
+  "site/partages/envie-de-gouter.json": Appel,
+  "donnees/publiques.json": Publiques,
 } as const;
 
 /** Les messages d'erreur, en français. */

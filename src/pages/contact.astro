@@ -1,11 +1,10 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ContactSection from "../components/ContactSection.astro";
-import CTASection from "../components/CTASection.astro";
+import EnvieDeGouter from "../components/EnvieDeGouter.astro";
 import MailLink from "../components/MailLink.astro";
 import LocalBusinessLd from "../components/seo/LocalBusinessLd.astro";
 import BreadcrumbLd from "../components/seo/BreadcrumbLd.astro";
-import envieGouterPic from "../assets/photos/envie-gouter.jpg";
 ---
 
 <BaseLayout
@@ -32,14 +31,6 @@ import envieGouterPic from "../assets/photos/envie-gouter.jpg";
       </Fragment>
     </ContactSection>
 
-    <CTASection
-      variant="editorial"
-      title="Envie de goûter ?"
-      description="Passez-nous commande directement via Pour de Bon, ou contactez-nous pour les volumes pro."
-      image={envieGouterPic}
-      imageAlt="Dégustation de champignons poêlés"
-      primaryCta={{ href: "https://www.pourdebon.com/les-myconautes-s1527", label: "Commander en ligne" }}
-      secondaryCta={{ href: "#contact", label: "Nous écrire" }}
-    />
+    <EnvieDeGouter cibleEcrire="#contact" />
   </div>
 </BaseLayout>

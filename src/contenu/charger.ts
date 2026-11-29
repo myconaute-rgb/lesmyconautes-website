@@ -11,7 +11,8 @@
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import type { z } from "astro/zod";
-import { FICHIERS, enFrancais, type Faq, type Liens } from "./schema.ts";
+import { FICHIERS, enFrancais, type Appel, type Faq, type Gamme, type GrilleLivraison, type Liens, type Livraison,
+         type PageAccueil, type Publiques } from "./schema.ts";
 import type { Contexte } from "./texte.ts";
 
 /** La racine de contenu/. La construction part toujours de la racine du dépôt. */
@@ -71,11 +72,31 @@ export function lireFichier<C extends Chemin>(chemin: C): z.infer<(typeof FICHIE
 }
 
 /** Les fichiers partagés, par leur nom (« faq » → contenu/site/partages/faq.json). */
-const PARTAGES = { faq: "site/partages/faq.json" } as const satisfies Record<string, Chemin>;
+const PARTAGES = {
+  faq: "site/partages/faq.json",
+  gamme: "site/partages/gamme.json",
+  livraison: "site/partages/livraison.json",
+  "grille-livraison": "site/partages/grille-livraison.json",
+  "envie-de-gouter": "site/partages/envie-de-gouter.json",
+} as const satisfies Record<string, Chemin>;
 
 export function chargerPartage(nom: "faq"): Faq;
+export function chargerPartage(nom: "gamme"): Gamme;
+export function chargerPartage(nom: "livraison"): Livraison;
+export function chargerPartage(nom: "grille-livraison"): GrilleLivraison;
+export function chargerPartage(nom: "envie-de-gouter"): Appel;
 export function chargerPartage(nom: keyof typeof PARTAGES) {
   return lireFichier(PARTAGES[nom]);
+}
+
+/** Le fichier d'une page migrée (lot L2 : l'accueil). */
+export function chargerPage(nom: "accueil"): PageAccueil {
+  return lireFichier(`site/pages/${nom}.json`);
+}
+
+/** Les données publiques (tarif, mentions) : une copie de données métier, jamais éditée comme un texte (R98). */
+export function chargerDonnees(): Publiques {
+  return lireFichier("donnees/publiques.json");
 }
 
 export function chargerLiens(): Liens {

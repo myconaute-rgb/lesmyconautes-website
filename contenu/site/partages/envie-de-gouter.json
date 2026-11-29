@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "type": "appel",
+  "nom": "envie de goûter ?",
+  "titre": "Envie de\n*goûter ?*",
+  "description": "Passez-nous commande directement via Pour de Bon, ou contactez-nous pour les volumes pro.",
+  "image": {
+    "alt": "Dégustation de champignons poêlés"
+  },
+  "boutons": [
+    {
+      "id": "commander",
+      "texte": "Commander en ligne",
+      "lien": {
+        "externe": "pour-de-bon"
+      }
+    },
+    {
+      "id": "ecrire",
+      "texte": "Nous écrire",
+      "lien": {
+        "page": "/contact"
+      }
+    }
+  ]
+}

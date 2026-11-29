@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "type": "livraison",
+  "nom": "livraison & retrait",
+  "titre": "Comment *recevoir* vos champignons ?",
+  "sousTitre": "livraison & retrait",
+  "accroche": "3 étapes, c'est tout !",
+  "etapes": [
+    {
+      "id": "commande",
+      "titre": "Vous commandez",
+      "texte": "En ligne via notre partenaire Pour de Bon ou en direct (mail ou insta) pour les volumes professionnels."
+    },
+    {
+      "id": "recolte",
+      "titre": "On récolte le matin",
+      "texte": "Cueillette quotidienne à la main, et conditionnement dans la foulée. Vos champignons n'attendent pas !"
+    },
+    {
+      "id": "carton",
+      "titre": "Vos champignons sont là",
+      "texte": "Livraison ou retrait, vous choisissez, on s'adapte !"
+    }
+  ]
+}

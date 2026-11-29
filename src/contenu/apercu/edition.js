@@ -61,6 +61,7 @@ document.addEventListener(
     var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
     if (!a) return;
     if (a.closest("[data-champ]")) return; // un lien dans un texte éditable : le clic choisit le texte (plus bas)
+    if (dansCadre && e.target.closest("[data-champ]")) return; // un texte éditable dans un lien (carte, bouton) : idem
     var href = a.getAttribute("href");
     if (dansCadre && href && href.charAt(0) === "#") return; // une ancre de la même page
     if (!interne(href)) {

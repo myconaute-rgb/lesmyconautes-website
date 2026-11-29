@@ -1,11 +1,11 @@
 ---
 import { Image } from "astro:assets";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import StepCard from "../components/StepCard.astro";
+import LivraisonEtapes from "../components/LivraisonEtapes.astro";
+import GrilleLivraison from "../components/GrilleLivraison.astro";
+import EnvieDeGouter from "../components/EnvieDeGouter.astro";
 import FaqCommune from "../components/FaqCommune.astro";
 import FeatureIcon from "../components/FeatureIcon.astro";
-import CTASection from "../components/CTASection.astro";
-import DeliveryGrid from "../components/DeliveryGrid.astro";
 import BreadcrumbLd from "../components/seo/BreadcrumbLd.astro";
 
 import heroBandPic from "../assets/photos/bandeau-eryngii.jpg";
@@ -15,10 +15,6 @@ import fraisPic from "../assets/photos/barquette-eryngii.jpg";
 import epiceriePic from "../assets/photos/bocal-pickles-eryngii.jpg";
 import substratPic from "../assets/photos/sac-substrat-eryngii.jpg";
 import cultureBandPic from "../assets/photos/substrat-eryngii-fructification.jpg";
-import envieGouterPic from "../assets/photos/envie-gouter.jpg";
-import etapeCommandeIcon from "../assets/icons/aline/clic.png";
-import etapeRecolteIcon from "../assets/icons/aline/pick.png";
-import etapeCartonIcon from "../assets/icons/aline/colis.png";
 
 const orderHref = "https://www.pourdebon.com/les-myconautes-s1527";
 ---
@@ -116,31 +112,14 @@ const orderHref = "https://www.pourdebon.com/les-myconautes-s1527";
     </section>
 
     <!-- Livraison & retrait -->
-    <section class="px-6 md:px-10 py-12 md:py-16">
-      <div class="max-w-7xl mx-auto">
-        <div class="mb-14">
-          <h2 class="font-title text-[clamp(2rem,5vw,4rem)] leading-[1.02] text-violet">
-            Comment <em class="italic">recevoir</em> vos champignons ?
-          </h2>
-          <p class="script-sub text-[clamp(1.6rem,3vw,2.2rem)] text-anis">livraison &amp; retrait</p>
-          <p class="mt-4 md:text-right font-title text-[clamp(1.6rem,3.5vw,2.8rem)] leading-[1.05] text-violet">3 étapes, c'est tout !</p>
-        </div>
-
-        <div class="grid md:grid-cols-3 gap-12 lg:gap-16 mb-20">
-          <StepCard icon={etapeCommandeIcon} title="Vous commandez">
-            En ligne via notre partenaire Pour de Bon ou en direct (mail ou insta) pour les volumes professionnels.
-          </StepCard>
-          <StepCard icon={etapeRecolteIcon} title="On récolte le matin">
-            Cueillette quotidienne à la main, et conditionnement dans la foulée. Vos champignons n'attendent pas !
-          </StepCard>
-          <StepCard icon={etapeCartonIcon} title="Vos champignons sont là">
-            Livraison ou retrait, vous choisissez, on s'adapte !
-          </StepCard>
-        </div>
-
-        <DeliveryGrid variant="editorial" />
-      </div>
-    </section>
+    <LivraisonEtapes
+      sectionClass="px-6 md:px-10 py-12 md:py-16"
+      enteteClass="mb-14"
+      titreClass="font-title text-[clamp(2rem,5vw,4rem)] leading-[1.02] text-violet"
+      blancs={["\n            ", "\n          "]}
+    >
+      <GrilleLivraison tarif="particuliers" />
+    </LivraisonEtapes>
 
     <!-- Cultiver chez soi : bande verte + panneau lilas 4 tips -->
     <section id="culture" class="py-4">
@@ -192,14 +171,6 @@ const orderHref = "https://www.pourdebon.com/les-myconautes-s1527";
 
     <FaqCommune titleTone="violet" scriptTone="anis" />
 
-    <CTASection
-      variant="editorial"
-      title="Envie de goûter ?"
-      description="Passez-nous commande directement via Pour de Bon, ou contactez-nous pour les volumes pro."
-      image={envieGouterPic}
-      imageAlt="Dégustation de champignons poêlés"
-      primaryCta={{ href: orderHref, label: "Commander en ligne" }}
-      secondaryCta={{ href: "/contact", label: "Nous écrire" }}
-    />
+    <EnvieDeGouter />
   </div>
 </BaseLayout>

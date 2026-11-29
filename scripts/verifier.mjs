@@ -36,7 +36,20 @@ const controle = async (nom, fn) => {
    qui restent volontairement dans le code (verrouillés, hors éditeur). */
 const COMPOSANTS_MIGRES = [
   { fichier: "src/components/FaqCommune.astro", verrouilles: [] },   // lot L1 : contenu/site/partages/faq.json
+  // Lot L2 : contenu/site/pages/accueil.json, partages/{gamme,livraison,grille-livraison,envie-de-gouter}.json
+  { fichier: "src/components/Hero.astro", verrouilles: [] },
+  { fichier: "src/components/UniversAccueil.astro", verrouilles: [] },
+  { fichier: "src/components/ExplorateursAccueil.astro", verrouilles: [] },
+  { fichier: "src/components/GammeSection.astro", verrouilles: [] },
+  { fichier: "src/components/GammeCard.astro", verrouilles: [] },
+  { fichier: "src/components/LivraisonEtapes.astro", verrouilles: [] },
+  { fichier: "src/components/StepCard.astro", verrouilles: [] },
+  { fichier: "src/components/GrilleLivraison.astro", verrouilles: [] },
+  { fichier: "src/components/EnvieDeGouter.astro", verrouilles: [] },
 ];
+
+/** Les attributs d'un composant qui ne portent jamais de mots lus par un visiteur (lot L2 : <Image class sizes>). */
+const ATTRIBUTS_TECHNIQUES = new Set(["class", "sizes", "loading", "decoding", "variant"]);
 
 /** Les phrases restées dans le gabarit d'un composant .astro (hors frontmatter, scripts, expressions). */
 function textesEnDur(source, verrouilles = []) {
@@ -62,6 +75,7 @@ function textesEnDur(source, verrouilles = []) {
   // Une phrase passée en paramètre à un composant (<FAQItem question="…">).
   for (const tag of s.matchAll(/<[A-Z][A-Za-z0-9.]*\b[^>]*>/g)) {
     for (const m of tag[0].matchAll(/\s([a-zA-Z][\w-]*)="([^"]*)"/g)) {
+      if (ATTRIBUTS_TECHNIQUES.has(m[1])) continue; // classes, tailles d'image : jamais lus par un visiteur
       if (/\p{L}/u.test(m[2]) && /\s/.test(m[2].trim()) && !verrouilles.includes(m[2])) {
         trouves.push(`ligne ${ligne(tag.index)} : ${m[1]}="${m[2]}"`);
       }
@@ -98,6 +112,8 @@ await controle(`Aucun texte en dur (${COMPOSANTS_MIGRES.length} composant${COMPO
   assert.equal(textesEnDur('<img alt="Une cagette" src={x} />').length, 1);
   assert.deepEqual(textesEnDur('<span aria-hidden="true">+</span>'), []);
   assert.equal(textesEnDur('<FAQItem variant="editorial" question="Faut-il les laver ?" />').length, 1);
+  assert.deepEqual(textesEnDur('<Image class="w-full h-full object-cover" sizes="(min-width: 768px) 50vw, 100vw" />'), []);
+  assert.ok(textesEnDur('<Image class="w-full" alt="Une cagette" />').length >= 1); // un alt reste vu
   return erreurs;
 });
 

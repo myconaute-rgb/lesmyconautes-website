@@ -5,7 +5,7 @@ import FeatureIcon from "../components/FeatureIcon.astro";
 import FaqCommune from "../components/FaqCommune.astro";
 import ContactSection from "../components/ContactSection.astro";
 import GammeSection from "../components/GammeSection.astro";
-import CTASection from "../components/CTASection.astro";
+import EnvieDeGouter from "../components/EnvieDeGouter.astro";
 import ArticleLd from "../components/seo/ArticleLd.astro";
 import BreadcrumbLd from "../components/seo/BreadcrumbLd.astro";
 
@@ -15,7 +15,6 @@ import heroBandPic from "../assets/photos/bandeau-eryngii.jpg";
 import aventurePic from "../assets/photos/florestan-portrait.jpg";
 import certifieAbLogo from "../assets/logos/certifie-ab.png";
 import certifieEuLogo from "../assets/logos/certifie-eu.png";
-import envieGouterPic from "../assets/photos/envie-gouter.jpg";
 
 const orderHref = "https://www.pourdebon.com/les-myconautes-s1527";
 
@@ -134,14 +133,6 @@ const VALEURS = [
       intro="Que ce soit pour partager une recette, obtenir nos tarifs & conditions de vente, demander des détails techniques sur nos substrats ou nous avouer que vous adorez nos champignons … on vous réponds !"
     />
 
-    <CTASection
-      variant="editorial"
-      title="Envie de goûter ?"
-      description="Passez-nous commande directement via Pour de Bon, ou contactez-nous pour les volumes pro."
-      image={envieGouterPic}
-      imageAlt="Dégustation de champignons poêlés"
-      primaryCta={{ href: orderHref, label: "Commander en ligne" }}
-      secondaryCta={{ href: "/contact", label: "Nous écrire" }}
-    />
+    <EnvieDeGouter />
   </div>
 </BaseLayout>

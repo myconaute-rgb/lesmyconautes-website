@@ -1,0 +1,60 @@
+---
+/**
+ * La grille « retrait et livraison » — trois encarts lilas (DA refonte 07/2026, maquette 6) :
+ * accueil, particuliers, pros. Avant le lot L2 : la variante « editorial » de DeliveryGrid.astro.
+ *
+ * Éditeur du site, lot L2 : les mots vivent dans contenu/site/partages/grille-livraison.json (règle R92 :
+ * aucun texte en dur ici). Le tarif de la tournée est une donnée (R98) : contenu/donnees/publiques.json,
+ * lu selon le choix de la page (arbitrage du 29/07 : 3,50 € sur /pros, 4,20 € ailleurs).
+ */
+import { chargerDonnees, chargerPartage, contexteTexte } from "../contenu/charger.ts";
+import { REGLES } from "../contenu/schema.ts";
+import { rendreTexte } from "../contenu/texte.ts";
+import { repere, repereBloc } from "../contenu/apercu.ts";
+import { adresse, sortant } from "../contenu/liens.ts";
+
+interface Props {
+  /** Quel tarif de tournée afficher. */
+  tarif?: "particuliers" | "pros";
+}
+const { tarif = "particuliers" } = Astro.props;
+
+const g = chargerPartage("grille-livraison");
+const prix = chargerDonnees().tournee[tarif];
+const ctx = contexteTexte();
+const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendreTexte(s, regles, ctx);
+const classesVille = ["mt-5 font-title text-base text-cacao", "mt-4 font-title text-base text-cacao"];
+const classesFrance = ["mt-2 text-sm text-brun leading-relaxed", "mt-4 text-sm text-brun leading-relaxed"];
+const hrefTarifs = adresse(g.france.pied.lien);
+---
+
+<div class="grid md:grid-cols-3 gap-6 font-body" {...repereBloc("grille-livraison", "site/partages/grille-livraison.json")}>
+  <div class="bg-lilas p-8 flex flex-col">
+    <h3 class="font-title text-xl text-cacao" {...repere("/retrait/titre")} set:html={html(g.retrait.titre, REGLES.libelle)} />
+    <p class="mt-5 text-sm text-brun leading-relaxed" {...repere("/retrait/adresse")} set:html={html(g.retrait.adresse, REGLES.adresse)} />
+    <p class="mt-5 text-sm text-brun leading-relaxed" {...repere("/retrait/horaires")} set:html={html(g.retrait.horaires, REGLES.adresse)} />
+    <div class="mt-auto pt-8 font-title text-lg text-cacao" {...repere("/retrait/pied")} set:html={html(g.retrait.pied, REGLES.libelle)} />
+  </div>
+
+  <div class="bg-lilas p-8 flex flex-col">
+    <h3 class="font-title text-xl text-cacao" {...repere("/tournee/titre")} set:html={html(g.tournee.titre, REGLES.libelle)} />
+    {g.tournee.villes.map((v, i) => (
+      <>
+        <p class={classesVille[Math.min(i, 1)]} {...repere(`/tournee/villes/@${v.id}/titre`)} set:html={html(v.titre, REGLES.libelle)} />
+        <p class="text-sm text-brun leading-relaxed" {...repere(`/tournee/villes/@${v.id}/texte`)} set:html={html(v.texte, REGLES.adresse)} />
+      </>
+    ))}
+    <div class="mt-auto pt-8 font-title text-lg text-cacao">{prix}</div>
+  </div>
+
+  <div class="bg-lilas p-8 flex flex-col">
+    <h3 class="font-title text-xl text-cacao" {...repere("/france/titre")} set:html={html(g.france.titre, REGLES.libelle)} />
+    <p class="mt-5 font-title text-base text-cacao" {...repere("/france/sousTitre")} set:html={html(g.france.sousTitre, REGLES.libelle)} />
+    {g.france.paragraphes.map((p, i) => (
+      <p class={classesFrance[Math.min(i, 1)]} {...repere(`/france/paragraphes/@${p.id}/texte`)} set:html={html(p.texte, REGLES.phrase)} />
+    ))}
+    <div class="mt-auto pt-8 font-title text-lg text-cacao">
+      <a href={hrefTarifs} {...sortant(hrefTarifs)} class="hover:underline underline-offset-4" {...repere("/france/pied/texte")} set:html={html(g.france.pied.texte, REGLES.libelle)} />
+    </div>
+  </div>
+</div>
