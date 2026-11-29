@@ -10,11 +10,16 @@
  * Entrée (JSON sur l'entrée standard) :
  *   geste : { geste: "changer", fichier: "site/partages/faq.json", sur: "/rubriques/@x/questions/@y/reponse", avant, apres }
  *   arbre : le contenu du fichier tel que l'atelier le connaît (dernier main + brouillon)
+ *   enAttente : (pas 5) les images traitées de ce brouillon, pas encore publiées (« photos/univers-chef-3fa9c21b.jpg ») ;
+ *     l'atelier ne liste que des fichiers qu'il a sur son disque
  * Sortie (une ligne JSON) :
  *   { etat: "ok", apres, corrections, signalements, cle, bloc, nomBloc, visibleAvant, visibleApres }
  *   nomBloc : le nom du bloc pour Aline (« Nos univers »), pour le résumé de l'entrée d'historique (pas 7). Un fichier
  *   de page nomme ses blocs dans sa fiche (`blocs`, par data-bloc) : la clé du champ (« univers »), ou « <page>-<clé> »
  *   pour un bloc propre à la page sous un nom déjà pris ailleurs (« accueil-contact »).
+ *   Pas 5 : un geste d'image (champ de la section `images` de la fiche) rend en plus `image` (le nom de base du fichier
+ *   neuf, « univers-chef-3fa9c21b », que le constat cherche dans les src et srcset) et des `visible…` vides ; un texte
+ *   d'image (champ `attribut: "alt"`) rend `alt` (la valeur exacte attendue dans un attribut alt) et des `visible…` vides.
  *   { etat: "refuse", regle, raison }
  *   { etat: "pas_encore" }      un geste qui n'est pas « changer » (pas 6)
  *   { etat: "introuvable" }     le champ n'existe plus dans l'arbre (l'atelier en fait un conflit)
@@ -26,6 +31,8 @@ const RACINE = process.cwd();
 const { FICHIERS, enFrancais } = await import(join(RACINE, "src/contenu/schema.ts"));
 const { FICHES } = await import(join(RACINE, "src/contenu/edition.ts"));
 const { verifierEcriture } = await import(join(RACINE, "src/contenu/ecriture.ts"));
+const { FORME_FICHIER } = await import(join(RACINE, "src/contenu/schema.ts"));
+import { existsSync } from "node:fs";
 const { analyserTexte } = await import(join(RACINE, "src/contenu/texte.ts"));
 
 const repondre = (o) => {
@@ -122,9 +129,10 @@ function visible(s) {
 /* ── Le programme ────────────────────────────────────────────────── */
 let entree = "";
 for await (const morceau of process.stdin) entree += morceau;
-let geste, arbre;
+let geste, arbre, enAttente;
 try {
-  ({ geste, arbre } = JSON.parse(entree));
+  ({ geste, arbre, enAttente = [] } = JSON.parse(entree));
+  if (!Array.isArray(enAttente)) throw new Error("enAttente : une liste");
   if (!geste || typeof geste !== "object") throw new Error("geste absent");
 } catch (e) {
   process.stderr.write(`entrée illisible : ${e.message}\n`);
@@ -141,6 +149,7 @@ const fiche = Object.values(FICHES).find((f) => f.fichier === fichier);
 const segs = decouper(sur);
 if (!segs) refuser("R1", "Ce champ n'existe pas");
 const cle = cleFiche(segs);
+if (fiche?.images && Object.hasOwn(fiche.images, cle)) gesteImage();
 if (!fiche || !Object.hasOwn(fiche.champs, cle)) refuser("R1", "Ce champ ne se change pas dans l'éditeur");
 if (typeof avant !== "string" || typeof apres !== "string") refuser("R1", "Ce geste ne porte pas sur un texte");
 
@@ -161,6 +170,41 @@ if (!r.success) {
   refuser("schema", [...new Set(ici.length ? ici : r.error.issues.map((i) => i.message))].join(" ; "));
 }
 
+/**
+ * Pas 5 : un geste d'image change un nom de fichier. Le fichier neuf existe déjà dans src/assets (une image d'avant, ou
+ * un retour arrière), ou parmi les images en attente de ce brouillon. Le reste du fichier de contenu passe au schéma avec
+ * l'ancien nom à cet endroit (le schéma, lui, ne connaît que src/assets).
+ */
+function gesteImage() {
+  if (typeof avant !== "string" || typeof apres !== "string") refuser("R1", "Ce geste ne porte pas sur une image");
+  const actuel = lire(arbre, segs);
+  if (actuel === undefined) repondre({ etat: "introuvable" });
+  if (typeof actuel !== "string" || !FORME_FICHIER.test(actuel)) refuser("R1", "Ce champ n'est pas une image");
+  if (!FORME_FICHIER.test(apres) || apres.split("/").includes("..")) refuser("R47", "Ce nom d'image n'est pas un nom fabriqué par l'éditeur");
+  if (apres.split("/")[0] !== actuel.split("/")[0]) refuser("R47", "Une photo se remplace par une photo, un picto par un picto");
+  const surLeDisque = existsSync(join(RACINE, "src/assets", apres));
+  if (!surLeDisque && !enAttente.includes(apres)) refuser("R47", "Cette image n'est ni sur le site ni parmi tes images déposées");
+  if (avant !== actuel) repondre({ etat: "introuvable" }); // l'image a changé entre-temps : l'atelier en fait un conflit
+  const r = FICHIERS[fichier].safeParse(arbre, { error: enFrancais });
+  if (!r.success) refuser("schema", [...new Set(r.error.issues.map((i) => i.message))].join(" ; "));
+  const base = (f) => f.split("/").at(-1).replace(/\.(jpg|png)$/, "");
+  repondre({
+    etat: "ok",
+    apres,
+    corrections: [],
+    signalements: [],
+    cle,
+    bloc: fiche.type,
+    nomBloc: nomDuBloc(),
+    libelle: fiche.images[cle].libelle,
+    image: base(apres),
+    imageAvant: base(actuel),
+    nouvelle: !surLeDisque,
+    visibleAvant: [],
+    visibleApres: [],
+  });
+}
+
 function nomDuBloc() {
   const tete = String(segs[0]?.cle ?? "");
   const page = /^site\/pages\/([a-z0-9-]+)\.json$/.exec(fichier)?.[1];
@@ -177,6 +221,7 @@ repondre({
   bloc: fiche.type,
   nomBloc: nomDuBloc(),
   libelle: fiche.champs[cle].libelle,
-  visibleAvant: visible(avant),
-  visibleApres: visible(verdict.apres),
+  ...(fiche.champs[cle].attribut === "alt"
+    ? { alt: verdict.apres, visibleAvant: [], visibleApres: [] }
+    : { visibleAvant: visible(avant), visibleApres: visible(verdict.apres) }),
 });

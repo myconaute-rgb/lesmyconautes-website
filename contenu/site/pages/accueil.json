@@ -60,6 +60,7 @@
       {
         "id": "maison",
         "image": {
+          "fichier": "photos/univers-maison.jpg",
           "alt": "Cuisiner les champignons à la maison"
         },
         "texte": "Champignons frais, séchés, produits d'épicerie fine, et même des kits de culture pour les faire pousser …",
@@ -73,6 +74,7 @@
       {
         "id": "chef",
         "image": {
+          "fichier": "photos/univers-chef.jpg",
           "alt": "Chef en cuisine — l'offre pro Les Myconautes"
         },
         "texte": "Frais, en vrac ou conditionnés pour les rayons. Qualité constante de la production à la livraison.",
@@ -86,6 +88,7 @@
       {
         "id": "substrat",
         "image": {
+          "fichier": "photos/univers-substrat.jpg",
           "alt": "Sacs de substrat inoculé en fructification"
         },
         "texte": "Substrats inoculés certifiés bio, mycélium et conseils techniques. Pleurote, eryngii, hericium, shiitake, nameko.",

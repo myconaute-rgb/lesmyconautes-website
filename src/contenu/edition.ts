@@ -10,6 +10,8 @@
  * dans le panneau « Pour Google » de l'app (ils ne se voient pas dans la page).
  */
 
+import type { NomCadre } from "./cadres.ts";
+
 /** Un champ tel qu'Aline le voit. */
 export type ChampEdition = {
   /** Le libellé à l'écran, en français simple. */
@@ -18,6 +20,9 @@ export type ChampEdition = {
   aide?: string;
   /** Limite de confort : au-delà, l'éditeur prévient (le schéma, lui, bloque à sa propre limite). */
   confort?: number;
+  /** Pas 5 : un texte qui ne se lit pas dans la page mais dans un attribut (le texte d'une image, R45). Le constat le
+   * cherche dans les attributs `alt`, pas dans le texte. */
+  attribut?: "alt";
 };
 
 /** La fiche d'un fichier de contenu/. Les clés de `champs` suivent le chemin du champ (« rubriques[].titre »). */
@@ -31,11 +36,26 @@ export type FicheEdition = {
   /** Le nom de chaque bloc du fichier, quand un fichier en porte plusieurs (data-bloc → nom pour Aline). */
   blocs?: Record<string, string>;
   champs: Record<string, ChampEdition>;
+  /** Pas 5 : les images du fichier, par chemin de fiche (« univers.cartes[].image.fichier »). */
+  images?: Record<string, ImageEdition>;
+};
+
+/** Une image telle qu'Aline la voit : son cadre dit ce que l'atelier en fait (src/contenu/cadres.ts). */
+export type ImageEdition = {
+  libelle: string;
+  cadre: NomCadre;
+  aide?: string;
+  /** R48 : image commune à plusieurs pages (confirmation avec la liste des pages, qui vient de la carte). */
+  commune?: boolean;
+  /** R49 : l'image contient du texte (adresse, horaires) : le dire à cet endroit. */
+  texteDansImage?: boolean;
 };
 
 const BOUTON = "Le texte du bouton. Le lien, lui, ne change pas ici.";
 const INTRO_CONTACT = "Propre à cette page : les autres pages gardent la leur.";
 const LIBELLE = "Le nom affiché au-dessus de la case. La case elle-même ne change pas ici.";
+// Pas 5 : le texte d'une image (R45).
+const ALT = "Pour qui ne voit pas l'image, et pour Google. Décris ce qu'on voit.";
 // Lot T : le titre et la description que Google montre. Ils ne se voient pas dans la page (panneau « Pour Google »).
 const META_TITRE = "Le titre bleu dans Google et le nom de l'onglet. Google en montre environ 60 signes.";
 const META_DESCRIPTION = "Les deux lignes sous le titre, dans Google. Google en montre environ 155 signes.";
@@ -83,10 +103,14 @@ export const FICHES: Record<string, FicheEdition> = {
       "univers.paragraphes[].texte": { libelle: "Texte", aide: "Italique et gras permis.", confort: 220 },
       "univers.cartes[].texte": { libelle: "Texte de la carte", confort: 140 },
       "univers.cartes[].bouton.texte": { libelle: "Bouton de la carte", aide: BOUTON, confort: 18 },
+      "univers.cartes[].image.alt": { libelle: "Texte de l'image", aide: ALT, confort: 120, attribut: "alt" },
       "explorateurs.titre": { libelle: "Titre du bloc", aide: "Le mot en italique se met en valeur.", confort: 50 },
       "explorateurs.paragraphes[].texte": { libelle: "Texte du volet lilas", confort: 220 },
       "explorateurs.bouton.texte": { libelle: "Bouton", aide: BOUTON, confort: 26 },
       "contact.intro": { libelle: "Introduction du contact", aide: INTRO_CONTACT, confort: 260 },
+    },
+    images: {
+      "univers.cartes[].image.fichier": { libelle: "Photo de la carte", cadre: "carre" },
     },
   },
   gamme: {

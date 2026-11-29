@@ -4,8 +4,8 @@
  *
  *   node scripts/fiches.mjs [<construction-d-apercu>]
  *
- * Sans argument : { fichiers, fiches } — les fichiers de contenu/ connus du schéma, et ce que
- * l'éditeur montre pour chacun (src/contenu/edition.ts).
+ * Sans argument : { fichiers, fiches, cadres } — les fichiers de contenu/ connus du schéma, ce que
+ * l'éditeur montre pour chacun (src/contenu/edition.ts), et les cadres d'image (src/contenu/cadres.ts, pas 5).
  * Avec une construction d'aperçu (APERCU_BASE) : en plus, `pages` — chaque page, ses blocs
  * (data-bloc, data-repere) et ses champs (data-champ). C'est la carte que l'atelier lit pour savoir
  * quelles pages montrent un bloc partagé, sans rien supposer.
@@ -22,7 +22,9 @@ const RACINE = process.cwd();
 const { FICHIERS } = await import(join(RACINE, "src/contenu/schema.ts"));
 const { FICHES } = await import(join(RACINE, "src/contenu/edition.ts"));
 
-const sortie = { fichiers: Object.keys(FICHIERS), fiches: FICHES };
+const { CADRES, NETTETE_SIGNALE } = await import(join(RACINE, "src/contenu/cadres.ts"));
+
+const sortie = { fichiers: Object.keys(FICHIERS), fiches: FICHES, cadres: CADRES, nettete: NETTETE_SIGNALE };
 
 const carte = process.argv[2];
 if (carte) {

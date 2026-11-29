@@ -15,8 +15,7 @@ Conception : dépôt `claude_code`, `projets/08_editeur_site/rendu/` (07 = migra
 
 ## Repères
 - `texte.ts` est la seule fonction texte → HTML ; les classes des balises viennent du composant.
-- `schema.ts` : `REGLES` sert au schéma et au rendu ; `FICHIERS` liste chaque fichier de `contenu/` (un
-  fichier inconnu arrête la construction).
+- `schema.ts` : `REGLES` sert au schéma et au rendu ; `FICHIERS` liste chaque fichier de `contenu/` (inconnu : arrêt).
 - Une page pas encore migrée passe toujours ses différences en paramètres au bloc partagé déjà migré (K15).
 - Les blancs du HTML d'avant se reproduisent tels quels (exemple : la réponse de `FaqCommune`).
 - La migration ne corrige rien : fautes, doublons, code mort viennent après, à part.
@@ -27,18 +26,15 @@ Conception : dépôt `claude_code`, `projets/08_editeur_site/rendu/` (07 = migra
   `repereBloc`) et le script `apercu/edition.js`, posé en ligne. Sans la variable : rien, à l'octet.
 - Un bloc migré porte `{...repereBloc(nom, fichier)}` ; chaque texte éditable `{...repere(chemin)}`, chemin par
   `id` (`/rubriques/@conservation/questions/@congeler/reponse`). Jamais d'élément ajouté : des attributs seuls.
-- Preuve : `npm run comparer -- --apercu <public> <apercu>` = 0 différence (E1). Le script d'édition ne va
-  jamais dans `public/` ni dans `_astro/`.
+- Preuve : `npm run comparer -- --apercu <public> <apercu>` = 0 différence (E1). Le script : jamais dans `public/`, `_astro/`.
 - `ecriture.ts` : les règles d'un geste (R12, R14, R16 à R19, R23, R27), jouées par `scripts/champ.mjs`.
 
 ## Le script d'édition (pas 3)
 - `apercu/edition.js` : survol, saisie sur place, coller, liens en îlots, formulaires grisés ; messages `postMessage`
   avec le module « Le site » de l'app (même origine, source = le parent, schéma fermé). Hors d'un cadre : il ne
   fait que garder les liens dans l'aperçu (les captures public contre aperçu restent au pixel).
-- `apercu.ts` l'assemble : `texte.ts` compilé pour le navigateur (l'esbuild de Vite), puis les données de l'édition
-  (source des fichiers éditables, règles de chaque champ via `REGLES_DU_TEXTE` de `schema.ts`, liens externes).
-- Tailwind ne lit pas `src/contenu/apercu/` (`@source not`) : un mot du script ne doit pas créer de classe publique.
-- Banc d'essai (Chromium, Beelink) : `scripts/banc-edition/` (`servir.mjs <aperçu> <port>`, puis `essai.mjs`).
+- `apercu.ts` l'assemble : `texte.ts` compilé pour le navigateur, sources éditables, `REGLES_DU_TEXTE`, liens externes.
+- Tailwind ne lit pas `src/contenu/apercu/` (`@source not`). Banc (Chromium, Beelink) : `scripts/banc-edition/`.
 
 ## Devis de substrat : interrupteur et exception R92 (Florestan, 29/11/2026)
 - Gabarit du calculateur : `partages/devis.json` (L6), sans fiche tant qu'il est éteint. Restent en dur : les messages
@@ -53,8 +49,12 @@ Conception : dépôt `claude_code`, `projets/08_editeur_site/rendu/` (07 = migra
   aperçu, panneau « Pour Google » de l'app ; le périmètre n'y laisse changer que le titre et la description (et leurs `og:`).
 - Un bloc partagé ne porte que les mots communs à ses pages. Un mot propre à une page (intro du contact, appel de /pros) vit dans le
   fichier de la page, sous un bloc `<page>-<bloc>` : un nom de bloc = un fichier (`fiches.mjs` refuse sinon).
-- Formulaires (R4) : seuls les libellés s'éditent ; le périmètre masque leur texte, le reste reste identique.
-- Une section propre à une page reste dans la page (particuliers… agriculteurs), qui entre dans `COMPOSANTS_MIGRES`.
-- Un texte écrit deux fois sur une page (menu bureau et téléphone, L7) : un repère sur le premier, l'autre relit sans repère.
-- Un texte collé à une puce (« • ») ne s'édite pas sur place : dans `contenu/`, sans repère ni fiche (pas 6). Données :
-  `donnees/publiques.json` (verrouillé) : tarifs, mentions. Textes alternatifs et `aria-label` : `contenu/`, hors fiches (pas 5).
+- Formulaires (R4) : seuls les libellés s'éditent. Une section propre à une page reste dans la page (`COMPOSANTS_MIGRES`).
+- Texte écrit deux fois (menu bureau et téléphone) : repère sur le premier seulement. Texte collé à une puce : sans repère.
+- `donnees/publiques.json` (verrouillé) : tarifs, mentions. `aria-label` : `contenu/`, hors fiches.
+
+## Les images (pas 5, brief rendu/16)
+- Dans `contenu/` : `{ fichier: "photos/x.jpg", alt }` ; le composant lit `imageDe(fichier)` (`images.ts`). Le glob y exclut
+  nommément les fichiers que le site n'affiche pas (sinon ils entrent dans `dist`) ; `verifier` le contrôle.
+- Fiche : section `images` (cadre de `cadres.ts`) ; le texte de l'image est un champ `attribut: "alt"`. `<img>` à repère en aperçu.
+- `scripts/image.mjs` (sharp) remplace `prep_assets_v5/v6.py` ; `node scripts/image-essai.mjs` le compare aux vagues v5 et v6.

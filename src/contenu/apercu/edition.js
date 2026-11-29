@@ -89,6 +89,7 @@ function editeur() {
     "[data-champ]:hover{outline:2px dashed #8644be;outline-offset:4px}" +
     "[data-champ][contenteditable=true]{outline:2px solid #8644be;outline-offset:4px;background:rgba(211,191,255,.25)}" +
     "[data-champ] a[data-cible]{cursor:default}" +
+    "img[data-champ]{cursor:pointer}" +
     ".editeur-site-inactif{position:relative}" +
     ".editeur-site-inactif>form{opacity:.45;pointer-events:none;filter:grayscale(.6)}" +
     ".editeur-site-voile{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:5}" +
@@ -235,6 +236,22 @@ function editeur() {
     return b ? { bloc: b.getAttribute("data-bloc"), fichier: b.getAttribute("data-repere") } : null;
   }
 
+  /**
+   * Pas 5 : une image se choisit au clic, mais ne se tape pas. Le module reçoit un message à part (« image ») : son champ,
+   * son fichier d'aujourd'hui, et son texte alternatif. L'app d'avant le pas 5 ignore ce type de message (schéma fermé).
+   */
+  function choisirImage(el) {
+    sortir();
+    var b = blocDe(el), chemin = el.getAttribute("data-champ");
+    if (!b || !b.fichier || !/\/fichier$/.test(chemin)) return;
+    var source = lire(DONNEES.sources[b.fichier], chemin);
+    if (typeof source !== "string") return;
+    var cheminAlt = chemin.replace(/\/fichier$/, "/alt"), alt = lire(DONNEES.sources[b.fichier], cheminAlt);
+    envoyer("image", { fichier: b.fichier, bloc: b.bloc, chemin: chemin, valeur: source, page: pageIci(),
+      alt: typeof alt === "string" ? { chemin: cheminAlt, valeur: alt } : null,
+      largeur: el.naturalWidth || 0, hauteur: el.naturalHeight || 0 });
+  }
+
   /* ── Choisir un texte ── */
   function choisir(el) {
     if (actif && actif.el === el) return;
@@ -312,7 +329,8 @@ function editeur() {
       }
       // Un texte dans un <summary>, ou un lien dans un texte : le clic choisit, il n'ouvre ni ne ferme rien.
       e.preventDefault();
-      choisir(el);
+      if (el.tagName === "IMG") choisirImage(el);
+      else choisir(el);
     },
     true,
   );
@@ -466,7 +484,13 @@ function editeur() {
         }
         for (var j = 0; j < neufs.length; j++) {
           if (actif && vieux[j] === actif.el) continue;
-          if (vieux[j].tagName === "META") {
+          if (vieux[j].tagName === "IMG") {
+            // Pas 5 : une image vit dans ses attributs.
+            ["src", "srcset", "alt", "width", "height"].forEach(function (a) {
+              var v = neufs[j].getAttribute(a);
+              if (vieux[j].getAttribute(a) !== v) { if (v === null) vieux[j].removeAttribute(a); else vieux[j].setAttribute(a, v); }
+            });
+          } else if (vieux[j].tagName === "META") {
             // Lot T : la description vit dans un attribut, pas dans le contenu de la balise.
             var c = neufs[j].getAttribute("content") || "";
             if (vieux[j].getAttribute("content") !== c) vieux[j].setAttribute("content", c);

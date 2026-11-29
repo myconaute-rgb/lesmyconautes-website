@@ -7,9 +7,7 @@
  */
 import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
-import universMaisonPic from "../assets/photos/univers-maison.jpg";
-import universChefPic from "../assets/photos/univers-chef.jpg";
-import universSubstratPic from "../assets/photos/univers-substrat.jpg";
+import { imageDe } from "../contenu/images.ts";
 import { chargerPage, contexteTexte } from "../contenu/charger.ts";
 import { REGLES } from "../contenu/schema.ts";
 import { rendreTexte } from "../contenu/texte.ts";
@@ -20,17 +18,20 @@ const u = chargerPage("accueil").univers;
 const ctx = contexteTexte();
 const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendreTexte(s, regles, ctx);
 const classesParagraphe = ["mt-8 text-brun leading-relaxed", "mt-4 text-brun leading-relaxed"];
-/** Par carte : sa photo et la couleur de son bouton (forme : pas 6). */
-const FORME: Record<string, { image: ImageMetadata; bouton: string }> = {
-  maison: { image: universMaisonPic, bouton: "bg-violet text-page text-xs font-semibold tracking-wide uppercase group-hover:bg-violet/90" },
-  chef: { image: universChefPic, bouton: "bg-cacao text-page text-xs font-semibold tracking-wide uppercase group-hover:bg-cacao/90" },
-  substrat: { image: universSubstratPic, bouton: "bg-anis text-page text-xs font-semibold tracking-wide uppercase group-hover:bg-anis/90" },
+/** Par carte : la couleur de son bouton (forme : pas 6). La photo vient du contenu (pas 5, lot I1). */
+const FORME: Record<string, { bouton: string }> = {
+  maison: { bouton: "bg-violet text-page text-xs font-semibold tracking-wide uppercase group-hover:bg-violet/90" },
+  chef: { bouton: "bg-cacao text-page text-xs font-semibold tracking-wide uppercase group-hover:bg-cacao/90" },
+  substrat: { bouton: "bg-anis text-page text-xs font-semibold tracking-wide uppercase group-hover:bg-anis/90" },
 };
 const forme = (id: string) => {
   const f = FORME[id];
-  if (!f) throw new Error(`univers : carte « ${id} » sans photo ni couleur dans UniversAccueil.astro`);
+  if (!f) throw new Error(`univers : carte « ${id} » sans couleur dans UniversAccueil.astro`);
   return f;
 };
+const photos: Record<string, ImageMetadata> = Object.fromEntries(
+  await Promise.all(u.cartes.map(async (c) => [c.id, await imageDe(c.image.fichier)] as const)),
+);
 ---
 
 <section id="univers" class="px-6 md:px-10 py-14 md:py-20" {...repereBloc("univers", "site/pages/accueil.json")}>
@@ -50,7 +51,8 @@ const forme = (id: string) => {
         <a href={adresse(c.bouton.lien)} class="group block reveal">
           <div class="aspect-square overflow-hidden">
             <Image
-              src={forme(c.id).image}
+              src={photos[c.id]}
+              {...repere(`/univers/cartes/@${c.id}/image/fichier`)}
               alt={c.image.alt}
               loading="lazy"
               decoding="async"
