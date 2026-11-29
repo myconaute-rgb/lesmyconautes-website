@@ -380,6 +380,11 @@ await controle("Images du contenu : exclusions du glob, cadres, fiches", async (
       if (Object.hasOwn(fiche.champs, cle)) erreurs.push(`${nom} : « ${cle} » est à la fois un texte et une image`);
       const alt = cle.replace(/\.fichier$/, ".alt");
       if (fiche.champs[alt] && fiche.champs[alt].attribut !== "alt") erreurs.push(`${nom} : « ${alt} » doit porter attribut: "alt"`);
+      // Pas 6 (brief 17 § 4.3) : un bandeau porte ses deux fenêtres (rapports affichés à 1 440 et 390 px).
+      const f = img.fenetres;
+      if (img.cadre === "bandeau" && !(f && [f.ordinateur, f.telephone].every((x) => Number.isFinite(x) && x > 0.2 && x < 10))) {
+        erreurs.push(`${nom} : bandeau « ${cle} » sans ses deux fenêtres (fenetres: { ordinateur, telephone })`);
+      }
     }
   }
   return erreurs;

@@ -152,7 +152,7 @@ export async function gesteStructure(geste, arbre, { racine, idsVus = [] }) {
       resume = `${capitale(dl.element)} « ${court(origine[dl.champ])} » du bloc « ${nomBloc} » ${accord(dl, "dupliqué")}`;
       const visibles = liste.filter((x) => x.masque !== true).length;
       if (dl.grille && visibles % dl.grille !== 0) {
-        signalements.push({ regle: "R58", texte: `${visibles} ${dl.libelle.toLowerCase()} sur une grille de ${dl.grille} : la dernière ligne sera incomplète` });
+        signalements.push({ regle: "R58", message: `${visibles} ${dl.libelle.toLowerCase()} sur une grille de ${dl.grille} : la dernière ligne sera incomplète` });
       }
       idNouveau = id;
     }
