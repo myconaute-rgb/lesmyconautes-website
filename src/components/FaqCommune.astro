@@ -16,18 +16,19 @@ import { chargerPartage, contexteTexte } from "../contenu/charger.ts";
 import { REGLES } from "../contenu/schema.ts";
 import { rendreTexte } from "../contenu/texte.ts";
 import { repere, repereBloc } from "../contenu/apercu.ts";
+import { formeDe } from "../contenu/forme.ts";
+import { classes } from "../contenu/formes.ts";
 
 interface Props {
-  /** Couleur du titre Anton : violet (accueil, particuliers, myconautes) ou cacao (pros). */
-  titleTone?: "violet" | "cacao";
-  /** Couleur du sous-titre script. */
+  /** Couleur du sous-titre script (la couleur du titre : src/contenu/blocs.ts, page par page, pas 6). */
   scriptTone?: "anis" | "violet";
   /** id d'ancre de la section (l'accueil expose #faq). */
   id?: string;
 }
-const { titleTone = "violet", scriptTone = "anis", id } = Astro.props;
-const titleColor = titleTone === "cacao" ? "text-cacao" : "text-violet";
-const scriptColor = scriptTone === "violet" ? "text-violet" : "text-anis";
+const { scriptTone = "anis", id } = Astro.props;
+// Pas 6 : la forme du bloc (src/contenu/blocs.ts, « faq ») : partout, ou seulement sur cette page (R54).
+const f = formeDe("faq", Astro.url);
+const scriptColor = f.sousTitre(scriptTone === "violet" ? "text-violet" : "text-anis");
 const catClass =
   "flex items-center gap-2 pb-3 mb-2 border-b border-terracotta/30 text-xs font-semibold uppercase tracking-widest text-terracotta";
 
@@ -38,24 +39,26 @@ const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendre
 // migration : le HTML produit reste identique (le comparateur ne tolère aucun écart d'espaces).
 const avantReponse = "\n          ";
 const apresReponse = "\n        ";
-const derniere = faq.rubriques.length - 1;
+const rubriques = f.visibles(faq.rubriques).map((r) => ({ ...r, questions: f.visibles(r.questions) }));
+const derniere = rubriques.length - 1;
 // Repères d'édition (aperçu seulement) : chemins par id, jamais par rang (rendu/03 § 9).
 const rub = (r: { id: string }) => `/rubriques/@${r.id}`;
 const qst = (r: { id: string }, q: { id: string }) => `${rub(r)}/questions/@${q.id}`;
 ---
 
-<section id={id} class="relative py-14 md:py-20 overflow-hidden" {...repereBloc("faq", "site/partages/faq.json")}>
+{f.masque ? <div hidden {...repereBloc("faq", "site/partages/faq.json")}></div> : (
+<section id={id} class={classes("relative", f.classe("bloc.espacement"), "overflow-hidden")} {...repereBloc("faq", "site/partages/faq.json")}>
   <div class="absolute inset-y-0 left-0 w-8 lg:w-40 bg-violet hidden md:block" aria-hidden="true"></div>
   <div class="max-w-4xl mx-auto px-6 md:px-10">
     <div class="mb-10">
-      <h2 class={`font-title text-[clamp(2rem,5vw,4rem)] leading-[1.02] ${titleColor}`} {...repere("/titre")} set:html={html(faq.titre, REGLES.titre)} />
+      <h2 class={classes("font-title", f.classe("titre.taille"), "leading-[1.02]", f.classe("titre.couleur"))} {...repere("/titre")} set:html={html(faq.titre, REGLES.titre)} />
       {faq.sousTitre && (
-        <p class={`script-sub text-[clamp(1.6rem,3vw,2.2rem)] ${scriptColor}`} {...repere("/sousTitre")} set:html={html(faq.sousTitre, REGLES.script)} />
+        <p class={classes("script-sub", f.classe("sousTitre.taille"), scriptColor)} {...repere("/sousTitre")} set:html={html(faq.sousTitre, REGLES.script)} />
       )}
     </div>
 
     <div class="bg-creme/60 px-6 md:px-10 py-8">
-      {faq.rubriques.map((rubrique, i) => (
+      {rubriques.map((rubrique, i) => (
         <div class={i < derniere ? "mb-8" : undefined}>
           <div class={catClass}><span {...repere(`${rub(rubrique)}/titre`)} set:html={html(rubrique.titre, REGLES.libelle)} /></div>
           {rubrique.questions.map((q) => (
@@ -69,3 +72,4 @@ const qst = (r: { id: string }, q: { id: string }) => `${rub(r)}/questions/@${q.
     </div>
   </div>
 </section>
+)}

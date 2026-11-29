@@ -12,8 +12,8 @@ import { z } from "astro/zod";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { analyserTexte, type Noeud, type Regles } from "./texte.ts";
-import { TAILLE_TITRE, TAILLE_SCRIPT, TAILLE_TEXTE, ALIGNEMENT, LARGEUR, ESPACEMENT,
-         COULEUR_TITRE, POLICE, CASSE } from "./formes.ts";
+import { TAILLE_TITRE, TAILLE_SCRIPT, TAILLE_TEXTE, ALIGNEMENT, ALIGN_BOUTONS, LARGEUR, ESPACEMENT,
+         COULEUR_TITRE, POLICE, CASSE, ACCENT } from "./formes.ts";
 
 const cles = <T extends Record<string, unknown>>(o: T) =>
   Object.keys(o) as [keyof T & string, ...(keyof T & string)[]];
@@ -92,8 +92,26 @@ export const Forme = z.object({
                         casse: z.enum(cles(CASSE)), alignement: align }).partial().strict(),
   texte:     z.object({ taille: z.enum(cles(TAILLE_TEXTE)), alignement: align,
                         largeur: z.enum(cles(LARGEUR)) }).partial().strict(),
-  boutons:   z.object({ alignement: align }).partial().strict(),
+  boutons:   z.object({ alignement: z.enum(cles(ALIGN_BOUTONS)) }).partial().strict(),
 }).partial().strict();
+
+/**
+ * Pas 6 (R51) : un bloc ou un élément masqué. Seulement `true` : « montrer » retire la clé (le fichier revient à l'octet).
+ * Les règles entre fichiers (premier bloc, dernier élément visible, lien qui y mène) : regles-forme.ts.
+ */
+const Masque = z.literal(true).optional();
+/** Pas 6 (R52) : une copie garde l'id de l'élément d'origine, pour ce que le code range par id (couleur d'une carte). */
+const CopieDe = Id.optional();
+/** Pas 6 : ce qu'un bloc de page porte en plus de ses mots. */
+const formeBloc = { forme: Forme.optional(), masque: Masque };
+/** Pas 6 (R30) : l'accent d'une page. Absent : chaque titre garde sa couleur d'aujourd'hui. */
+const Accent = z.enum(cles(ACCENT)).optional();
+/** Pas 6 (R54) : la forme et le masque d'un bloc partagé sur cette page seulement (`ici.<nom du partage>`). */
+const IciBloc = z.object({ forme: Forme, masque: z.literal(true) }).partial().strict();
+const Ici = z.object({ gamme: IciBloc, livraison: IciBloc, faq: IciBloc, contact: IciBloc, "envie-de-gouter": IciBloc })
+  .partial().strict().optional();
+/** Les réglages de page (accent, « seulement ici »). */
+const reglagesPage = { accent: Accent, ici: Ici };
 
 const entete = { titre: Titre, sousTitre: Script.optional() };   // titre Anton + sous-titre Chewy
 
@@ -113,9 +131,9 @@ export const Liens = z.object({
 /** contenu/site/partages/faq.json — la FAQ commune (accueil, particuliers, pros, myconautes). */
 export const Faq = z.object({ schema: z.literal(1), type: z.literal("faq"), nom: Libelle, ...entete,
   forme: Forme.optional(),
-  rubriques: z.array(z.object({ id: Id, titre: Libelle,
-    questions: z.array(z.object({ id: Id, question: texte(REGLES.question), reponse: Paragraphe }).strict())
-                .min(1).max(10) }).strict()).min(1).max(6) }).strict();
+  rubriques: z.array(z.object({ id: Id, titre: Libelle, masque: Masque,
+    questions: z.array(z.object({ id: Id, question: texte(REGLES.question), reponse: Paragraphe, masque: Masque,
+      copieDe: CopieDe }).strict()).min(1).max(10) }).strict()).min(1).max(6) }).strict();
 
 /* ── 4. Le lot L2 : l'accueil et ses blocs partagés ─────────────── */
 
@@ -150,25 +168,28 @@ const IntroContact = z.object({ intro: Paragraphe }).strict();
 
 /** contenu/site/pages/accueil.json — les trois blocs propres à l'accueil (les blocs partagés ont leur fichier). */
 export const PageAccueil = z.object({ schema: z.literal(1), type: z.literal("page-accueil"), page: z.literal("/"), nom: Libelle,
-  meta: Meta,
+  meta: Meta, ...reglagesPage,
   hero: z.object({ titre: Titre, bandeau: Image, visuel: Image, accroche: Script,
-    paragraphes: paragraphes(Phrase), boutons: z.array(BoutonId).length(2) }).strict(),
+    paragraphes: paragraphes(Phrase), boutons: z.array(BoutonId).length(2), ...formeBloc }).strict(),
   univers: z.object({ ...entete, paragraphes: paragraphes(Paragraphe),
-    cartes: z.array(z.object({ id: Id, image: Image, texte: Phrase, bouton: Bouton }).strict()).length(3) }).strict(),
-  explorateurs: z.object({ titre: Titre, paragraphes: paragraphes(Paragraphe), image: Image, bouton: Bouton }).strict(),
+    cartes: z.array(z.object({ id: Id, image: Image, texte: Phrase, bouton: Bouton, masque: Masque }).strict()).length(3),
+    ...formeBloc }).strict(),
+  explorateurs: z.object({ titre: Titre, paragraphes: paragraphes(Paragraphe), image: Image, bouton: Bouton, ...formeBloc }).strict(),
   contact: IntroContact,
 }).strict();
 
 /** contenu/site/partages/gamme.json — accueil, pros, myconautes. Pas 5 (I4) : l'image et son texte y entrent. */
 export const Gamme = z.object({ schema: z.literal(1), type: z.literal("gamme"), nom: Libelle, ...entete,
+  forme: Forme.optional(),
   intro: Paragraphe,
   cartes: z.array(z.object({ id: Id, titre: Libelle, image: Image, sous: Script, texte: Paragraphe,
-    variete: z.enum(VARIETES).optional() }).strict()).min(1).max(9) }).strict();
+    variete: z.enum(VARIETES).optional(), masque: Masque, copieDe: CopieDe }).strict()).min(1).max(9) }).strict();
 
 /** contenu/site/partages/livraison.json — l'en-tête et les trois étapes (accueil, particuliers). */
 export const Livraison = z.object({ schema: z.literal(1), type: z.literal("livraison"), nom: Libelle, ...entete,
+  forme: Forme.optional(),
   accroche: Libelle,
-  etapes: z.array(z.object({ id: Id, titre: Libelle, texte: Phrase, picto: Picto }).strict()).length(3) }).strict();
+  etapes: z.array(z.object({ id: Id, titre: Libelle, texte: Phrase, picto: Picto, masque: Masque }).strict()).length(3) }).strict();
 
 /** contenu/site/partages/grille-livraison.json — retrait, tournée, France (accueil, particuliers, pros). Le tarif : publiques.json. */
 export const GrilleLivraison = z.object({ schema: z.literal(1), type: z.literal("grille-livraison"), nom: Libelle,
@@ -181,12 +202,14 @@ export const GrilleLivraison = z.object({ schema: z.literal(1), type: z.literal(
 
 /** contenu/site/partages/envie-de-gouter.json — accueil, contact, myconautes, particuliers. */
 export const Appel = z.object({ schema: z.literal(1), type: z.literal("appel"), nom: Libelle,
+  forme: Forme.optional(),
   titre: Titre, description: Phrase, image: Image, boutons: z.array(BoutonId).length(2) }).strict();
 
 /* ── 5. Le lot L3 : le bloc contact et la page /contact ─────────── */
 
 /** contenu/site/partages/contact.json — accueil, pros, myconautes, contact. L'intro est dans le fichier de chaque page. */
 export const Contact = z.object({ schema: z.literal(1), type: z.literal("contact"), nom: Libelle, ...entete,
+  forme: Forme.optional(),
   // Les libellés du formulaire (R4) : leur texte seul. Les champs, leur nom, leur ordre restent dans le code.
   formulaire: z.object({ nom: Libelle, email: Libelle, telephone: Libelle, codePostal: Libelle,
     aideCodePostal: Phrase, message: Libelle }).strict(),
@@ -194,7 +217,7 @@ export const Contact = z.object({ schema: z.literal(1), type: z.literal("contact
 
 /** contenu/site/pages/contact.json — l'intro du contact ; le consentement plus long reste dans la page (R3). */
 export const PageContact = z.object({ schema: z.literal(1), type: z.literal("page-contact"), page: z.literal("/contact"),
-  nom: Libelle, meta: Meta, contact: IntroContact }).strict();
+  nom: Libelle, meta: Meta, ...reglagesPage, contact: IntroContact }).strict();
 
 /* ── 6. Le lot L4 : la page particuliers ───────────────────────── */
 
@@ -206,7 +229,7 @@ const Conseil = z.object({ id: Id, titre: Libelle, texte: Phrase, picto: Picto }
 
 /** contenu/site/pages/particuliers.json — haut de page, l'offre, la culture maison. */
 export const PageParticuliers = z.object({ schema: z.literal(1), type: z.literal("page-particuliers"),
-  page: z.literal("/particuliers"), nom: Libelle, meta: Meta,
+  page: z.literal("/particuliers"), nom: Libelle, meta: Meta, ...reglagesPage,
   haut: z.object({ titre: Titre, bandeau: Image, paragraphes: paragraphes(Paragraphe),
     boutons: z.array(BoutonId).length(2) }).strict(),
   offre: z.object({ ...entete, cartes: z.array(CarteOffre).length(3) }).strict(),
@@ -219,11 +242,12 @@ export const PageParticuliers = z.object({ schema: z.literal(1), type: z.literal
 const ListePictos = (max: number) => z.object({ ...entete,
   elements: z.array(z.object({ id: Id, titre: Libelle, texte: Phrase, picto: Picto }).strict()).min(1).max(max) }).strict();
 /** « Envie de goûter ? » propre à une page (ses mots diffèrent du fichier partagé) : même forme que Appel. */
-const AppelPage = z.object({ titre: Titre, description: Phrase, image: Image, boutons: z.array(BoutonId).length(2) }).strict();
+const AppelPage = z.object({ titre: Titre, description: Phrase, image: Image, boutons: z.array(BoutonId).length(2),
+  ...formeBloc }).strict();
 
 /** contenu/site/pages/pros.json — haut, avantages, conseils, intro du contact, son « Envie de goûter ? ». */
 export const PagePros = z.object({ schema: z.literal(1), type: z.literal("page-pros"), page: z.literal("/pros"),
-  nom: Libelle, meta: Meta,
+  nom: Libelle, meta: Meta, ...reglagesPage,
   haut: z.object({ titre: Titre, bandeau: Image, paragraphes: paragraphes(Paragraphe),
     boutons: z.array(BoutonId).length(2) }).strict(),
   avantages: ListePictos(9),
@@ -234,7 +258,7 @@ export const PagePros = z.object({ schema: z.literal(1), type: z.literal("page-p
 
 /** contenu/site/pages/myconautes.json — haut, l'aventure, les valeurs, intro du contact. Le certificat : dans le code (R3). */
 export const PageMyconautes = z.object({ schema: z.literal(1), type: z.literal("page-myconautes"), page: z.literal("/myconautes"),
-  nom: Libelle, meta: Meta,
+  nom: Libelle, meta: Meta, ...reglagesPage,
   haut: z.object({ titre: Titre, bandeau: Image }).strict(),
   aventure: z.object({ ...entete, image: Image, paragraphes: paragraphes(Paragraphe),
     boutons: z.array(BoutonId).length(2) }).strict(),
@@ -257,7 +281,7 @@ const FormulaireDevis = z.object({ nom: Libelle, email: Libelle, telephone: Libe
 
 /** contenu/site/pages/agriculteurs.json — haut, pourquoi nous, espèces, étapes, fiches, formules, devis, « Une question ? ». */
 export const PageAgriculteurs = z.object({ schema: z.literal(1), type: z.literal("page-agriculteurs"),
-  page: z.literal("/agriculteurs"), nom: Libelle, meta: Meta,
+  page: z.literal("/agriculteurs"), nom: Libelle, meta: Meta, ...reglagesPage,
   haut: z.object({ titre: Titre, bandeau: Image }).strict(),
   pourquoi: z.object({ ...entete, paragraphes: paragraphes(Paragraphe), boutons: z.array(BoutonId).length(2) }).strict(),
   especes: z.object({ ...entete, texte: Paragraphe, elements: z.array(Espece).min(1).max(9) }).strict(),

@@ -16,26 +16,29 @@ import { REGLES } from "../contenu/schema.ts";
 import { rendreTexte } from "../contenu/texte.ts";
 import { repere, repereBloc } from "../contenu/apercu.ts";
 import { imageDe } from "../contenu/images.ts";
+import { formeDe } from "../contenu/forme.ts";
+import { classes } from "../contenu/formes.ts";
 
 interface Props {
-  /** Couleur du titre Anton : violet (accueil, myconautes) ou cacao (pros). */
-  titleTone?: "violet" | "cacao";
+  /** Couleur du petit titre (la couleur du titre, elle, est dans src/contenu/blocs.ts, page par page : pas 6). */
   scriptTone?: "anis" | "violet";
   /** Anime l'apparition au scroll (l'accueil embarque le CSS `.reveal`). */
   reveal?: boolean;
   id?: string;
 }
-const { titleTone = "violet", scriptTone = "anis", reveal = false, id } = Astro.props;
-const titleColor = titleTone === "cacao" ? "text-cacao" : "text-violet";
-const scriptColor = scriptTone === "violet" ? "text-violet" : "text-anis";
+const { scriptTone = "anis", reveal = false, id } = Astro.props;
+// Pas 6 : la forme du bloc (src/contenu/blocs.ts, « gamme ») : partout, ou seulement sur cette page (R54).
+const f = formeDe("gamme", Astro.url);
+const scriptColor = f.sousTitre(scriptTone === "violet" ? "text-violet" : "text-anis");
 const rv = reveal ? "reveal" : "";
 
 const gamme = chargerPartage("gamme");
 const mentions = chargerDonnees().mentions.frais;
 const ctx = contexteTexte();
 const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendreTexte(s, regles, ctx);
-const cartes = await Promise.all(gamme.cartes.map(async (c) => {
-  const forme = FORME_GAMME[c.id];
+const cartes = await Promise.all(f.visibles(gamme.cartes).map(async (c) => {
+  // Une copie (R52) garde la couleur de la carte d'origine.
+  const forme = FORME_GAMME[c.copieDe ?? c.id];
   if (!forme) throw new Error(`gamme : carte « ${c.id} » sans couleur dans src/data/gamme.ts`);
   const carte = `/cartes/@${c.id}`;
   return {
@@ -52,15 +55,16 @@ const cartes = await Promise.all(gamme.cartes.map(async (c) => {
 }));
 ---
 
-<section id={id} class="relative py-14 md:py-20 overflow-hidden" {...repereBloc("gamme", "site/partages/gamme.json")}>
+{f.masque ? <div hidden {...repereBloc("gamme", "site/partages/gamme.json")}></div> : (
+<section id={id} class={classes("relative", f.classe("bloc.espacement"), "overflow-hidden")} {...repereBloc("gamme", "site/partages/gamme.json")}>
   <div class="absolute inset-y-0 left-0 w-8 lg:w-20 bg-violet hidden md:block" aria-hidden="true"></div>
   <div class="max-w-7xl mx-auto px-6 md:px-10 lg:pl-32">
     <div class={`mb-12 ${rv}`}>
-      <h2 class={`font-title text-[clamp(2.2rem,5vw,4.2rem)] leading-[1.02] ${titleColor}`} {...repere("/titre")} set:html={html(gamme.titre, REGLES.titre)} />
+      <h2 class={classes("font-title", f.classe("titre.taille"), "leading-[1.02]", f.classe("titre.couleur"))} {...repere("/titre")} set:html={html(gamme.titre, REGLES.titre)} />
       {gamme.sousTitre && (
-        <p class={`script-sub text-[clamp(1.6rem,3vw,2.2rem)] ${scriptColor}`} {...repere("/sousTitre")} set:html={html(gamme.sousTitre, REGLES.script)} />
+        <p class={classes("script-sub", f.classe("sousTitre.taille"), scriptColor)} {...repere("/sousTitre")} set:html={html(gamme.sousTitre, REGLES.script)} />
       )}
-      <p class="mt-6 text-brun leading-relaxed" {...repere("/intro")} set:html={html(gamme.intro, REGLES.paragraphe)} />
+      <p class={classes("mt-6 text-brun leading-relaxed", f.classe("texte.alignement"), f.classe("texte.largeur"))} {...repere("/intro")} set:html={html(gamme.intro, REGLES.paragraphe)} />
     </div>
 
     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -72,3 +76,4 @@ const cartes = await Promise.all(gamme.cartes.map(async (c) => {
     </div>
   </div>
 </section>
+)}

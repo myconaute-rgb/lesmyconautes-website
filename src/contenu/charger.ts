@@ -14,6 +14,7 @@ import type { z } from "astro/zod";
 import { FICHIERS, enFrancais, type Appel, type Faq, type Gamme, type GrilleLivraison, type Liens, type Livraison,
          type PageAccueil, type Publiques, type Contact, type PageContact, type PageParticuliers, type PagePros, type PageMyconautes, type PageAgriculteurs, type Devis, type Entete, type Pied } from "./schema.ts";
 import type { Contexte } from "./texte.ts";
+import { ancresDansLeCode, fautesDeForme } from "./regles-forme.ts";
 
 /** La racine de contenu/. La construction part toujours de la racine du dépôt. */
 export const RACINE_CONTENU = join(process.cwd(), "contenu");
@@ -166,5 +167,21 @@ export function verifierTout(): string[] {
       erreurs.push((e as Error).message);
     }
   }
+  // Pas 6 : la forme et la structure, entre fichiers (R29 à R31, R50, R51, R54, R56). Seulement sur un contenu valide.
+  if (!erreurs.length) erreurs.push(...fautesDeForme(Object.keys(FICHIERS), (f) => lireFichier(f as Chemin), ancresDuCodeDuSite()));
   return erreurs;
+}
+
+/** Les liens à ancre écrits dans les pages et composants (R56) : une page vise ses propres ancres, un composant toutes. */
+export function ancresDuCodeDuSite() {
+  const sources: { nom: string; texte: string; page: string | null }[] = [];
+  for (const [dossier, pages] of [["src/pages", true], ["src/components", false]] as const) {
+    const d = join(process.cwd(), dossier);
+    for (const n of readdirSync(d)) {
+      if (!n.endsWith(".astro")) continue;
+      const page = pages ? (n === "index.astro" ? "/" : `/${n.replace(/\.astro$/, "")}`) : null;
+      sources.push({ nom: `${dossier}/${n}`, texte: readFileSync(join(d, n), "utf8"), page });
+    }
+  }
+  return ancresDansLeCode(sources);
 }

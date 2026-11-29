@@ -13,11 +13,18 @@ import { REGLES } from "../contenu/schema.ts";
 import { rendreTexte } from "../contenu/texte.ts";
 import { repere, repereBloc } from "../contenu/apercu.ts";
 import { adresse } from "../contenu/liens.ts";
+import { formeDe } from "../contenu/forme.ts";
+import { classes } from "../contenu/formes.ts";
 
 const u = chargerPage("accueil").univers;
 const ctx = contexteTexte();
 const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendreTexte(s, regles, ctx);
-const classesParagraphe = ["mt-8 text-brun leading-relaxed", "mt-4 text-brun leading-relaxed"];
+// Pas 6 : la forme du bloc (src/contenu/blocs.ts, « univers ») ; rien de choisi = les classes d'avant, au caractère près.
+const f = formeDe("univers", Astro.url);
+const texte = classes(f.classe("texte.alignement"), f.classe("texte.largeur"));
+const classesParagraphe = [classes("mt-8 text-brun leading-relaxed", texte), classes("mt-4 text-brun leading-relaxed", texte)];
+const cartes = f.visibles(u.cartes);
+const paragraphesVus = u.paragraphes;
 /** Par carte : la couleur de son bouton (forme : pas 6). La photo vient du contenu (pas 5, lot I1). */
 const FORME: Record<string, { bouton: string }> = {
   maison: { bouton: "bg-violet text-page text-xs font-semibold tracking-wide uppercase group-hover:bg-violet/90" },
@@ -34,20 +41,21 @@ const photos: Record<string, ImageMetadata> = Object.fromEntries(
 );
 ---
 
-<section id="univers" class="px-6 md:px-10 py-14 md:py-20" {...repereBloc("univers", "site/pages/accueil.json")}>
+{f.masque ? <div hidden {...repereBloc("univers", "site/pages/accueil.json")}></div> : (
+<section id="univers" class={classes("px-6 md:px-10", f.classe("bloc.espacement"))} {...repereBloc("univers", "site/pages/accueil.json")}>
   <div class="max-w-7xl mx-auto">
     <div class="mb-16 reveal">
-      <h2 class="font-title text-[clamp(2.2rem,5vw,4.2rem)] leading-[1.02] text-violet" {...repere("/univers/titre")} set:html={html(u.titre, REGLES.titre)} />
+      <h2 class={classes("font-title", f.classe("titre.taille"), "leading-[1.02]", f.classe("titre.couleur"))} {...repere("/univers/titre")} set:html={html(u.titre, REGLES.titre)} />
       {u.sousTitre && (
-        <p class="script-sub text-[clamp(1.6rem,3vw,2.2rem)] text-anis" {...repere("/univers/sousTitre")} set:html={html(u.sousTitre, REGLES.script)} />
+        <p class={classes("script-sub", f.classe("sousTitre.taille"), f.sousTitre("text-anis"))} {...repere("/univers/sousTitre")} set:html={html(u.sousTitre, REGLES.script)} />
       )}
-      {u.paragraphes.map((p, i) => (
+      {paragraphesVus.map((p, i) => (
         <p class={classesParagraphe[Math.min(i, 1)]} {...repere(`/univers/paragraphes/@${p.id}/texte`)} set:html={html(p.texte, REGLES.paragraphe)} />
       ))}
     </div>
 
     <div class="grid md:grid-cols-3 gap-8 lg:gap-12">
-      {u.cartes.map((c) => (
+      {cartes.map((c) => (
         <a href={adresse(c.bouton.lien)} class="group block reveal">
           <div class="aspect-square overflow-hidden">
             <Image
@@ -63,7 +71,7 @@ const photos: Record<string, ImageMetadata> = Object.fromEntries(
             />
           </div>
           <p class="mt-6 text-sm text-brun leading-relaxed" {...repere(`/univers/cartes/@${c.id}/texte`)} set:html={html(c.texte, REGLES.phrase)} />
-          <div class="mt-6 flex justify-center">
+          <div class={classes("mt-6 flex", f.classe("boutons.alignement"))}>
             <span class={`inline-flex items-center px-7 py-3.5 rounded-btn ${forme(c.id).bouton} transition-colors`} {...repere(`/univers/cartes/@${c.id}/bouton/texte`)} set:html={html(c.bouton.texte, REGLES.libelle)} />
           </div>
         </a>
@@ -71,3 +79,4 @@ const photos: Record<string, ImageMetadata> = Object.fromEntries(
     </div>
   </div>
 </section>
+)}

@@ -14,27 +14,27 @@ import { REGLES } from "../contenu/schema.ts";
 import { rendreTexte } from "../contenu/texte.ts";
 import { repere, repereBloc } from "../contenu/apercu.ts";
 import { imageDe } from "../contenu/images.ts";
+import { formeDe } from "../contenu/forme.ts";
+import { classes } from "../contenu/formes.ts";
 
 interface Props {
   id?: string;
-  /** Classes de la section (espacement). */
-  sectionClass: string;
-  /** Classes de l'en-tête (marge, apparition). */
+  /** Classes de l'en-tête (marge, apparition). L'espacement et la taille du titre : src/contenu/blocs.ts (pas 6). */
   enteteClass: string;
-  /** Taille du titre Anton. */
-  titreClass: string;
   /** Chaque étape dans un <div class="reveal"> (l'accueil anime l'apparition). */
   reveal?: boolean;
   /** Les blancs autour du texte des étapes, tels que la page les écrivait. */
   blancs: [string, string];
 }
-const { id, sectionClass, enteteClass, titreClass, reveal = false, blancs } = Astro.props;
+const { id, enteteClass, reveal = false, blancs } = Astro.props;
+// Pas 6 : la forme du bloc (src/contenu/blocs.ts, « livraison »), page par page (K15) : partout, ou seulement ici (R54).
+const f = formeDe("livraison", Astro.url);
 
 const l = chargerPartage("livraison");
 const ctx = contexteTexte();
 const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendreTexte(s, regles, ctx);
 // Pas 5 (I5) : le picto de chaque étape vient du contenu (livraison.json).
-const etapes = await Promise.all(l.etapes.map(async (e) => {
+const etapes = await Promise.all(f.visibles(l.etapes).map(async (e) => {
   const ici = `/etapes/@${e.id}`;
   return {
     icon: await imageDe(e.picto.fichier),
@@ -46,14 +46,15 @@ const etapes = await Promise.all(l.etapes.map(async (e) => {
 }));
 ---
 
-<section id={id} class={sectionClass} {...repereBloc("livraison", "site/partages/livraison.json")}>
+{f.masque ? <div hidden {...repereBloc("livraison", "site/partages/livraison.json")}></div> : (
+<section id={id} class={classes("px-6 md:px-10", f.classe("bloc.espacement"))} {...repereBloc("livraison", "site/partages/livraison.json")}>
   <div class="max-w-7xl mx-auto">
     <div class={enteteClass}>
-      <h2 class={titreClass} {...repere("/titre")} set:html={html(l.titre, REGLES.titre)} />
+      <h2 class={classes("font-title", f.classe("titre.taille"), "leading-[1.02]", f.classe("titre.couleur"))} {...repere("/titre")} set:html={html(l.titre, REGLES.titre)} />
       {l.sousTitre && (
-        <p class="script-sub text-[clamp(1.6rem,3vw,2.2rem)] text-anis" {...repere("/sousTitre")} set:html={html(l.sousTitre, REGLES.script)} />
+        <p class={classes("script-sub", f.classe("sousTitre.taille"), f.sousTitre("text-anis"))} {...repere("/sousTitre")} set:html={html(l.sousTitre, REGLES.script)} />
       )}
-      <p class="mt-4 md:text-right font-title text-[clamp(1.6rem,3.5vw,2.8rem)] leading-[1.05] text-violet" {...repere("/accroche")} set:html={html(l.accroche, REGLES.libelle)} />
+      <p class={classes("mt-4", f.classe("accroche.alignement"), f.classe("accroche.police"), f.classe("accroche.taille"), "leading-[1.05] text-violet")} {...repere("/accroche")} set:html={html(l.accroche, REGLES.libelle)} />
     </div>
 
     <div class="grid md:grid-cols-3 gap-12 lg:gap-16 mb-20">
@@ -63,3 +64,4 @@ const etapes = await Promise.all(l.etapes.map(async (e) => {
     <slot />
   </div>
 </section>
+)}
