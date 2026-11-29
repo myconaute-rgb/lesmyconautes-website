@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "type": "page-accueil",
+  "page": "/",
+  "nom": "accueil",
+  "hero": {
+    "titre": "Explorez le monde des *champignons*",
+    "bandeau": {
+      "alt": "Cagette d'eryngii fraîchement récoltés — Les Myconautes"
+    },
+    "visuel": {
+      "alt": "Cagette d'eryngii frais — Les Myconautes"
+    },
+    "accroche": "bio . locaux . délicieux",
+    "paragraphes": [
+      {
+        "id": "soin",
+        "texte": "Cultivés avec soin, récoltés à la main, conditionnés chaque jour ici, à Rive-de-Gier, dans la Loire."
+      },
+      {
+        "id": "pour-qui",
+        "texte": "Pour la cuisine maison, la restauration et la production agricole."
+      }
+    ],
+    "boutons": [
+      {
+        "id": "commander",
+        "texte": "Commander en ligne",
+        "lien": {
+          "externe": "pour-de-bon"
+        }
+      },
+      {
+        "id": "univers",
+        "texte": "Découvrir nos univers",
+        "lien": {
+          "ancre": "univers"
+        }
+      }
+    ]
+  },
+  "univers": {
+    "titre": "Des champignons *pour tous*, toute l'année.",
+    "sousTitre": "nos univers",
+    "paragraphes": [
+      {
+        "id": "public",
+        "texte": "Vous aimez cuisiner à la maison ? Vous êtes Chef.fe d'un restaurant ? Acheteur.se pour une enseigne ? Vous produisez à la ferme ? **On a ce qu'il vous faut !**"
+      },
+      {
+        "id": "lieu",
+        "texte": "À Rive-de-Gier, entre Rhône et Loire, nous cultivons des champignons bio d'exception à partir de notre propre substrat."
+      }
+    ],
+    "cartes": [
+      {
+        "id": "maison",
+        "image": {
+          "alt": "Cuisiner les champignons à la maison"
+        },
+        "texte": "Champignons frais, séchés, produits d'épicerie fine, et même des kits de culture pour les faire pousser …",
+        "bouton": {
+          "texte": "À la maison",
+          "lien": {
+            "page": "/particuliers"
+          }
+        }
+      },
+      {
+        "id": "chef",
+        "image": {
+          "alt": "Chef en cuisine — l'offre pro Les Myconautes"
+        },
+        "texte": "Frais, en vrac ou conditionnés pour les rayons. Qualité constante de la production à la livraison.",
+        "bouton": {
+          "texte": "Offre pro",
+          "lien": {
+            "page": "/pros"
+          }
+        }
+      },
+      {
+        "id": "substrat",
+        "image": {
+          "alt": "Sacs de substrat inoculé en fructification"
+        },
+        "texte": "Substrats inoculés certifiés bio, mycélium et conseils techniques. Pleurote, eryngii, hericium, shiitake, nameko.",
+        "bouton": {
+          "texte": "Substrat",
+          "lien": {
+            "page": "/agriculteurs"
+          }
+        }
+      }
+    ]
+  },
+  "explorateurs": {
+    "titre": "Explorateurs du champignon *depuis 2015*",
+    "paragraphes": [
+      {
+        "id": "fondation",
+        "texte": "Florestan a fondé sa première champignonnière en 2015. Dix ans plus tard, c'est un refuge pour la biodiversité de 1,7 hectare niché à Rive-de-Gier, dans la Loire."
+      },
+      {
+        "id": "circuit",
+        "texte": "Chaque champignon est cultivé, récolté à la main et conditionné ici même. Circuit court strict : vous savez d'où vient ce que vous mangez."
+      }
+    ],
+    "image": {
+      "alt": "Florestan, fondateur des Myconautes, avec une brassée de champignons"
+    },
+    "bouton": {
+      "texte": "+ sur les Myconautes",
+      "lien": {
+        "page": "/myconautes"
+      }
+    }
+  }
+}

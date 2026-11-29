@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "type": "grille-livraison",
+  "nom": "retrait et livraison",
+  "retrait": {
+    "titre": "Retrait sur place",
+    "adresse": "5 rue Vallée de Couzon\n42800 Rive-de-Gier",
+    "horaires": "Lundi au vendredi\nDe 7h à 13h",
+    "pied": "Gratuit"
+  },
+  "tournee": {
+    "titre": "Livraison direct producteur",
+    "villes": [
+      {
+        "id": "lyon",
+        "titre": "A Lyon",
+        "texte": "Tous les vendredis\nEntre 8h et 12h"
+      },
+      {
+        "id": "saint-etienne",
+        "titre": "A Saint-Etienne",
+        "texte": "Tous les jeudis\nEntre 8h et 12h"
+      }
+    ]
+  },
+  "france": {
+    "titre": "Partout en France",
+    "sousTitre": "Via Pour de Bon",
+    "paragraphes": [
+      {
+        "id": "preparation",
+        "texte": "Nous recevons et préparons directement votre commande."
+      },
+      {
+        "id": "chronofresh",
+        "texte": "Vous êtes livrés par Chronofresh quand vous voulez, que vous soyez un particulier ou un professionnel."
+      }
+    ],
+    "pied": {
+      "texte": "Voir les tarifs",
+      "lien": {
+        "externe": "pour-de-bon"
+      }
+    }
+  }
+}

@@ -3,7 +3,7 @@ import { Image } from "astro:assets";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import GammeSection from "../components/GammeSection.astro";
 import FeatureIcon from "../components/FeatureIcon.astro";
-import DeliveryGrid from "../components/DeliveryGrid.astro";
+import GrilleLivraison from "../components/GrilleLivraison.astro";
 import FaqCommune from "../components/FaqCommune.astro";
 import ContactSection from "../components/ContactSection.astro";
 import CTASection from "../components/CTASection.astro";
@@ -90,7 +90,7 @@ const CONSEILS = [
     <!-- Livraison -->
     <section class="px-6 md:px-10 py-12 md:py-16">
       <div class="max-w-7xl mx-auto">
-        <DeliveryGrid variant="editorial" deliveryPrice="3,50€" />
+        <GrilleLivraison tarif="pros" />
       </div>
     </section>
 

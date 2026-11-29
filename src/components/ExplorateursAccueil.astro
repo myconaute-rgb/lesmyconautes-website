@@ -1,0 +1,57 @@
+---
+/**
+ * « Explorateurs du champignon depuis 2015 » — accueil : titre, volet lilas, portrait de Florestan.
+ *
+ * Éditeur du site, lot L2 : les mots vivent dans contenu/site/pages/accueil.json (bloc « explorateurs »,
+ * règle R92 : aucun texte en dur ici). La photo reste ici (pas 5).
+ */
+import { Image } from "astro:assets";
+import florestanPic from "../assets/photos/florestan-portrait.jpg";
+import { chargerPage, contexteTexte } from "../contenu/charger.ts";
+import { REGLES } from "../contenu/schema.ts";
+import { rendreTexte } from "../contenu/texte.ts";
+import { repere, repereBloc } from "../contenu/apercu.ts";
+import { adresse } from "../contenu/liens.ts";
+
+const e = chargerPage("accueil").explorateurs;
+const ctx = contexteTexte();
+const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendreTexte(s, regles, ctx);
+const classesParagraphe = ["text-brun leading-relaxed max-w-md ml-auto", "mt-4 text-brun leading-relaxed max-w-md ml-auto"];
+---
+
+<section id="about" class="py-14 md:py-20" {...repereBloc("explorateurs", "site/pages/accueil.json")}>
+  <div class="grid md:grid-cols-2">
+    <div class="flex flex-col justify-center">
+      <div class="px-6 md:px-10 lg:pl-20 pb-12 reveal">
+        <h2 class="font-title text-[clamp(2.2rem,5vw,4.2rem)] leading-[1.02] text-violet" {...repere("/explorateurs/titre")} set:html={html(e.titre, REGLES.titre)} />
+      </div>
+
+      <div class="bg-lilas px-6 md:px-10 lg:pl-20 py-12 md:py-16 text-right reveal">
+        {e.paragraphes.map((p, i) => (
+          <p class={classesParagraphe[Math.min(i, 1)]} {...repere(`/explorateurs/paragraphes/@${p.id}/texte`)} set:html={html(p.texte, REGLES.paragraphe)} />
+        ))}
+
+        <a
+          href={adresse(e.bouton.lien)}
+          class="mt-10 inline-flex items-center px-8 py-4 rounded-btn bg-violet text-page text-sm font-semibold tracking-wide uppercase hover:bg-violet/90 transition-colors"
+          {...repere("/explorateurs/bouton/texte")}
+          set:html={html(e.bouton.texte, REGLES.libelle)}
+        />
+      </div>
+    </div>
+
+    <div class="relative min-h-[420px] md:min-h-0">
+      <Image
+        src={florestanPic}
+        alt={e.image.alt}
+        loading="lazy"
+        decoding="async"
+        widths={[400, 600, 800, 1200, 1600]}
+        sizes="(min-width: 768px) 50vw, 100vw"
+        formats={["avif", "webp"]}
+        class="absolute inset-0 w-full h-full object-cover object-top"
+      />
+      <div class="absolute inset-y-0 right-0 w-6 lg:w-12 bg-violet" aria-hidden="true"></div>
+    </div>
+  </div>
+</section>

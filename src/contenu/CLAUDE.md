@@ -51,3 +51,9 @@ Conception : dépôt `claude_code`, `projets/08_editeur_site/rendu/` (07 = migra
 - Un lot qui migre ces pages migre les DEUX branches de `{DEVIS_ACTIF ? … : …}` tant que l'interrupteur existe ; la
   preuve « sans effet visible » se fait éteint (construction normale), et allumé avec `DEVIS_APERCU=1`.
 
+
+## Lot L2 : le reste de l'accueil (pas 4)
+- `pages/accueil.json` : blocs par clé (`hero`, `univers`, `explorateurs`) ; paragraphes et boutons ont un `id`.
+- Partagés : `gamme`, `livraison` (accueil, particuliers), `grille-livraison` (+ pros), `envie-de-gouter`. Un bloc
+  partagé ne se montre que là où ses mots sont les mêmes : le constat les y cherche.
+- `donnees/publiques.json` (verrouillé) : tarifs, mentions. Textes alternatifs dans `contenu/`, hors fiches (pas 5).

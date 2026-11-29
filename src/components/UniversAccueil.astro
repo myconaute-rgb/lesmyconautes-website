@@ -1,0 +1,71 @@
+---
+/**
+ * « Nos univers » — accueil : titre, deux paragraphes, trois cartes (maison, pros, substrat).
+ *
+ * Éditeur du site, lot L2 : les mots vivent dans contenu/site/pages/accueil.json (bloc « univers »,
+ * règle R92 : aucun texte en dur ici). Les photos et les couleurs des boutons restent ici (pas 5 et 6).
+ */
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import universMaisonPic from "../assets/photos/univers-maison.jpg";
+import universChefPic from "../assets/photos/univers-chef.jpg";
+import universSubstratPic from "../assets/photos/univers-substrat.jpg";
+import { chargerPage, contexteTexte } from "../contenu/charger.ts";
+import { REGLES } from "../contenu/schema.ts";
+import { rendreTexte } from "../contenu/texte.ts";
+import { repere, repereBloc } from "../contenu/apercu.ts";
+import { adresse } from "../contenu/liens.ts";
+
+const u = chargerPage("accueil").univers;
+const ctx = contexteTexte();
+const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendreTexte(s, regles, ctx);
+const classesParagraphe = ["mt-8 text-brun leading-relaxed", "mt-4 text-brun leading-relaxed"];
+/** Par carte : sa photo et la couleur de son bouton (forme : pas 6). */
+const FORME: Record<string, { image: ImageMetadata; bouton: string }> = {
+  maison: { image: universMaisonPic, bouton: "bg-violet text-page text-xs font-semibold tracking-wide uppercase group-hover:bg-violet/90" },
+  chef: { image: universChefPic, bouton: "bg-cacao text-page text-xs font-semibold tracking-wide uppercase group-hover:bg-cacao/90" },
+  substrat: { image: universSubstratPic, bouton: "bg-anis text-page text-xs font-semibold tracking-wide uppercase group-hover:bg-anis/90" },
+};
+const forme = (id: string) => {
+  const f = FORME[id];
+  if (!f) throw new Error(`univers : carte « ${id} » sans photo ni couleur dans UniversAccueil.astro`);
+  return f;
+};
+---
+
+<section id="univers" class="px-6 md:px-10 py-14 md:py-20" {...repereBloc("univers", "site/pages/accueil.json")}>
+  <div class="max-w-7xl mx-auto">
+    <div class="mb-16 reveal">
+      <h2 class="font-title text-[clamp(2.2rem,5vw,4.2rem)] leading-[1.02] text-violet" {...repere("/univers/titre")} set:html={html(u.titre, REGLES.titre)} />
+      {u.sousTitre && (
+        <p class="script-sub text-[clamp(1.6rem,3vw,2.2rem)] text-anis" {...repere("/univers/sousTitre")} set:html={html(u.sousTitre, REGLES.script)} />
+      )}
+      {u.paragraphes.map((p, i) => (
+        <p class={classesParagraphe[Math.min(i, 1)]} {...repere(`/univers/paragraphes/@${p.id}/texte`)} set:html={html(p.texte, REGLES.paragraphe)} />
+      ))}
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-8 lg:gap-12">
+      {u.cartes.map((c) => (
+        <a href={adresse(c.bouton.lien)} class="group block reveal">
+          <div class="aspect-square overflow-hidden">
+            <Image
+              src={forme(c.id).image}
+              alt={c.image.alt}
+              loading="lazy"
+              decoding="async"
+              widths={[320, 480, 640]}
+              sizes="(min-width: 768px) 400px, 100vw"
+              formats={["avif", "webp"]}
+              class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+            />
+          </div>
+          <p class="mt-6 text-sm text-brun leading-relaxed" {...repere(`/univers/cartes/@${c.id}/texte`)} set:html={html(c.texte, REGLES.phrase)} />
+          <div class="mt-6 flex justify-center">
+            <span class={`inline-flex items-center px-7 py-3.5 rounded-btn ${forme(c.id).bouton} transition-colors`} {...repere(`/univers/cartes/@${c.id}/bouton/texte`)} set:html={html(c.bouton.texte, REGLES.libelle)} />
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>

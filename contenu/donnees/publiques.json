@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "verrou": "code",
+  "tournee": {
+    "particuliers": "4,20€",
+    "pros": "3,50€"
+  },
+  "mentions": {
+    "frais": {
+      "black-pearl": "Bientôt de retour !",
+      "hericium": "Bientôt de retour !"
+    }
+  }
+}
