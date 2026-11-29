@@ -12,7 +12,7 @@ import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import type { z } from "astro/zod";
 import { FICHIERS, enFrancais, type Appel, type Faq, type Gamme, type GrilleLivraison, type Liens, type Livraison,
-         type PageAccueil, type Publiques, type Contact, type PageContact, type PageParticuliers, type PagePros, type PageMyconautes, type PageAgriculteurs, type Devis } from "./schema.ts";
+         type PageAccueil, type Publiques, type Contact, type PageContact, type PageParticuliers, type PagePros, type PageMyconautes, type PageAgriculteurs, type Devis, type Entete, type Pied } from "./schema.ts";
 import type { Contexte } from "./texte.ts";
 
 /** La racine de contenu/. La construction part toujours de la racine du dépôt. */
@@ -80,6 +80,8 @@ const PARTAGES = {
   "envie-de-gouter": "site/partages/envie-de-gouter.json",
   contact: "site/partages/contact.json",
   devis: "site/partages/devis.json",
+  entete: "site/partages/entete.json",
+  pied: "site/partages/pied.json",
 } as const satisfies Record<string, Chemin>;
 
 export function chargerPartage(nom: "faq"): Faq;
@@ -89,6 +91,8 @@ export function chargerPartage(nom: "grille-livraison"): GrilleLivraison;
 export function chargerPartage(nom: "envie-de-gouter"): Appel;
 export function chargerPartage(nom: "contact"): Contact;
 export function chargerPartage(nom: "devis"): Devis;
+export function chargerPartage(nom: "entete"): Entete;
+export function chargerPartage(nom: "pied"): Pied;
 export function chargerPartage(nom: keyof typeof PARTAGES) {
   return lireFichier(PARTAGES[nom]);
 }

@@ -21,8 +21,7 @@ Conception : dépôt `claude_code`, `projets/08_editeur_site/rendu/` (07 = migra
 - Une page pas encore migrée passe toujours ses différences en paramètres au bloc partagé déjà migré (K15).
 - Les blancs du HTML d'avant se reproduisent tels quels (exemple : la réponse de `FaqCommune`).
 - La migration ne corrige rien : fautes, doublons, code mort viennent après, à part.
-- Tailwind ne lit pas `contenu/` (`@source not` dans `global.css`) : ne jamais retirer cette ligne.
-- JSON écrit par `JSON.stringify(x, null, 2)` + retour à la ligne final (R97). `npm run verifier` le contrôle.
+- Tailwind ne lit pas `contenu/` (`@source not` dans `global.css`) : ne jamais retirer cette ligne. JSON : R97, vérifié.
 
 ## L'aperçu de l'éditeur (pas 2)
 - `APERCU_BASE=/site/apercu/ npm run build` : même construction, plus les repères (`apercu.ts` : `repere`,
@@ -50,11 +49,12 @@ Conception : dépôt `claude_code`, `projets/08_editeur_site/rendu/` (07 = migra
 - Un lot qui migre ces pages migre les DEUX branches de `{DEVIS_ACTIF ? … : …}` tant que l'interrupteur existe ; la
   preuve « sans effet visible » se fait éteint (construction normale), et allumé avec `DEVIS_APERCU=1`.
 
-## Lots L2 à L6 (pas 4 et 7)
+## Lots L2 à L7 (pas 4 et 7)
 - Pages : blocs par clé (`hero`, `univers`…), paragraphes et boutons à `id` ; `meta` (titre, description) hors fiche (lot T).
 - Un bloc partagé ne porte que les mots communs à ses pages. Un mot propre à une page (intro du contact, appel de /pros) vit dans le
   fichier de la page, sous un bloc `<page>-<bloc>` : un nom de bloc = un fichier (`fiches.mjs` refuse sinon).
 - Formulaires (R4) : seuls les libellés s'éditent ; le périmètre masque leur texte, le reste reste identique.
 - Une section propre à une page reste dans la page (particuliers… agriculteurs), qui entre dans `COMPOSANTS_MIGRES`.
+- Un texte écrit deux fois sur une page (menu bureau et téléphone, L7) : un repère sur le premier, l'autre relit sans repère.
 - Un texte collé à une puce (« • ») ne s'édite pas sur place : dans `contenu/`, sans repère ni fiche (pas 6).
-- `donnees/publiques.json` (verrouillé) : tarifs, mentions. Textes alternatifs dans `contenu/`, hors fiches (pas 5).
+- `donnees/publiques.json` (verrouillé) : tarifs, mentions. Textes alternatifs et `aria-label` : `contenu/`, hors fiches (pas 5).

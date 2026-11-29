@@ -3,21 +3,39 @@
  * Pied de page commun — maquette-bas-de-pageV1 (brief V2 16/07).
  * Identique sur toutes les pages. Les liens existants ne changent pas
  * (destinations identiques ; /pros et /myconautes = renommages d'URL).
+ *
+ * Éditeur du site, lot L7 : les mots vivent dans contenu/site/partages/pied.json (règle R92). Les liens ne
+ * s'éditent pas (R57). Restent hors de l'éditeur : « © année Les Myconautes - SCEA GRANGE CHAMPIGNONS » (mentions
+ * légales, R3, dans le code) et le texte des liens vers les pages légales (dans contenu/, sans fiche).
  */
 import { Image } from "astro:assets";
 import emblemePic from "../assets/logos/embleme-myconautes.png";
+import { chargerPartage, contexteTexte } from "../contenu/charger.ts";
+import { REGLES } from "../contenu/schema.ts";
+import { rendreTexte } from "../contenu/texte.ts";
+import { adresse, sortant } from "../contenu/liens.ts";
+import { repere, repereBloc } from "../contenu/apercu.ts";
 
+const p = chargerPartage("pied");
+const ctx = contexteTexte();
+const libelle = (s: string) => rendreTexte(s, REGLES.libelle, ctx);
 const year = new Date().getFullYear();
 const colTitleClass = "font-title text-lg tracking-wide text-page mb-4";
 const linkClass = "hover:text-page underline-offset-4 hover:underline transition";
+// Les colonnes, dans l'ordre de la maquette ; les réseaux sociaux gardent leur souligné permanent.
+const colonnes = [
+  { cle: "jeSuis", col: p.jeSuis, classe: linkClass },
+  { cle: "jeCommande", col: p.jeCommande, classe: linkClass },
+  { cle: "jExplore", col: p.jExplore, classe: "underline underline-offset-4 hover:text-page transition" },
+] as const;
 ---
 
-<footer class="theme-refonte bg-violet text-page/90 font-body px-6 md:px-10 pt-16 pb-8">
+<footer class="theme-refonte bg-violet text-page/90 font-body px-6 md:px-10 pt-16 pb-8" {...repereBloc("pied", "site/partages/pied.json")}>
   <div class="max-w-7xl mx-auto grid gap-10 md:grid-cols-[auto_2fr_1fr_1fr_1fr] items-start">
     <!-- L'emblème porte déjà son disque blanc : pas de pastille CSS derrière. -->
     <Image
       src={emblemePic}
-      alt="Les Myconautes"
+      alt={p.logo.alt}
       loading="lazy"
       widths={[96, 192, 288]}
       sizes="96px"
@@ -25,44 +43,24 @@ const linkClass = "hover:text-page underline-offset-4 hover:underline transition
       class="h-24 w-24"
     />
 
-    <p class="text-base leading-relaxed max-w-sm">
-      Champignonnière artisanale certifiée bio. Champignons cultivés, récoltés à la main et conditionnés à Rive-de-Gier (Loire). Producteur direct, sans intermédiaire.
-    </p>
+    <p class="text-base leading-relaxed max-w-sm" {...repere("/texte")} set:html={rendreTexte(p.texte, REGLES.paragraphe, ctx)} />
 
-    <div>
-      <h4 class={`${colTitleClass} font-title`}>Je suis ?</h4>
-      <ul class="space-y-2 text-base">
-        <li><a href="/particuliers" class={linkClass}>Particulier</a></li>
-        <li><a href="/pros" class={linkClass}>Pro</a></li>
-        <li><a href="/agriculteurs" class={linkClass}>Agriculteur</a></li>
-        <li><a href="/myconautes" class={linkClass}>Myconaute</a></li>
-      </ul>
-    </div>
-
-    <div>
-      <h4 class={`${colTitleClass} font-title`}>Je commande :</h4>
-      <ul class="space-y-2 text-base">
-        <li><a href="https://www.pourdebon.com/les-myconautes-s1527" target="_blank" rel="noopener" class={linkClass}>Pour de Bon</a></li>
-        <li><a href="/contact" class={linkClass}>Contact</a></li>
-      </ul>
-    </div>
-
-    <div>
-      <h4 class={`${colTitleClass} font-title`}>J'explore :</h4>
-      <ul class="space-y-2 text-base">
-        <li><a href="https://www.instagram.com/les_myconautes/" target="_blank" rel="noopener" class="underline underline-offset-4 hover:text-page transition">Instagram</a></li>
-        <li><a href="https://www.facebook.com/p/Les-Myconautes-61577873314539/" target="_blank" rel="noopener" class="underline underline-offset-4 hover:text-page transition">Facebook</a></li>
-      </ul>
-    </div>
+    {colonnes.map(({ cle, col, classe }) => (
+      <div>
+        <h4 class={`${colTitleClass} font-title`} {...repere(`/${cle}/titre`)} set:html={libelle(col.titre)} />
+        <ul class="space-y-2 text-base">
+          {col.liens.map((l) => (
+            <li><a href={adresse(l.lien)} {...sortant(adresse(l.lien))} class={classe} {...repere(`/${cle}/liens/@${l.id}/texte`)} set:html={libelle(l.texte)} /></li>
+          ))}
+        </ul>
+      </div>
+    ))}
   </div>
 
   <div class="max-w-7xl mx-auto mt-12 flex flex-col md:flex-row justify-between gap-2 text-sm text-page/90">
     <span>© {year} Les Myconautes - SCEA GRANGE CHAMPIGNONS</span>
     <div class="flex gap-6">
-      <a href="/mentions-legales" class="hover:text-page transition">Mentions légales</a>
-      <a href="/politique-confidentialite" class="hover:text-page transition">Confidentialité</a>
-      <a href="/cgv" class="hover:text-page transition">CGV</a>
-      <a href="/cgv-substrat-pro" class="hover:text-page transition">CGV substrat pro</a>
+      {p.legal.map((l) => <a href={adresse(l.lien)} class="hover:text-page transition" set:html={libelle(l.texte)} />)}
     </div>
   </div>
 </footer>

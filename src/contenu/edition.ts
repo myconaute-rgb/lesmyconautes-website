@@ -301,4 +301,32 @@ export const FICHES: Record<string, FicheEdition> = {
       "contact.intro": { libelle: "Introduction du contact", aide: INTRO_CONTACT, confort: 260 },
     },
   },
+
+  // Lot L7 : l'en-tête et le pied, sur les 15 pages (l'app ne liste que les 6 pages de la charte). Les liens, les
+  // textes pour lecteur d'écran, les liens vers les pages légales et « © … SCEA … » ne s'éditent pas ici.
+  entete: {
+    fichier: "site/partages/entete.json",
+    type: "entete",
+    nom: "En-tête",
+    // Le menu du téléphone relit les mêmes mots, sans repère (un champ n'est choisi qu'une fois par page) : même nom.
+    blocs: { entete: "En-tête", "entete-mobile": "En-tête" },
+    champs: {
+      "menu[].texte": { libelle: "Onglet du menu", aide: "Sur toutes les pages, et dans le menu du téléphone. Le lien ne change pas ici.", confort: 16 },
+      "commander.texte": { libelle: "Bouton Commander", aide: BOUTON, confort: 16 },
+    },
+  },
+  pied: {
+    fichier: "site/partages/pied.json",
+    type: "pied",
+    nom: "Bas de page",
+    champs: {
+      texte: { libelle: "Présentation", aide: "Sur toutes les pages.", confort: 220 },
+      "jeSuis.titre": { libelle: "Titre de colonne", confort: 20 },
+      "jeSuis.liens[].texte": { libelle: "Lien", aide: BOUTON, confort: 20 },
+      "jeCommande.titre": { libelle: "Titre de colonne", confort: 20 },
+      "jeCommande.liens[].texte": { libelle: "Lien", aide: BOUTON, confort: 20 },
+      "jExplore.titre": { libelle: "Titre de colonne", confort: 20 },
+      "jExplore.liens[].texte": { libelle: "Lien", aide: BOUTON, confort: 20 },
+    },
+  },
 };
