@@ -10,8 +10,7 @@
  * Une page peut changer la cible du second bouton (/contact descend vers son formulaire) : un lien, pas un mot.
  */
 import { Image } from "astro:assets";
-import type { ImageMetadata } from "astro";
-import envieGouterPic from "../assets/photos/envie-gouter.jpg";
+import { imageDe } from "../contenu/images.ts";
 import { chargerPartage, contexteTexte } from "../contenu/charger.ts";
 import { REGLES, type AppelPage } from "../contenu/schema.ts";
 import { rendreTexte } from "../contenu/texte.ts";
@@ -25,13 +24,15 @@ interface Props {
    * Une page dont les mots diffèrent (pas 7, lot L5 : /pros) lit son propre « Envie de goûter ? » dans son fichier,
    * sous son propre bloc : un bloc partagé ne se montre que là où ses mots sont les mêmes.
    */
-  depuis?: { appel: AppelPage; bloc: string; fichier: string; chemin: string; image?: ImageMetadata };
+  depuis?: { appel: AppelPage; bloc: string; fichier: string; chemin: string };
 }
 const { cibleEcrire, depuis } = Astro.props;
 
 const a = depuis?.appel ?? chargerPartage("envie-de-gouter");
 const bloc = depuis ? repereBloc(depuis.bloc, depuis.fichier) : repereBloc("envie-de-gouter", "site/partages/envie-de-gouter.json");
 const ici = depuis?.chemin ?? "";
+// Pas 5 (I4) : la photo vient du contenu (le fichier partagé, ou celui de la page).
+const photo = await imageDe(a.image.fichier);
 const ctx = contexteTexte();
 const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendreTexte(s, regles, ctx);
 const [primaire, secondaire] = a.boutons;
@@ -43,7 +44,8 @@ const hrefSecondaire = cibleEcrire ?? adresse(secondaire.lien);
   <div class="grid md:grid-cols-2 items-center">
     <div class="relative min-h-[300px] md:min-h-[460px]">
       <Image
-        src={depuis?.image ?? envieGouterPic}
+        src={photo}
+        {...repere(`${ici}/image/fichier`)}
         alt={a.image.alt}
         loading="lazy"
         decoding="async"

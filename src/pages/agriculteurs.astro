@@ -7,7 +7,6 @@
  * sans fiche tant qu'il est éteint.
  */
 import { Image } from "astro:assets";
-import type { ImageMetadata } from "astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import EnvieDeGouter from "../components/EnvieDeGouter.astro";
 import FormulaireDevis from "../components/FormulaireDevis.astro";
@@ -19,20 +18,9 @@ import { REGLES } from "../contenu/schema.ts";
 import { rendreTexte } from "../contenu/texte.ts";
 import { repere, repereBloc } from "../contenu/apercu.ts";
 import { adresse, sortant } from "../contenu/liens.ts";
-import incubationCharriotsPic from "../assets/photos/incubation-charriots.jpg";
-import cultureFlorestanPic from "../assets/photos/culture-florestan.jpg";
-import bandeauPic from "../assets/photos/bandeau-eryngii.jpg";
+import { imageDe } from "../contenu/images.ts";
 import certifieAbLogo from "../assets/logos/certifie-ab.png";
 import certifieEuLogo from "../assets/logos/certifie-eu.png";
-import agriPleurotePic from "../assets/photos/agri-pleurote.jpg";
-import agriEryngiiPic from "../assets/photos/agri-eryngii.jpg";
-import agriHericiumPic from "../assets/photos/agri-hericium.jpg";
-import agriBlackPearlPic from "../assets/photos/agri-black-pearl.jpg";
-import illusShiitakePic from "../assets/photos/illus-shiitake.png";
-import illusNamekoPic from "../assets/photos/illus-nameko.png";
-import substratSacPic from "../assets/photos/substrat-sac-2-5kg.jpg";
-import substratDemiPalettePic from "../assets/photos/substrat-demi-palette.jpg";
-import substratProPic from "../assets/photos/substrat-pro.jpg";
 
 const { meta, haut, pourquoi, especes, etapes, fiches, formules, devis, question } = chargerPage("agriculteurs");
 const introActif = chargerPartage("devis").intro;
@@ -43,18 +31,20 @@ const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendre
 /* La suite du titre est décalée (07 § 4 ; réglage « ligne2 » au pas 6) : le code pose la balise, le texte la ligne. */
 const titreHaut = html(haut.titre, REGLES.titre).replace(/<br>([\s\S]*)$/, '<br><span class="md:ml-[18%]">$1</span>');
 /* Sur cette page la charte inverse l'accueil : titres VERTS (anis),
-   sous-titres script VIOLETS. Couleur et photo de chaque espèce : par id (pas 5 et 6). */
-const ESPECE: Record<string, { image: ImageMetadata; fond: string }> = {
-  pleurote: { image: agriPleurotePic, fond: "bg-lilas" },
-  eryngii: { image: agriEryngiiPic, fond: "bg-jaune" },
-  "black-pearl": { image: agriBlackPearlPic, fond: "bg-bleu" },
-  hericium: { image: agriHericiumPic, fond: "bg-sable" },
-  shiitake: { image: illusShiitakePic, fond: "bg-rose" },
-  nameko: { image: illusNamekoPic, fond: "bg-orange" },
+   sous-titres script VIOLETS. Couleur de chaque espèce : par id (pas 6) ; sa photo : dans le contenu (pas 5). */
+const ESPECE: Record<string, { fond: string }> = {
+  pleurote: { fond: "bg-lilas" },
+  eryngii: { fond: "bg-jaune" },
+  "black-pearl": { fond: "bg-bleu" },
+  hericium: { fond: "bg-sable" },
+  shiitake: { fond: "bg-rose" },
+  nameko: { fond: "bg-orange" },
 };
-/* 16/11 : CGV substrat pro — plus de vente à l'unité côté pros, les trois
-   cartes renvoient vers le bloc devis « Des solutions adaptées ». */
-const FORMULE: Record<string, ImageMetadata> = { essai: substratSacPic, programme: substratDemiPalettePic, "long-cours": substratProPic };
+/* Pas 5 (I4) : les photos viennent du contenu (bandeau, espèces, étapes, formules, « Une question ? »). */
+const bandeauPic = await imageDe(haut.bandeau.fichier);
+const incubationCharriotsPic = await imageDe(etapes.image.fichier);
+const photoEspece = Object.fromEntries(await Promise.all(especes.elements.map(async (e) => [e.id, await imageDe(e.image.fichier)] as const)));
+const photoFormule = Object.fromEntries(await Promise.all(formules.elements.map(async (f) => [f.id, await imageDe(f.image.fichier)] as const)));
 const BOUTON_POURQUOI = [
   "inline-flex items-center px-7 py-3.5 rounded-btn bg-anis text-page text-sm font-semibold tracking-wide uppercase hover:bg-anis/90 transition-colors",
   "inline-flex items-center px-7 py-3.5 rounded-btn border-2 border-anis text-anis text-sm font-semibold tracking-wide uppercase hover:bg-anis/10 transition-colors",
@@ -83,6 +73,7 @@ const LOGOS = { ab: "Certifié Agriculture Biologique", eu: "Certifié FR-BIO-01
       <div class="relative h-64 md:h-96 bg-anis overflow-hidden">
         <Image
           src={bandeauPic}
+          {...repere("/haut/bandeau/fichier")}
           alt={haut.bandeau.alt}
           loading="eager"
           decoding="async"
@@ -149,7 +140,8 @@ const LOGOS = { ab: "Certifié Agriculture Biologique", eu: "Certifié FR-BIO-01
               <div class="aspect-[5/4] relative overflow-hidden bg-page">
                 {ESPECE[sp.id] && (
                   <Image
-                    src={ESPECE[sp.id].image}
+                    src={photoEspece[sp.id]}
+                    {...repere(`/especes/elements/@${sp.id}/image/fichier`)}
                     alt={sp.image.alt}
                     loading="lazy"
                     decoding="async"
@@ -210,6 +202,7 @@ const LOGOS = { ab: "Certifié Agriculture Biologique", eu: "Certifié FR-BIO-01
           <div class="aspect-[4/3] md:aspect-auto md:relative overflow-hidden">
             <Image
               src={incubationCharriotsPic}
+              {...repere("/etapes/image/fichier")}
               alt={etapes.image.alt}
               loading="lazy"
               decoding="async"
@@ -274,7 +267,8 @@ const LOGOS = { ab: "Certifié Agriculture Biologique", eu: "Certifié FR-BIO-01
                 <p class="mt-1 text-sm text-brun leading-relaxed" {...repere(`/formules/elements/@${fmt.id}/texte`)} set:html={html(fmt.texte, REGLES.phrase)} />
                 <div class="mt-5 aspect-square overflow-hidden">
                   <Image
-                    src={FORMULE[fmt.id]}
+                    src={photoFormule[fmt.id]}
+                    {...repere(`/formules/elements/@${fmt.id}/image/fichier`)}
                     alt={fmt.image.alt}
                     loading="lazy"
                     decoding="async"
@@ -328,7 +322,7 @@ const LOGOS = { ab: "Certifié Agriculture Biologique", eu: "Certifié FR-BIO-01
       </div>
     </section>
 
-    <EnvieDeGouter depuis={{ appel: question, bloc: "agriculteurs-question", fichier: FICHIER, chemin: "/question", image: cultureFlorestanPic }} />
+    <EnvieDeGouter depuis={{ appel: question, bloc: "agriculteurs-question", fichier: FICHIER, chemin: "/question" }} />
   </div>
 </BaseLayout>
 

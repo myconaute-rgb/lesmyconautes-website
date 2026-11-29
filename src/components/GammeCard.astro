@@ -14,7 +14,7 @@ interface Props {
   subHtml: string;
   textHtml: string;
   /** Repères d'édition (aperçu seulement, src/contenu/apercu.ts) : vides dans la construction publique. */
-  reperes?: { titre?: Record<string, string>; sous?: Record<string, string>; texte?: Record<string, string> };
+  reperes?: { titre?: Record<string, string>; sous?: Record<string, string>; texte?: Record<string, string>; image?: Record<string, string> };
   image: ImageMetadata;
   imageAlt: string;
   tone: "mauve" | "jaune" | "bleu" | "sable" | "orange" | "anis";
@@ -39,6 +39,7 @@ const toneClass = {
   <div class="aspect-square relative overflow-hidden">
     <Image
       src={image}
+      {...reperes.image}
       alt={imageAlt}
       loading={loading}
       decoding="async"

@@ -10,6 +10,7 @@
   "hero": {
     "titre": "Explorez le monde des *champignons*",
     "bandeau": {
+      "fichier": "photos/bandeau-eryngii.jpg",
       "alt": "Cagette d'eryngii fraîchement récoltés — Les Myconautes"
     },
     "visuel": {
@@ -114,6 +115,7 @@
       }
     ],
     "image": {
+      "fichier": "photos/florestan-portrait.jpg",
       "alt": "Florestan, fondateur des Myconautes, avec une brassée de champignons"
     },
     "bouton": {

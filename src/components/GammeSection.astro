@@ -15,6 +15,7 @@ import { chargerDonnees, chargerPartage, contexteTexte } from "../contenu/charge
 import { REGLES } from "../contenu/schema.ts";
 import { rendreTexte } from "../contenu/texte.ts";
 import { repere, repereBloc } from "../contenu/apercu.ts";
+import { imageDe } from "../contenu/images.ts";
 
 interface Props {
   /** Couleur du titre Anton : violet (accueil, myconautes) ou cacao (pros). */
@@ -33,19 +34,22 @@ const gamme = chargerPartage("gamme");
 const mentions = chargerDonnees().mentions.frais;
 const ctx = contexteTexte();
 const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendreTexte(s, regles, ctx);
-const cartes = gamme.cartes.map((c) => {
+const cartes = await Promise.all(gamme.cartes.map(async (c) => {
   const forme = FORME_GAMME[c.id];
-  if (!forme) throw new Error(`gamme : carte « ${c.id} » sans image ni couleur dans src/data/gamme.ts`);
+  if (!forme) throw new Error(`gamme : carte « ${c.id} » sans couleur dans src/data/gamme.ts`);
   const carte = `/cartes/@${c.id}`;
   return {
     ...forme,
+    image: await imageDe(c.image.fichier),
+    imageAlt: c.image.alt,
     titleHtml: html(c.titre, REGLES.libelle),
     subHtml: html(c.sous, REGLES.script),
     textHtml: html(c.texte, REGLES.paragraphe),
     badge: c.variete ? mentions[c.variete] : undefined,
-    reperes: { titre: repere(`${carte}/titre`), sous: repere(`${carte}/sous`), texte: repere(`${carte}/texte`) },
+    reperes: { titre: repere(`${carte}/titre`), sous: repere(`${carte}/sous`), texte: repere(`${carte}/texte`),
+      image: repere(`${carte}/image/fichier`) },
   };
-});
+}));
 ---
 
 <section id={id} class="relative py-14 md:py-20 overflow-hidden" {...repereBloc("gamme", "site/partages/gamme.json")}>

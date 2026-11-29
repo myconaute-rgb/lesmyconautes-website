@@ -49,6 +49,8 @@ export type ImageEdition = {
   commune?: boolean;
   /** R49 : l'image contient du texte (adresse, horaires) : le dire à cet endroit. */
   texteDansImage?: boolean;
+  /** Le format (largeur / hauteur) d'un cadre « demi-page » : celui de l'image d'aujourd'hui (brief 16 § 4.3). */
+  format?: number;
 };
 
 const BOUTON = "Le texte du bouton. Le lien, lui, ne change pas ici.";
@@ -108,9 +110,13 @@ export const FICHES: Record<string, FicheEdition> = {
       "explorateurs.paragraphes[].texte": { libelle: "Texte du volet lilas", confort: 220 },
       "explorateurs.bouton.texte": { libelle: "Bouton", aide: BOUTON, confort: 26 },
       "contact.intro": { libelle: "Introduction du contact", aide: INTRO_CONTACT, confort: 260 },
+      "hero.bandeau.alt": { libelle: "Texte du bandeau", aide: ALT, confort: 120, attribut: "alt" },
+      "explorateurs.image.alt": { libelle: "Texte de la photo", aide: ALT, confort: 120, attribut: "alt" },
     },
     images: {
       "univers.cartes[].image.fichier": { libelle: "Photo de la carte", cadre: "carre" },
+      "hero.bandeau.fichier": { libelle: "Bandeau photo", cadre: "bandeau" },
+      "explorateurs.image.fichier": { libelle: "Photo du bloc", cadre: "demi-page", format: 1440 / 1600 },
     },
   },
   gamme: {
@@ -128,6 +134,10 @@ export const FICHES: Record<string, FicheEdition> = {
         aide: "La mention « Bientôt de retour ! » n'est pas un texte : elle se changera dans « Données affichées ».",
         confort: 300,
       },
+      "cartes[].image.alt": { libelle: "Texte de la photo", aide: ALT, confort: 120, attribut: "alt" },
+    },
+    images: {
+      "cartes[].image.fichier": { libelle: "Photo de la carte", cadre: "carre", commune: true },
     },
   },
   livraison: {
@@ -172,6 +182,10 @@ export const FICHES: Record<string, FicheEdition> = {
       },
       description: { libelle: "Texte", confort: 120 },
       "boutons[].texte": { libelle: "Bouton", aide: BOUTON, confort: 24 },
+      "image.alt": { libelle: "Texte de la photo", aide: ALT, confort: 120, attribut: "alt" },
+    },
+    images: {
+      "image.fichier": { libelle: "Photo", cadre: "demi-page", format: 1800 / 1260, commune: true },
     },
   },
 
@@ -194,6 +208,10 @@ export const FICHES: Record<string, FicheEdition> = {
       "formulaire.codePostal": { libelle: "Libellé « code postal »", aide: LIBELLE, confort: 20 },
       "formulaire.aideCodePostal": { libelle: "Aide sous le code postal", confort: 80 },
       "formulaire.message": { libelle: "Libellé « message »", aide: LIBELLE, confort: 20 },
+      "image.alt": { libelle: "Texte de l'image", aide: ALT, confort: 180, attribut: "alt" },
+    },
+    images: {
+      "image.fichier": { libelle: "Image du contact (adresse et horaires)", cadre: "demi-page", format: 1600 / 1778, commune: true, texteDansImage: true },
     },
   },
   "page-contact": {
@@ -230,6 +248,10 @@ export const FICHES: Record<string, FicheEdition> = {
       "culture.texte": { libelle: "Texte du volet vert", confort: 280 },
       "culture.conseils[].titre": { libelle: "Titre du conseil", confort: 32 },
       "culture.conseils[].texte": { libelle: "Texte du conseil", confort: 170 },
+      "haut.bandeau.alt": { libelle: "Texte du bandeau", aide: ALT, confort: 120, attribut: "alt" },
+    },
+    images: {
+      "haut.bandeau.fichier": { libelle: "Bandeau photo", cadre: "bandeau" },
     },
   },
 
@@ -259,6 +281,12 @@ export const FICHES: Record<string, FicheEdition> = {
       "envieDeGouter.titre": { libelle: "Titre", aide: "Propre à pros. Un retour à la ligne et l'italique se gardent.", confort: 30 },
       "envieDeGouter.description": { libelle: "Texte", confort: 120 },
       "envieDeGouter.boutons[].texte": { libelle: "Bouton", aide: BOUTON, confort: 24 },
+      "haut.bandeau.alt": { libelle: "Texte du bandeau", aide: ALT, confort: 120, attribut: "alt" },
+      "envieDeGouter.image.alt": { libelle: "Texte de la photo", aide: ALT, confort: 120, attribut: "alt" },
+    },
+    images: {
+      "haut.bandeau.fichier": { libelle: "Bandeau photo", cadre: "bandeau" },
+      "envieDeGouter.image.fichier": { libelle: "Photo de « Envie de goûter ? »", cadre: "demi-page", format: 1800 / 1260 },
     },
   },
   agriculteurs: {
@@ -313,6 +341,18 @@ export const FICHES: Record<string, FicheEdition> = {
       "question.titre": { libelle: "Titre", aide: "Un retour à la ligne et l'italique se gardent.", confort: 30 },
       "question.description": { libelle: "Texte", confort: 120 },
       "question.boutons[].texte": { libelle: "Bouton", aide: BOUTON, confort: 24 },
+      "haut.bandeau.alt": { libelle: "Texte du bandeau", aide: ALT, confort: 120, attribut: "alt" },
+      "especes.elements[].image.alt": { libelle: "Texte de la photo", aide: ALT, confort: 120, attribut: "alt" },
+      "etapes.image.alt": { libelle: "Texte de la photo", aide: ALT, confort: 120, attribut: "alt" },
+      "formules.elements[].image.alt": { libelle: "Texte de la photo", aide: ALT, confort: 120, attribut: "alt" },
+      "question.image.alt": { libelle: "Texte de la photo", aide: ALT, confort: 140, attribut: "alt" },
+    },
+    images: {
+      "haut.bandeau.fichier": { libelle: "Bandeau photo", cadre: "bandeau" },
+      "especes.elements[].image.fichier": { libelle: "Photo de l'espèce", cadre: "espece" },
+      "etapes.image.fichier": { libelle: "Photo des étapes", cadre: "demi-page", format: 1280 / 896 },
+      "formules.elements[].image.fichier": { libelle: "Photo de la formule", cadre: "carre" },
+      "question.image.fichier": { libelle: "Photo de « Une question ? »", cadre: "demi-page", format: 1280 / 896 },
     },
   },
   myconautes: {
@@ -339,6 +379,12 @@ export const FICHES: Record<string, FicheEdition> = {
       "valeurs.elements[].titre": { libelle: "Titre de la valeur", confort: 24 },
       "valeurs.elements[].texte": { libelle: "Texte de la valeur", confort: 80 },
       "contact.intro": { libelle: "Introduction du contact", aide: INTRO_CONTACT, confort: 260 },
+      "haut.bandeau.alt": { libelle: "Texte du bandeau", aide: ALT, confort: 120, attribut: "alt" },
+      "aventure.image.alt": { libelle: "Texte de la photo", aide: ALT, confort: 120, attribut: "alt" },
+    },
+    images: {
+      "haut.bandeau.fichier": { libelle: "Bandeau photo", cadre: "bandeau" },
+      "aventure.image.fichier": { libelle: "Photo de l'aventure", cadre: "demi-page", format: 1440 / 1600 },
     },
   },
 

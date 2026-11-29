@@ -6,7 +6,7 @@
  * règle R92 : aucun texte en dur ici). La photo reste ici (pas 5).
  */
 import { Image } from "astro:assets";
-import florestanPic from "../assets/photos/florestan-portrait.jpg";
+import { imageDe } from "../contenu/images.ts";
 import { chargerPage, contexteTexte } from "../contenu/charger.ts";
 import { REGLES } from "../contenu/schema.ts";
 import { rendreTexte } from "../contenu/texte.ts";
@@ -14,6 +14,7 @@ import { repere, repereBloc } from "../contenu/apercu.ts";
 import { adresse } from "../contenu/liens.ts";
 
 const e = chargerPage("accueil").explorateurs;
+const florestanPic = await imageDe(e.image.fichier);
 const ctx = contexteTexte();
 const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendreTexte(s, regles, ctx);
 const classesParagraphe = ["text-brun leading-relaxed max-w-md ml-auto", "mt-4 text-brun leading-relaxed max-w-md ml-auto"];
@@ -43,6 +44,7 @@ const classesParagraphe = ["text-brun leading-relaxed max-w-md ml-auto", "mt-4 t
     <div class="relative min-h-[420px] md:min-h-0">
       <Image
         src={florestanPic}
+        {...repere("/explorateurs/image/fichier")}
         alt={e.image.alt}
         loading="lazy"
         decoding="async"

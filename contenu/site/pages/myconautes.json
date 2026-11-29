@@ -10,6 +10,7 @@
   "haut": {
     "titre": "Explorateurs du champignon *depuis 2015*",
     "bandeau": {
+      "fichier": "photos/bandeau-eryngii.jpg",
       "alt": "Cagette d'eryngii fraîchement récoltés — Les Myconautes"
     }
   },
@@ -17,6 +18,7 @@
     "titre": "Une champignonnière, dix ans d'expérience, et un terrain de 1,7 hectare",
     "sousTitre": "l'aventure",
     "image": {
+      "fichier": "photos/florestan-portrait.jpg",
       "alt": "Florestan, fondateur des Myconautes, avec une brassée de champignons"
     },
     "paragraphes": [

@@ -10,6 +10,7 @@
   "haut": {
     "titre": "Bienvenue dans le monde *extraordinaire* des champignons",
     "bandeau": {
+      "fichier": "photos/bandeau-eryngii.jpg",
       "alt": "Cagette d'eryngii fraîchement récoltés — Les Myconautes"
     },
     "paragraphes": [
