@@ -51,32 +51,50 @@
       {
         "id": "bio",
         "titre": "100% bio certifié",
-        "texte": "Label FR-BIO-01. Cultivés sans pesticide, gestion raisonnée de l'eau et des emballages."
+        "texte": "Label FR-BIO-01. Cultivés sans pesticide, gestion raisonnée de l'eau et des emballages.",
+        "picto": {
+          "fichier": "icons/aline/bio.png"
+        }
       },
       {
         "id": "conditionnement",
         "titre": "Conditionnement pro",
-        "texte": "Vrac ou conditionnement adapté. Caissettes, colis — on s'adapte à votre flux."
+        "texte": "Vrac ou conditionnement adapté. Caissettes, colis — on s'adapte à votre flux.",
+        "picto": {
+          "fichier": "icons/aline/conditionnement.png"
+        }
       },
       {
         "id": "volumes",
         "titre": "volumes réguliers",
-        "texte": "Production maîtrisée toute l'année. Qualité constante, logistique fiable, tournées chaque semaine."
+        "texte": "Production maîtrisée toute l'année. Qualité constante, logistique fiable, tournées chaque semaine.",
+        "picto": {
+          "fichier": "icons/aline/volumes.png"
+        }
       },
       {
         "id": "livraison",
         "titre": "livraison directe",
-        "texte": "Tournées Lyon (vendredi) et Saint-Étienne (jeudi). France entière via Pour de Bon."
+        "texte": "Tournées Lyon (vendredi) et Saint-Étienne (jeudi). France entière via Pour de Bon.",
+        "picto": {
+          "fichier": "icons/aline/livraison.png"
+        }
       },
       {
         "id": "circuit",
         "titre": "circuit court",
-        "texte": "Cultivés, récoltés et conditionnés à Rive-de-Gier. Zéro intermédiaire, traçabilité totale."
+        "texte": "Cultivés, récoltés et conditionnés à Rive-de-Gier. Zéro intermédiaire, traçabilité totale.",
+        "picto": {
+          "fichier": "icons/aline/circuit.png"
+        }
       },
       {
         "id": "tarifs",
         "titre": "tarifs pro",
-        "texte": "Grille tarifaire et conditions de vente sur demande, dégressifs selon les volumes."
+        "texte": "Grille tarifaire et conditions de vente sur demande, dégressifs selon les volumes.",
+        "picto": {
+          "fichier": "icons/aline/tarifs.png"
+        }
       }
     ]
   },
@@ -87,22 +105,34 @@
       {
         "id": "temperature",
         "titre": "Température idéale",
-        "texte": "1 à 2°C en chambre froide pour stopper le développement et optimiser le temps de conservation de nos champignons."
+        "texte": "1 à 2°C en chambre froide pour stopper le développement et optimiser le temps de conservation de nos champignons.",
+        "picto": {
+          "fichier": "icons/aline/temperature.png"
+        }
       },
       {
         "id": "humidite",
         "titre": "Atmosphère",
-        "texte": "Atmosphère humide et propre en chambre froide pour prévenir la déshydratation. Ne jamais arroser directement."
+        "texte": "Atmosphère humide et propre en chambre froide pour prévenir la déshydratation. Ne jamais arroser directement.",
+        "picto": {
+          "fichier": "icons/culture/humidite.png"
+        }
       },
       {
         "id": "duree",
         "titre": "Durée",
-        "texte": "8 à 10 jours au réfrigérateur dans l'emballage d'origine. Livrés propres et parés, aucun lavage nécessaire."
+        "texte": "8 à 10 jours au réfrigérateur dans l'emballage d'origine. Livrés propres et parés, aucun lavage nécessaire.",
+        "picto": {
+          "fichier": "icons/culture/patience.png"
+        }
       },
       {
         "id": "congelation",
         "titre": "Congélation",
-        "texte": "Poêlez légèrement avant congélation pour préserver texture et goût. Idéal pour vos préparations à l'avance."
+        "texte": "Poêlez légèrement avant congélation pour préserver texture et goût. Idéal pour vos préparations à l'avance.",
+        "picto": {
+          "fichier": "icons/aline/congelation.png"
+        }
       }
     ]
   },

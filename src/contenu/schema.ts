@@ -139,6 +139,8 @@ export const IMAGES_EN_ATTENTE = new Set<string>();
 export const Fichier = z.string().regex(FORME_FICHIER, "nom d'image : photos/… ou icons/…, minuscules, .jpg ou .png")
   .refine((f) => IMAGES_EN_ATTENTE.has(f) || existsSync(join(process.cwd(), "src/assets", f)), "image absente de src/assets");
 const Image = z.object({ fichier: Fichier, alt: Alt }).strict();
+/** Pas 5 (I5) : un picto décoratif, sans texte alternatif (R45 : alt vide), seul son fichier se remplace. */
+const Picto = z.object({ fichier: Fichier }).strict();
 export const VARIETES = ["pleurote", "eryngii", "black-pearl", "hericium"] as const;
 
 /** Le titre et la description d'une page (Google) : dans le fichier de la page, pas encore éditables (lot T). */
@@ -149,7 +151,7 @@ const IntroContact = z.object({ intro: Paragraphe }).strict();
 /** contenu/site/pages/accueil.json — les trois blocs propres à l'accueil (les blocs partagés ont leur fichier). */
 export const PageAccueil = z.object({ schema: z.literal(1), type: z.literal("page-accueil"), page: z.literal("/"), nom: Libelle,
   meta: Meta,
-  hero: z.object({ titre: Titre, bandeau: Image, visuel: ImageAlt, accroche: Script,
+  hero: z.object({ titre: Titre, bandeau: Image, visuel: Image, accroche: Script,
     paragraphes: paragraphes(Phrase), boutons: z.array(BoutonId).length(2) }).strict(),
   univers: z.object({ ...entete, paragraphes: paragraphes(Paragraphe),
     cartes: z.array(z.object({ id: Id, image: Image, texte: Phrase, bouton: Bouton }).strict()).length(3) }).strict(),
@@ -166,7 +168,7 @@ export const Gamme = z.object({ schema: z.literal(1), type: z.literal("gamme"), 
 /** contenu/site/partages/livraison.json — l'en-tête et les trois étapes (accueil, particuliers). */
 export const Livraison = z.object({ schema: z.literal(1), type: z.literal("livraison"), nom: Libelle, ...entete,
   accroche: Libelle,
-  etapes: z.array(z.object({ id: Id, titre: Libelle, texte: Phrase }).strict()).length(3) }).strict();
+  etapes: z.array(z.object({ id: Id, titre: Libelle, texte: Phrase, picto: Picto }).strict()).length(3) }).strict();
 
 /** contenu/site/partages/grille-livraison.json — retrait, tournée, France (accueil, particuliers, pros). Le tarif : publiques.json. */
 export const GrilleLivraison = z.object({ schema: z.literal(1), type: z.literal("grille-livraison"), nom: Libelle,
@@ -197,10 +199,10 @@ export const PageContact = z.object({ schema: z.literal(1), type: z.literal("pag
 /* ── 6. Le lot L4 : la page particuliers ───────────────────────── */
 
 /** Un bouton à id dont le lien ne s'édite pas ; une carte titre + texte + image. */
-const CarteOffre = z.object({ id: Id, titre: Libelle, texte: Phrase, image: ImageAlt,
+const CarteOffre = z.object({ id: Id, titre: Libelle, texte: Phrase, image: Image,
   boutons: z.array(BoutonId).min(1).max(2) }).strict();
-/** Un conseil : picto (dans le code, par id), titre, texte. */
-const Conseil = z.object({ id: Id, titre: Libelle, texte: Phrase }).strict();
+/** Un conseil : titre, texte, picto. */
+const Conseil = z.object({ id: Id, titre: Libelle, texte: Phrase, picto: Picto }).strict();
 
 /** contenu/site/pages/particuliers.json — haut de page, l'offre, la culture maison. */
 export const PageParticuliers = z.object({ schema: z.literal(1), type: z.literal("page-particuliers"),
@@ -208,14 +210,14 @@ export const PageParticuliers = z.object({ schema: z.literal(1), type: z.literal
   haut: z.object({ titre: Titre, bandeau: Image, paragraphes: paragraphes(Paragraphe),
     boutons: z.array(BoutonId).length(2) }).strict(),
   offre: z.object({ ...entete, cartes: z.array(CarteOffre).length(3) }).strict(),
-  culture: z.object({ titre: Titre, texte: Paragraphe, image: ImageAlt, conseils: z.array(Conseil).min(1).max(6) }).strict(),
+  culture: z.object({ titre: Titre, texte: Paragraphe, image: Image, conseils: z.array(Conseil).min(1).max(6) }).strict(),
 }).strict();
 
 /* ── 7. Le lot L5 : les pages pros et myconautes ───────────────── */
 
-/** Une liste à pictos (avantages, conseils, valeurs) : le picto reste dans le code, par id (pas 5). */
+/** Une liste à pictos (avantages, conseils) : titre, texte, picto (pas 5, I5). */
 const ListePictos = (max: number) => z.object({ ...entete,
-  elements: z.array(z.object({ id: Id, titre: Libelle, texte: Phrase }).strict()).min(1).max(max) }).strict();
+  elements: z.array(z.object({ id: Id, titre: Libelle, texte: Phrase, picto: Picto }).strict()).min(1).max(max) }).strict();
 /** « Envie de goûter ? » propre à une page (ses mots diffèrent du fichier partagé) : même forme que Appel. */
 const AppelPage = z.object({ titre: Titre, description: Phrase, image: Image, boutons: z.array(BoutonId).length(2) }).strict();
 
@@ -237,7 +239,7 @@ export const PageMyconautes = z.object({ schema: z.literal(1), type: z.literal("
   aventure: z.object({ ...entete, image: Image, paragraphes: paragraphes(Paragraphe),
     boutons: z.array(BoutonId).length(2) }).strict(),
   valeurs: z.object({ ...entete, texte: Paragraphe,
-    elements: z.array(z.object({ id: Id, titre: Libelle, texte: Phrase }).strict()).min(1).max(8) }).strict(),
+    elements: z.array(z.object({ id: Id, titre: Libelle, texte: Phrase, picto: Picto }).strict()).min(1).max(8) }).strict(),
   contact: IntroContact,
 }).strict();
 

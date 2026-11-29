@@ -80,6 +80,10 @@ await essai("détouré sur un fond blanc : signalé avec les deux couleurs (R42)
   entree: ecrire("blanc.png", await sharp(await sharp({ create: { width: 1600, height: 1600, channels: 3, background: "#ffffff" } }).composite([{ input: { create: { width: 800, height: 800, channels: 3, background: "#7a5c3e" } }, left: 400, top: 400 }]).png().toBuffer()).flatten({ background: "#ffffff" }).png().toBuffer()),
   cadre: "detoure-carre",
 }, (r) => r.etat === "ok" && r.signalements.some((s) => s.regle === "R42" && s.message.includes("#ffffff") && s.message.includes("#fffaf1")));
+await essai("détouré crème posé sur l'emplacement anis : signalé avec les deux couleurs (R42, aplat de la fiche)", {
+  entree: ecrire("creme.png", await sharp(await sharp({ create: { width: 1600, height: 1600, channels: 3, background: "#fffaf1" } }).composite([{ input: { create: { width: 800, height: 800, channels: 3, background: "#7a5c3e" } }, left: 400, top: 400 }]).png().toBuffer()).flatten({ background: "#fffaf1" }).png().toBuffer()),
+  cadre: "detoure-carre", aplat: "#87b800",
+}, (r) => r.etat === "ok" && r.signalements.some((s) => s.regle === "R42" && s.message.includes("#fffaf1") && s.message.includes("anis #87b800")));
 const bavard = await sharp(await photo(1600, 1600))
   .withExif({ IFD0: { Artist: "Prenom Nom", Copyright: "Prenom Nom" }, IFD3: { GPSLatitudeRef: "N", GPSLatitude: "45/1 31/1 0/1" } })
   .withIccProfile("p3").jpeg().toBuffer();

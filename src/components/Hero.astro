@@ -11,7 +11,6 @@
 import { Image } from "astro:assets";
 /* Visuel détouré d'Aline (v5 29/07), fond crème #fffaf1 = --color-page : affiché
    en object-contain, le raccord avec le fond de section est invisible. */
-import heroCagettePic from "../assets/photos/cagette-eryngii.jpg";
 import { imageDe } from "../contenu/images.ts";
 import { chargerPage, contexteTexte } from "../contenu/charger.ts";
 import { REGLES } from "../contenu/schema.ts";
@@ -21,6 +20,7 @@ import { adresse, sortant } from "../contenu/liens.ts";
 
 const h = chargerPage("accueil").hero;
 const bandeauPic = await imageDe(h.bandeau.fichier);
+const heroCagettePic = await imageDe(h.visuel.fichier);
 const ctx = contexteTexte();
 const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendreTexte(s, regles, ctx);
 const classesParagraphe = ["mt-8 text-base md:text-lg leading-relaxed max-w-md", "mt-4 text-base md:text-lg leading-relaxed max-w-md"];
@@ -56,6 +56,7 @@ const hrefSecondaire = adresse(secondaire.lien);
     <div class="relative bg-page min-h-[320px] md:min-h-[520px] overflow-hidden">
       <Image
         src={heroCagettePic}
+        {...repere("/hero/visuel/fichier")}
         alt={h.visuel.alt}
         loading="eager"
         decoding="async"

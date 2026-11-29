@@ -50,11 +50,11 @@ Conception : dépôt `claude_code`, `projets/08_editeur_site/rendu/` (07 = migra
 - Un bloc partagé ne porte que les mots communs à ses pages. Un mot propre à une page (intro du contact, appel de /pros) vit dans le
   fichier de la page, sous un bloc `<page>-<bloc>` : un nom de bloc = un fichier (`fiches.mjs` refuse sinon).
 - Formulaires (R4) : seuls les libellés s'éditent. Une section propre à une page reste dans la page (`COMPOSANTS_MIGRES`).
-- Texte écrit deux fois (menu bureau et téléphone) : repère sur le premier seulement. Texte collé à une puce : sans repère.
-- `donnees/publiques.json` (verrouillé) : tarifs, mentions. `aria-label` : `contenu/`, hors fiches.
+- Texte écrit deux fois (menu) : repère sur le premier. Collé à une puce : sans repère. `publiques.json` : verrouillé.
 
 ## Les images (pas 5, brief rendu/16)
-- Dans `contenu/` : `{ fichier: "photos/x.jpg", alt }` ; le composant lit `imageDe(fichier)` (`images.ts`). Le glob y exclut
-  nommément les fichiers que le site n'affiche pas (sinon ils entrent dans `dist`) ; `verifier` le contrôle.
-- Fiche : section `images` (cadre de `cadres.ts`) ; le texte de l'image est un champ `attribut: "alt"`. `<img>` à repère en aperçu.
+- `contenu/` : `{ fichier: "photos/x.jpg", alt }`, picto décoratif `{ fichier }` (R45) ; le composant lit `imageDe(fichier)`.
+  Le glob d'`images.ts` exclut nommément les fichiers non affichés (sinon ils entrent dans `dist`) ; `verifier` le contrôle.
+- Fiche `images` : cadre (`cadres.ts`), `format` d'une demi-page, `aplat` d'un détouré, `commune` (R48). Alt : `attribut: "alt"`.
+  Une image partagée par deux pages : une entrée par page (bandeaux). Un picto en couleur (drapeau) : sans repère (R44).
 - `scripts/image.mjs` (sharp) remplace `prep_assets_v5/v6.py` ; `node scripts/image-essai.mjs` le compare aux vagues v5 et v6.

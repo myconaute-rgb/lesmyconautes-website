@@ -83,7 +83,7 @@ const BOUTON_HAUT = [
         <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12">
           {avantages.elements.map((a) => (
             <div class="text-center">
-              <FeatureIcon name={a.id} />
+              <FeatureIcon fichier={a.picto.fichier} chemin={`/avantages/elements/@${a.id}/picto/fichier`} />
               <h3 class="mt-4 font-title text-lg text-cacao" {...repere(`/avantages/elements/@${a.id}/titre`)} set:html={html(a.titre, REGLES.libelle)} />
               <p class="mt-2 text-sm text-brun leading-relaxed max-w-xs mx-auto" {...repere(`/avantages/elements/@${a.id}/texte`)} set:html={html(a.texte, REGLES.phrase)} />
             </div>
@@ -111,7 +111,7 @@ const BOUTON_HAUT = [
         <div class="grid sm:grid-cols-2 gap-x-10 gap-y-10 max-w-4xl">
           {conseils.elements.map((c) => (
             <div class="flex gap-5">
-              <FeatureIcon name={c.id} shape="circle" size="md" />
+              <FeatureIcon fichier={c.picto.fichier} chemin={`/conseils/elements/@${c.id}/picto/fichier`} shape="circle" size="md" />
               <div>
                 <h3 class="font-title text-lg text-cacao" {...repere(`/conseils/elements/@${c.id}/titre`)} set:html={html(c.titre, REGLES.libelle)} />
                 <p class="mt-1 text-sm text-brun leading-relaxed" {...repere(`/conseils/elements/@${c.id}/texte`)} set:html={html(c.texte, REGLES.phrase)} />
