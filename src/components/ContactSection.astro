@@ -20,7 +20,7 @@ import MailLink from "./MailLink.astro";
 import HoneypotField from "./HoneypotField.astro";
 import Turnstile from "./Turnstile.astro";
 import type { ContactFormType } from "../scripts/contact-form";
-import contactDemiPagePic from "../assets/photos/contact-demi-page.jpg";
+import { imageDe } from "../contenu/images.ts";
 import { chargerPage, chargerPartage, contexteTexte } from "../contenu/charger.ts";
 import { REGLES } from "../contenu/schema.ts";
 import { rendreTexte } from "../contenu/texte.ts";
@@ -42,6 +42,7 @@ const scriptColor = scriptTone === "anis" ? "text-anis" : "text-violet";
 const Heading = headingLevel;
 
 const c = chargerPartage("contact");
+const contactDemiPagePic = await imageDe(c.image.fichier);
 const f = c.formulaire;
 const ctx = contexteTexte();
 const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendreTexte(s, regles, ctx);
@@ -111,6 +112,7 @@ const classeLibelle = "block text-xs font-semibold uppercase tracking-wider text
     <div>
       <Image
         src={contactDemiPagePic}
+        {...repere("/image/fichier")}
         alt={c.image.alt}
         loading="lazy"
         decoding="async"

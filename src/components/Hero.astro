@@ -12,7 +12,7 @@ import { Image } from "astro:assets";
 /* Visuel détouré d'Aline (v5 29/07), fond crème #fffaf1 = --color-page : affiché
    en object-contain, le raccord avec le fond de section est invisible. */
 import heroCagettePic from "../assets/photos/cagette-eryngii.jpg";
-import bandeauPic from "../assets/photos/bandeau-eryngii.jpg";
+import { imageDe } from "../contenu/images.ts";
 import { chargerPage, contexteTexte } from "../contenu/charger.ts";
 import { REGLES } from "../contenu/schema.ts";
 import { rendreTexte } from "../contenu/texte.ts";
@@ -20,6 +20,7 @@ import { repere, repereBloc } from "../contenu/apercu.ts";
 import { adresse, sortant } from "../contenu/liens.ts";
 
 const h = chargerPage("accueil").hero;
+const bandeauPic = await imageDe(h.bandeau.fichier);
 const ctx = contexteTexte();
 const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendreTexte(s, regles, ctx);
 const classesParagraphe = ["mt-8 text-base md:text-lg leading-relaxed max-w-md", "mt-4 text-base md:text-lg leading-relaxed max-w-md"];
@@ -38,6 +39,7 @@ const hrefSecondaire = adresse(secondaire.lien);
   <div class="relative h-64 md:h-96 overflow-hidden">
     <Image
       src={bandeauPic}
+      {...repere("/hero/bandeau/fichier")}
       alt={h.bandeau.alt}
       loading="eager"
       decoding="async"

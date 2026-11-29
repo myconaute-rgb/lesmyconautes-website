@@ -19,9 +19,10 @@ import { rendreTexte } from "../contenu/texte.ts";
 import { repere, repereBloc } from "../contenu/apercu.ts";
 import { adresse, sortant } from "../contenu/liens.ts";
 
-import heroBandPic from "../assets/photos/bandeau-eryngii.jpg";
+import { imageDe } from "../contenu/images.ts";
 
 const { meta, haut, avantages, conseils, envieDeGouter } = chargerPage("pros");
+const heroBandPic = await imageDe(haut.bandeau.fichier);
 const FICHIER = "site/pages/pros.json";
 const ctx = contexteTexte();
 const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendreTexte(s, regles, ctx);
@@ -51,7 +52,7 @@ const BOUTON_HAUT = [
         <h1 class="font-title text-[clamp(2.4rem,6.5vw,5.5rem)] leading-[0.98] text-cacao" {...repere("/haut/titre")} set:html={html(haut.titre, REGLES.titre)} />
       </div>
       <div class="relative h-64 md:h-96 bg-cacao overflow-hidden">
-        <Image src={heroBandPic} alt={haut.bandeau.alt} loading="eager" decoding="async" widths={[640,960,1280,1600]} sizes="100vw" formats={["avif","webp"]} class="w-full h-full object-cover" />
+        <Image src={heroBandPic} {...repere("/haut/bandeau/fichier")} alt={haut.bandeau.alt} loading="eager" decoding="async" widths={[640,960,1280,1600]} sizes="100vw" formats={["avif","webp"]} class="w-full h-full object-cover" />
       </div>
       <div class="max-w-7xl mx-auto px-6 md:px-10 py-10">
         <div class="max-w-3xl text-brun leading-relaxed space-y-4">

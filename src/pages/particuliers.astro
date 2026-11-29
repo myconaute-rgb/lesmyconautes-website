@@ -19,7 +19,7 @@ import { rendreTexte } from "../contenu/texte.ts";
 import { repere, repereBloc } from "../contenu/apercu.ts";
 import { adresse, sortant } from "../contenu/liens.ts";
 
-import heroBandPic from "../assets/photos/bandeau-eryngii.jpg";
+import { imageDe } from "../contenu/images.ts";
 /* Visuels détourés d'Aline (vague v5 du 29/07) : fond crème #fffaf1 ou anis #87b800
    déjà intégré au fichier, donc affichés en object-contain sur le même aplat. */
 import fraisPic from "../assets/photos/barquette-eryngii.jpg";
@@ -29,6 +29,7 @@ import cultureBandPic from "../assets/photos/substrat-eryngii-fructification.jpg
 
 const P = chargerPage("particuliers");
 const { meta, haut, offre, culture } = P;
+const heroBandPic = await imageDe(haut.bandeau.fichier);
 const FICHIER = "site/pages/particuliers.json";
 const ctx = contexteTexte();
 const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendreTexte(s, regles, ctx);
@@ -69,6 +70,7 @@ const BOUTON_CARTE = [
       <div class="relative h-64 md:h-96 bg-violet overflow-hidden">
         <Image
           src={heroBandPic}
+          {...repere("/haut/bandeau/fichier")}
           alt={haut.bandeau.alt}
           loading="eager"
           decoding="async"

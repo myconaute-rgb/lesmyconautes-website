@@ -10,6 +10,7 @@
   "haut": {
     "titre": "Substrat et mycélium *bio*\nprêt à fructifier",
     "bandeau": {
+      "fichier": "photos/bandeau-eryngii.jpg",
       "alt": "Cagette d'eryngii fraîchement récoltés — Les Myconautes"
     }
   },
@@ -76,6 +77,7 @@
           }
         ],
         "image": {
+          "fichier": "photos/agri-pleurote.jpg",
           "alt": "Pleurote en culture sur sac substrat — Les Myconautes"
         }
       },
@@ -99,6 +101,7 @@
           }
         ],
         "image": {
+          "fichier": "photos/agri-eryngii.jpg",
           "alt": "Éryngii en culture sur sac substrat — Les Myconautes"
         }
       },
@@ -123,6 +126,7 @@
         ],
         "etiquette": "Bientôt de retour !",
         "image": {
+          "fichier": "photos/agri-black-pearl.jpg",
           "alt": "Pleurote Black Pearl en culture sur sac substrat — Les Myconautes"
         }
       },
@@ -147,6 +151,7 @@
         ],
         "etiquette": "Bientôt de retour !",
         "image": {
+          "fichier": "photos/agri-hericium.jpg",
           "alt": "Hericium en culture sur sac substrat — Les Myconautes"
         }
       },
@@ -171,6 +176,7 @@
         ],
         "etiquette": "A venir …",
         "image": {
+          "fichier": "photos/illus-shiitake.png",
           "alt": "Shiitaké — illustration"
         }
       },
@@ -195,6 +201,7 @@
         ],
         "etiquette": "A venir …",
         "image": {
+          "fichier": "photos/illus-nameko.png",
           "alt": "Nameko — illustration"
         }
       }
@@ -204,6 +211,7 @@
     "titre": "Du substrat à la *récolte*",
     "sousTitre": "procédés & expertise",
     "image": {
+      "fichier": "photos/incubation-charriots.jpg",
       "alt": "Chariots de substrat en salle d'incubation — Les Myconautes"
     },
     "elements": [
@@ -282,6 +290,7 @@
         "poids": "dès 100 sacs",
         "texte": "Pour tester nos sacs dans vos installations, avant de vous engager.",
         "image": {
+          "fichier": "photos/substrat-sac-2-5kg.jpg",
           "alt": "Substrat Commande d'essai — dès 100 sacs"
         },
         "bouton": {
@@ -297,6 +306,7 @@
         "poids": "3 commandes sur 3 mois",
         "texte": "Notre façon de travailler : un calendrier de livraisons convenu ensemble.",
         "image": {
+          "fichier": "photos/substrat-demi-palette.jpg",
           "alt": "Substrat Programme — 3 commandes sur 3 mois"
         },
         "bouton": {
@@ -312,6 +322,7 @@
         "poids": "tarif négocié",
         "texte": "Quand le programme se prolonge au-delà de trois mois.",
         "image": {
+          "fichier": "photos/substrat-pro.jpg",
           "alt": "Substrat Au long cours — tarif négocié"
         },
         "bouton": {
@@ -342,6 +353,7 @@
     "titre": "Une\n*question ?*",
     "description": "On peut échanger par téléphone, par mail ou de visu sur place, avant de se lancer.",
     "image": {
+      "fichier": "photos/culture-florestan.jpg",
       "alt": "Florestan en salle de culture, un bloc de substrat en fructification dans les mains — Les Myconautes"
     },
     "boutons": [

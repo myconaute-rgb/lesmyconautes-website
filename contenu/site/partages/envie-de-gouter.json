@@ -5,6 +5,7 @@
   "titre": "Envie de\n*goûter ?*",
   "description": "Passez-nous commande directement via Pour de Bon, ou contactez-nous pour les volumes pro.",
   "image": {
+    "fichier": "photos/envie-gouter.jpg",
     "alt": "Dégustation de champignons poêlés"
   },
   "boutons": [

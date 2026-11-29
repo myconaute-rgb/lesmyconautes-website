@@ -10,6 +10,7 @@
   "haut": {
     "titre": "Des champignons bio *d'exception*",
     "bandeau": {
+      "fichier": "photos/bandeau-eryngii.jpg",
       "alt": "Cagette d'eryngii fraîchement récoltés — Les Myconautes"
     },
     "paragraphes": [
@@ -112,6 +113,7 @@
     "titre": "Envie de\n*goûter ?*",
     "description": "Contactez-nous pour passer commande ou RDV directement sur Pour de Bon PRO.",
     "image": {
+      "fichier": "photos/envie-gouter.jpg",
       "alt": "Dégustation de champignons poêlés"
     },
     "boutons": [

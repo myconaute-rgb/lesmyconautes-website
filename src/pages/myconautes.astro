@@ -19,14 +19,15 @@ import { rendreTexte } from "../contenu/texte.ts";
 import { repere, repereBloc } from "../contenu/apercu.ts";
 import { adresse, sortant } from "../contenu/liens.ts";
 
-import heroBandPic from "../assets/photos/bandeau-eryngii.jpg";
+import { imageDe } from "../contenu/images.ts";
 /* Placeholder du cadre « l'aventure » : le portrait de Florestan tient la
    place en attendant l'image annoncée dans le patch DA du 25/07. */
-import aventurePic from "../assets/photos/florestan-portrait.jpg";
 import certifieAbLogo from "../assets/logos/certifie-ab.png";
 import certifieEuLogo from "../assets/logos/certifie-eu.png";
 
 const { meta, haut, aventure, valeurs } = chargerPage("myconautes");
+const heroBandPic = await imageDe(haut.bandeau.fichier);
+const aventurePic = await imageDe(aventure.image.fichier);
 const FICHIER = "site/pages/myconautes.json";
 const ctx = contexteTexte();
 const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendreTexte(s, regles, ctx);
@@ -64,7 +65,7 @@ const CERTIFICAT = { numero: "Certification FR-BIO-01.250-0043443.2026.003", org
         <h1 class="font-title text-[clamp(2.4rem,6.5vw,5.5rem)] leading-[0.98] text-violet" {...repere("/haut/titre")} set:html={html(haut.titre, REGLES.titre)} />
       </div>
       <div class="relative h-64 md:h-96 bg-lilas overflow-hidden">
-        <Image src={heroBandPic} alt={haut.bandeau.alt} loading="eager" decoding="async" widths={[640,960,1280,1600]} sizes="100vw" formats={["avif","webp"]} class="w-full h-full object-cover object-top" />
+        <Image src={heroBandPic} {...repere("/haut/bandeau/fichier")} alt={haut.bandeau.alt} loading="eager" decoding="async" widths={[640,960,1280,1600]} sizes="100vw" formats={["avif","webp"]} class="w-full h-full object-cover object-top" />
       </div>
     </section>
 
@@ -82,6 +83,7 @@ const CERTIFICAT = { numero: "Certification FR-BIO-01.250-0043443.2026.003", org
           <div class="relative min-h-[320px] md:min-h-[420px] overflow-hidden">
             <Image
               src={aventurePic}
+              {...repere("/aventure/image/fichier")}
               alt={aventure.image.alt}
               loading="lazy"
               decoding="async"
