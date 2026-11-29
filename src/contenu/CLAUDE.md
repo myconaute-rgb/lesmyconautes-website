@@ -51,9 +51,10 @@ Conception : dépôt `claude_code`, `projets/08_editeur_site/rendu/` (07 = migra
 - Un lot qui migre ces pages migre les DEUX branches de `{DEVIS_ACTIF ? … : …}` tant que l'interrupteur existe ; la
   preuve « sans effet visible » se fait éteint (construction normale), et allumé avec `DEVIS_APERCU=1`.
 
-## Lots L2 et L3 (pas 4 et 7)
+## Lots L2 à L4 (pas 4 et 7)
 - Pages : blocs par clé (`hero`, `univers`…), paragraphes et boutons à `id` ; `meta` (titre, description) hors fiche (lot T).
 - Un bloc partagé ne porte que les mots communs à ses pages. Un mot propre à une page (intro du contact) vit dans le
   fichier de la page, sous un bloc `<page>-<bloc>` : un nom de bloc = un fichier (`fiches.mjs` refuse sinon).
 - Formulaires (R4) : seuls les libellés s'éditent ; le périmètre masque leur texte, le reste reste identique.
+- Une section propre à une page reste dans la page (L4 : particuliers.astro), qui entre dans `COMPOSANTS_MIGRES`.
 - `donnees/publiques.json` (verrouillé) : tarifs, mentions. Textes alternatifs dans `contenu/`, hors fiches (pas 5).

@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "type": "page-particuliers",
+  "page": "/particuliers",
+  "nom": "particuliers",
+  "meta": {
+    "titre": "Kit culture champignon bio & champignons frais à domicile | Les Myconautes",
+    "description": "Cultivez vos champignons à la maison avec nos substrats prêts à l'emploi (pleurote, éryngii, hericium) certifiés FR-BIO-01. Champignons frais bio livrés Lyon, Saint-Étienne, et France entière via Pour de Bon."
+  },
+  "haut": {
+    "titre": "Bienvenue dans le monde *extraordinaire* des champignons",
+    "bandeau": {
+      "alt": "Cagette d'eryngii fraîchement récoltés — Les Myconautes"
+    },
+    "paragraphes": [
+      {
+        "id": "bienvenue",
+        "texte": "Bienvenue chez Les Myconautes ! À Rive-de-Gier, nous cultivons des champignons bio d'exception, récoltés à la main chaque jour et produits dans le respect de la nature. Notre mission est simple : vous faire découvrir des champignons frais, savoureux et locaux, cultivés en circuit court selon des pratiques agricoles durables. Certifiés Bio FR-BIO-01, ils sont le reflet d'un savoir-faire artisanal et d'une véritable passion pour le vivant."
+      },
+      {
+        "id": "equipage",
+        "texte": "Cuisine saine, facile et bons petits plats qui changent ? Rejoignez l'équipage des explorateurs du champignon !"
+      }
+    ],
+    "boutons": [
+      {
+        "id": "commander",
+        "texte": "Commander sur Pour de Bon",
+        "lien": {
+          "externe": "pour-de-bon"
+        }
+      },
+      {
+        "id": "cultiver",
+        "texte": "Cultiver chez vous",
+        "lien": {
+          "ancre": "culture"
+        }
+      }
+    ]
+  },
+  "offre": {
+    "titre": "Tout un monde *à explorer*",
+    "sousTitre": "cuisine, plaisir & curiosité",
+    "cartes": [
+      {
+        "id": "frais",
+        "titre": "Champignons frais",
+        "texte": "Pleurotes, eryngii, hericium … récoltés chaque jour, livrés chez vous.",
+        "image": {
+          "alt": "Barquette d'eryngii frais"
+        },
+        "boutons": [
+          {
+            "id": "commander",
+            "texte": "Commander",
+            "lien": {
+              "externe": "pour-de-bon"
+            }
+          }
+        ]
+      },
+      {
+        "id": "epicerie",
+        "titre": "Epicerie fine",
+        "texte": "Pickles, velouté, mouliné : découvrez le champignon autrement !",
+        "image": {
+          "alt": "Bocal de pickles d'eryngii — épicerie fine"
+        },
+        "boutons": [
+          {
+            "id": "commander",
+            "texte": "Commander",
+            "lien": {
+              "externe": "pour-de-bon"
+            }
+          }
+        ]
+      },
+      {
+        "id": "substrat",
+        "titre": "Ca pousse !",
+        "texte": "Un sac de substrat, un peu de patience et vous cultivez vos champignons à la maison.",
+        "image": {
+          "alt": "Sacs de substrat d'eryngii en fructification"
+        },
+        "boutons": [
+          {
+            "id": "commander",
+            "texte": "Commander",
+            "lien": {
+              "externe": "pour-de-bon"
+            }
+          },
+          {
+            "id": "comment-faire",
+            "texte": "Comment faire ?",
+            "lien": {
+              "ancre": "culture"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "culture": {
+    "titre": "*Lancez vous* dans la culture maison !",
+    "texte": "C'est facile, même pour les débutants. En appartement ou en maison, aucune installation particulière n'est nécessaire. Chaque sac est vendu avec une fiche d'instructions claire et illustrée, pour vous accompagner pas à pas.",
+    "image": {
+      "alt": "Substrat d'eryngii en fructification à la maison"
+    },
+    "conseils": [
+      {
+        "id": "substrat",
+        "titre": "Du substrat prêt à l'emploi",
+        "texte": "Fabriqué et ensemencé chez nous. Vous gardez la partie la plus sympa : voir pousser vos champignons."
+      },
+      {
+        "id": "humidite",
+        "titre": "Une bonne humidité",
+        "texte": "Munissez-vous d'un brumisateur. Pschiiit pschiiit … maintenir l'humidité est primordial : sans elle, rien ne se passe."
+      },
+      {
+        "id": "air",
+        "titre": "De l'air frais",
+        "texte": "Exposez le substrat à l'air frais. Évitez les espaces confinés et la proximité d'un chauffage."
+      },
+      {
+        "id": "patience",
+        "titre": "Un peu de patience",
+        "texte": "Laissez le sac fermé jusqu'à l'apparition des primordias (petits champignons blancs), puis ouvrez. Quelques jours plus tard, c'est prêt !"
+      }
+    ]
+  }
+}

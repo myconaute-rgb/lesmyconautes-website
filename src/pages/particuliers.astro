@@ -1,5 +1,11 @@
 ---
+/**
+ * Particuliers — éditeur du site, lot L4 : les mots vivent dans contenu/site/pages/particuliers.json (haut, offre,
+ * culture ; règle R92 : aucun texte en dur ici). Les photos, les pictos et les couleurs restent ici (pas 5 et 6).
+ * Les blocs partagés (livraison, grille, FAQ, « Envie de goûter ? ») lisent leurs propres fichiers.
+ */
 import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import LivraisonEtapes from "../components/LivraisonEtapes.astro";
 import GrilleLivraison from "../components/GrilleLivraison.astro";
@@ -7,6 +13,11 @@ import EnvieDeGouter from "../components/EnvieDeGouter.astro";
 import FaqCommune from "../components/FaqCommune.astro";
 import FeatureIcon from "../components/FeatureIcon.astro";
 import BreadcrumbLd from "../components/seo/BreadcrumbLd.astro";
+import { chargerPage, contexteTexte } from "../contenu/charger.ts";
+import { REGLES } from "../contenu/schema.ts";
+import { rendreTexte } from "../contenu/texte.ts";
+import { repere, repereBloc } from "../contenu/apercu.ts";
+import { adresse, sortant } from "../contenu/liens.ts";
 
 import heroBandPic from "../assets/photos/bandeau-eryngii.jpg";
 /* Visuels détourés d'Aline (vague v5 du 29/07) : fond crème #fffaf1 ou anis #87b800
@@ -16,12 +27,31 @@ import epiceriePic from "../assets/photos/bocal-pickles-eryngii.jpg";
 import substratPic from "../assets/photos/sac-substrat-eryngii.jpg";
 import cultureBandPic from "../assets/photos/substrat-eryngii-fructification.jpg";
 
-const orderHref = "https://www.pourdebon.com/les-myconautes-s1527";
+const P = chargerPage("particuliers");
+const { meta, haut, offre, culture } = P;
+const FICHIER = "site/pages/particuliers.json";
+const ctx = contexteTexte();
+const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendreTexte(s, regles, ctx);
+const PHOTO: Record<string, ImageMetadata> = { frais: fraisPic, epicerie: epiceriePic, substrat: substratPic };
+const photo = (id: string) => {
+  const f = PHOTO[id];
+  if (!f) throw new Error(`particuliers : carte « ${id} » sans photo dans particuliers.astro`);
+  return f;
+};
+// Classes des boutons (forme : pas 6) : plein violet, puis contour violet.
+const BOUTON_HAUT = [
+  "inline-flex items-center px-8 py-4 rounded-btn bg-violet text-page text-sm font-semibold tracking-wide uppercase hover:bg-violet/90 transition-colors",
+  "inline-flex items-center px-8 py-4 rounded-btn border-2 border-violet text-violet text-sm font-semibold tracking-wide uppercase hover:bg-violet/10 transition-colors",
+];
+const BOUTON_CARTE = [
+  "inline-flex items-center px-7 py-3.5 rounded-btn bg-violet text-page text-xs font-semibold tracking-wide uppercase hover:bg-violet/90 transition-colors",
+  "inline-flex items-center px-7 py-3.5 rounded-btn border-2 border-violet text-violet text-xs font-semibold tracking-wide uppercase hover:bg-violet/10 transition-colors",
+];
 ---
 
 <BaseLayout
-  title="Kit culture champignon bio & champignons frais à domicile | Les Myconautes"
-  description="Cultivez vos champignons à la maison avec nos substrats prêts à l'emploi (pleurote, éryngii, hericium) certifiés FR-BIO-01. Champignons frais bio livrés Lyon, Saint-Étienne, et France entière via Pour de Bon."
+  title={meta.titre}
+  description={meta.description}
   skin="refonte"
 >
   <BreadcrumbLd items={[
@@ -31,16 +61,14 @@ const orderHref = "https://www.pourdebon.com/les-myconautes-s1527";
 
   <div class="bg-page font-body text-brun">
     <!-- Hero : titre violet + bande violette + 2 boutons -->
-    <section class="bg-page">
+    <section class="bg-page" {...repereBloc("particuliers-haut", FICHIER)}>
       <div class="max-w-7xl mx-auto px-6 md:px-10 pt-10 md:pt-14 pb-8">
-        <h1 class="font-title text-[clamp(2.4rem,6.5vw,5.5rem)] leading-[0.98] text-violet">
-          Bienvenue dans le monde <em class="italic">extraordinaire</em> des champignons
-        </h1>
+        <h1 class="font-title text-[clamp(2.4rem,6.5vw,5.5rem)] leading-[0.98] text-violet" {...repere("/haut/titre")} set:html={html(haut.titre, REGLES.titre)} />
       </div>
       <div class="relative h-64 md:h-96 bg-violet overflow-hidden">
         <Image
           src={heroBandPic}
-          alt="Cagette d'eryngii fraîchement récoltés — Les Myconautes"
+          alt={haut.bandeau.alt}
           loading="eager"
           decoding="async"
           widths={[640, 960, 1280, 1600]}
@@ -50,63 +78,54 @@ const orderHref = "https://www.pourdebon.com/les-myconautes-s1527";
         />
       </div>
       <div class="max-w-3xl mx-auto px-6 md:px-10 pt-10 text-brun leading-relaxed space-y-4">
-        <p>
-          Bienvenue chez Les Myconautes ! À Rive-de-Gier, nous cultivons des champignons bio d'exception, récoltés à la main chaque jour et produits dans le respect de la nature. Notre mission est simple : vous faire découvrir des champignons frais, savoureux et locaux, cultivés en circuit court selon des pratiques agricoles durables. Certifiés Bio FR-BIO-01, ils sont le reflet d'un savoir-faire artisanal et d'une véritable passion pour le vivant.
-        </p>
-        <p>
-          Cuisine saine, facile et bons petits plats qui changent ? Rejoignez l'équipage des explorateurs du champignon !
-        </p>
+        {haut.paragraphes.map((p) => (
+          <p {...repere(`/haut/paragraphes/@${p.id}/texte`)} set:html={html(p.texte, REGLES.paragraphe)} />
+        ))}
       </div>
       <div class="max-w-7xl mx-auto px-6 md:px-10 py-10 flex flex-wrap justify-center gap-4">
-        <a href={orderHref} target="_blank" rel="noopener" class="inline-flex items-center px-8 py-4 rounded-btn bg-violet text-page text-sm font-semibold tracking-wide uppercase hover:bg-violet/90 transition-colors">
-          Commander sur Pour de Bon
-        </a>
-        <a href="#culture" class="inline-flex items-center px-8 py-4 rounded-btn border-2 border-violet text-violet text-sm font-semibold tracking-wide uppercase hover:bg-violet/10 transition-colors">
-          Cultiver chez vous
-        </a>
+        {haut.boutons.map((bt, i) => {
+          const href = adresse(bt.lien);
+          return <a href={href} {...sortant(href)} class={BOUTON_HAUT[Math.min(i, 1)]} {...repere(`/haut/boutons/@${bt.id}/texte`)} set:html={html(bt.texte, REGLES.libelle)} />;
+        })}
       </div>
     </section>
 
     <!-- Offre : 3 colonnes photo + bouton -->
-    <section class="px-6 md:px-10 py-12 md:py-16">
+    <section class="px-6 md:px-10 py-12 md:py-16" {...repereBloc("particuliers-offre", FICHIER)}>
       <div class="max-w-7xl mx-auto">
         <div class="mb-14">
-          <h2 class="font-title text-[clamp(2rem,5vw,4rem)] leading-[1.02] text-violet">
-            Tout un monde <em class="italic">à explorer</em>
-          </h2>
-          <p class="script-sub text-[clamp(1.6rem,3vw,2.2rem)] text-anis">cuisine, plaisir &amp; curiosité</p>
+          <h2 class="font-title text-[clamp(2rem,5vw,4rem)] leading-[1.02] text-violet" {...repere("/offre/titre")} set:html={html(offre.titre, REGLES.titre)} />
+          {offre.sousTitre && (
+            <p class="script-sub text-[clamp(1.6rem,3vw,2.2rem)] text-anis" {...repere("/offre/sousTitre")} set:html={html(offre.sousTitre, REGLES.script)} />
+          )}
         </div>
 
         <div class="grid md:grid-cols-3 gap-8 lg:gap-12">
-          <div class="flex flex-col">
-              <h3 class="font-title text-xl text-cacao">Champignons frais</h3>
-            <p class="mt-2 text-sm text-brun leading-relaxed">Pleurotes, eryngii, hericium … récoltés chaque jour, livrés chez vous.</p>
-            <div class="mt-6 aspect-square overflow-hidden bg-page">
-              <Image src={fraisPic} alt="Barquette d'eryngii frais" loading="lazy" decoding="async" widths={[400,600,800]} sizes="(min-width:768px) 400px, 100vw" formats={["avif","webp"]} class="w-full h-full object-contain" />
-            </div>
-            <a href={orderHref} target="_blank" rel="noopener" class="mt-6 self-center inline-flex items-center px-7 py-3.5 rounded-btn bg-violet text-page text-xs font-semibold tracking-wide uppercase hover:bg-violet/90 transition-colors">Commander</a>
-          </div>
-
-          <div class="flex flex-col">
-              <h3 class="font-title text-xl text-cacao">Epicerie fine</h3>
-            <p class="mt-2 text-sm text-brun leading-relaxed">Pickles, velouté, mouliné : découvrez le champignon autrement !</p>
-            <div class="mt-6 aspect-square overflow-hidden bg-page">
-              <Image src={epiceriePic} alt="Bocal de pickles d'eryngii — épicerie fine" loading="lazy" decoding="async" widths={[400,600,800]} sizes="(min-width:768px) 400px, 100vw" formats={["avif","webp"]} class="w-full h-full object-contain" />
-            </div>
-            <a href={orderHref} target="_blank" rel="noopener" class="mt-6 self-center inline-flex items-center px-7 py-3.5 rounded-btn bg-violet text-page text-xs font-semibold tracking-wide uppercase hover:bg-violet/90 transition-colors">Commander</a>
-          </div>
-
-          <div class="flex flex-col">
-              <h3 class="font-title text-xl text-cacao">Ca pousse !</h3>
-            <p class="mt-2 text-sm text-brun leading-relaxed">Un sac de substrat, un peu de patience et vous cultivez vos champignons à la maison.</p>
-            <div class="mt-6 aspect-square overflow-hidden bg-page">
-              <Image src={substratPic} alt="Sacs de substrat d'eryngii en fructification" loading="lazy" decoding="async" widths={[400,600,800]} sizes="(min-width:768px) 400px, 100vw" formats={["avif","webp"]} class="w-full h-full object-contain" />
-            </div>
-            <div class="mt-6 flex flex-wrap justify-center gap-3">
-              <a href={orderHref} target="_blank" rel="noopener" class="inline-flex items-center px-7 py-3.5 rounded-btn bg-violet text-page text-xs font-semibold tracking-wide uppercase hover:bg-violet/90 transition-colors">Commander</a>
-              <a href="#culture" class="inline-flex items-center px-7 py-3.5 rounded-btn border-2 border-violet text-violet text-xs font-semibold tracking-wide uppercase hover:bg-violet/10 transition-colors">Comment faire ?</a>
-            </div>
-          </div>
+          {offre.cartes.map((c) => {
+            const ici = `/offre/cartes/@${c.id}`;
+            const boutons = c.boutons.map((bt, i) => {
+              const href = adresse(bt.lien);
+              return { bt, href, classe: BOUTON_CARTE[Math.min(i, 1)] };
+            });
+            return (
+              <div class="flex flex-col">
+                <h3 class="font-title text-xl text-cacao" {...repere(`${ici}/titre`)} set:html={html(c.titre, REGLES.libelle)} />
+                <p class="mt-2 text-sm text-brun leading-relaxed" {...repere(`${ici}/texte`)} set:html={html(c.texte, REGLES.phrase)} />
+                <div class="mt-6 aspect-square overflow-hidden bg-page">
+                  <Image src={photo(c.id)} alt={c.image.alt} loading="lazy" decoding="async" widths={[400,600,800]} sizes="(min-width:768px) 400px, 100vw" formats={["avif","webp"]} class="w-full h-full object-contain" />
+                </div>
+                {boutons.length === 1 ? (
+                  <a href={boutons[0].href} {...sortant(boutons[0].href)} class={`mt-6 self-center ${boutons[0].classe}`} {...repere(`${ici}/boutons/@${boutons[0].bt.id}/texte`)} set:html={html(boutons[0].bt.texte, REGLES.libelle)} />
+                ) : (
+                  <div class="mt-6 flex flex-wrap justify-center gap-3">
+                    {boutons.map((x) => (
+                      <a href={x.href} {...sortant(x.href)} class={x.classe} {...repere(`${ici}/boutons/@${x.bt.id}/texte`)} set:html={html(x.bt.texte, REGLES.libelle)} />
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>
@@ -122,49 +141,26 @@ const orderHref = "https://www.pourdebon.com/les-myconautes-s1527";
     </LivraisonEtapes>
 
     <!-- Cultiver chez soi : bande verte + panneau lilas 4 tips -->
-    <section id="culture" class="py-4">
+    <section id="culture" class="py-4" {...repereBloc("particuliers-culture", FICHIER)}>
       <div class="grid md:grid-cols-2">
         <div class="bg-anis text-page px-6 md:px-10 lg:pl-20 py-14 md:py-20 flex flex-col justify-center text-right">
-          <h2 class="font-title text-[clamp(2.2rem,5vw,4rem)] leading-[1.02] text-cacao">
-            <em class="italic">Lancez vous</em> dans la culture maison !
-          </h2>
-          <p class="mt-6 text-page leading-relaxed max-w-md ml-auto">
-            C'est facile, même pour les débutants. En appartement ou en maison, aucune installation particulière n'est nécessaire. Chaque sac est vendu avec une fiche d'instructions claire et illustrée, pour vous accompagner pas à pas.
-          </p>
+          <h2 class="font-title text-[clamp(2.2rem,5vw,4rem)] leading-[1.02] text-cacao" {...repere("/culture/titre")} set:html={html(culture.titre, REGLES.titre)} />
+          <p class="mt-6 text-page leading-relaxed max-w-md ml-auto" {...repere("/culture/texte")} set:html={html(culture.texte, REGLES.paragraphe)} />
           <div class="mt-8 aspect-[6/5] overflow-hidden max-w-md ml-auto">
-            <Image src={cultureBandPic} alt="Substrat d'eryngii en fructification à la maison" loading="lazy" decoding="async" widths={[480,720,960]} sizes="(min-width:768px) 448px, 100vw" formats={["avif","webp"]} class="w-full h-full object-contain" />
+            <Image src={cultureBandPic} alt={culture.image.alt} loading="lazy" decoding="async" widths={[480,720,960]} sizes="(min-width:768px) 448px, 100vw" formats={["avif","webp"]} class="w-full h-full object-contain" />
           </div>
         </div>
 
         <div class="bg-lilas px-6 md:px-10 lg:pr-20 py-14 md:py-20 space-y-8">
-          <div class="flex items-start gap-5">
-            <FeatureIcon name="substrat" shape="none" size="md" />
-            <div>
-              <h3 class="font-title text-xl text-cacao">Du substrat prêt à l'emploi</h3>
-              <p class="mt-1 text-sm text-brun leading-relaxed">Fabriqué et ensemencé chez nous. Vous gardez la partie la plus sympa : voir pousser vos champignons.</p>
+          {culture.conseils.map((k) => (
+            <div class="flex items-start gap-5">
+              <FeatureIcon name={k.id} shape="none" size="md" />
+              <div>
+                <h3 class="font-title text-xl text-cacao" {...repere(`/culture/conseils/@${k.id}/titre`)} set:html={html(k.titre, REGLES.libelle)} />
+                <p class="mt-1 text-sm text-brun leading-relaxed" {...repere(`/culture/conseils/@${k.id}/texte`)} set:html={html(k.texte, REGLES.phrase)} />
+              </div>
             </div>
-          </div>
-          <div class="flex items-start gap-5">
-            <FeatureIcon name="humidite" shape="none" size="md" />
-            <div>
-              <h3 class="font-title text-xl text-cacao">Une bonne humidité</h3>
-              <p class="mt-1 text-sm text-brun leading-relaxed">Munissez-vous d'un brumisateur. Pschiiit pschiiit … maintenir l'humidité est primordial : sans elle, rien ne se passe.</p>
-            </div>
-          </div>
-          <div class="flex items-start gap-5">
-            <FeatureIcon name="air" shape="none" size="md" />
-            <div>
-              <h3 class="font-title text-xl text-cacao">De l'air frais</h3>
-              <p class="mt-1 text-sm text-brun leading-relaxed">Exposez le substrat à l'air frais. Évitez les espaces confinés et la proximité d'un chauffage.</p>
-            </div>
-          </div>
-          <div class="flex items-start gap-5">
-            <FeatureIcon name="patience" shape="none" size="md" />
-            <div>
-              <h3 class="font-title text-xl text-cacao">Un peu de patience</h3>
-              <p class="mt-1 text-sm text-brun leading-relaxed">Laissez le sac fermé jusqu'à l'apparition des primordias (petits champignons blancs), puis ouvrez. Quelques jours plus tard, c'est prêt !</p>
-            </div>
-          </div>
+          ))}
         </div>
       </div>
     </section>
