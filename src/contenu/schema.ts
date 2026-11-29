@@ -9,6 +9,8 @@
  * Les autres types de blocs arrivent avec leur lot (règle R96 : schéma, fiche d'édition, exemple).
  */
 import { z } from "astro/zod";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { analyserTexte, type Noeud, type Regles } from "./texte.ts";
 import { TAILLE_TITRE, TAILLE_SCRIPT, TAILLE_TEXTE, ALIGNEMENT, LARGEUR, ESPACEMENT,
          COULEUR_TITRE, POLICE, CASSE } from "./formes.ts";
@@ -124,6 +126,19 @@ const Bouton = z.object({ texte: Libelle, lien: Lien }).strict();
 const BoutonId = z.object({ id: Id, texte: Libelle, lien: Lien }).strict();
 /** Le texte alternatif d'une image : dans contenu/, pas encore éditable (pas 5, avec les images). */
 const ImageAlt = z.object({ alt: Alt }).strict();
+/**
+ * Pas 5 : une image du contenu, un fichier de src/assets (photos/ ou icons/) et son texte alternatif (03 § 4, brief 16
+ * § 4.2). Le fichier doit exister : une image absente arrête la construction, fichier et champ en clair.
+ */
+export const FORME_FICHIER = /^(photos|icons)\/([a-z0-9]+(-[a-z0-9]+)*\/)*[a-z0-9]+(-[a-z0-9]+)*\.(jpg|png)$/;
+/**
+ * Les images en attente d'un brouillon (déposées, pas encore publiées) : scripts/champ.mjs y met celles que l'atelier lui
+ * passe, pour qu'un fichier de contenu qui en cite une reste valide pendant les gestes suivants. Vide partout ailleurs.
+ */
+export const IMAGES_EN_ATTENTE = new Set<string>();
+export const Fichier = z.string().regex(FORME_FICHIER, "nom d'image : photos/… ou icons/…, minuscules, .jpg ou .png")
+  .refine((f) => IMAGES_EN_ATTENTE.has(f) || existsSync(join(process.cwd(), "src/assets", f)), "image absente de src/assets");
+const Image = z.object({ fichier: Fichier, alt: Alt }).strict();
 export const VARIETES = ["pleurote", "eryngii", "black-pearl", "hericium"] as const;
 
 /** Le titre et la description d'une page (Google) : dans le fichier de la page, pas encore éditables (lot T). */
@@ -137,7 +152,7 @@ export const PageAccueil = z.object({ schema: z.literal(1), type: z.literal("pag
   hero: z.object({ titre: Titre, bandeau: ImageAlt, visuel: ImageAlt, accroche: Script,
     paragraphes: paragraphes(Phrase), boutons: z.array(BoutonId).length(2) }).strict(),
   univers: z.object({ ...entete, paragraphes: paragraphes(Paragraphe),
-    cartes: z.array(z.object({ id: Id, image: ImageAlt, texte: Phrase, bouton: Bouton }).strict()).length(3) }).strict(),
+    cartes: z.array(z.object({ id: Id, image: Image, texte: Phrase, bouton: Bouton }).strict()).length(3) }).strict(),
   explorateurs: z.object({ titre: Titre, paragraphes: paragraphes(Paragraphe), image: ImageAlt, bouton: Bouton }).strict(),
   contact: IntroContact,
 }).strict();

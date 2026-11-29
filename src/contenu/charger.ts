@@ -53,10 +53,26 @@ function idsEnDouble(v: unknown, chemin = ""): string[] {
   return out;
 }
 
-/** Lit et valide un fichier. Lève ErreurContenu au moindre écart. Pas de cache : en mode dev, un fichier changé se relit. */
+/**
+ * Brief 15 § 4.7 (temps de l'aperçu) : un fichier lu et validé est gardé le temps d'une construction, repéré par sa date
+ * et sa taille. En mode dev, un fichier changé change de date : il se relit et se revalide. On rend toujours une copie :
+ * un composant qui modifierait ce qu'il reçoit ne toucherait pas les autres.
+ */
+const LUS = new Map<string, { date: number; taille: number; donnees: unknown }>();
+
+/** Lit et valide un fichier. Lève ErreurContenu au moindre écart. */
 export function lireFichier<C extends Chemin>(chemin: C): z.infer<(typeof FICHIERS)[C]> {
   const complet = join(RACINE_CONTENU, chemin);
   if (!existsSync(complet)) throw new ErreurContenu(chemin, ["fichier absent"]);
+  const etat = statSync(complet);
+  const connu = LUS.get(chemin);
+  if (connu && connu.date === etat.mtimeMs && connu.taille === etat.size) return structuredClone(connu.donnees) as never;
+  const donnees = lireEtValider(chemin, complet);
+  LUS.set(chemin, { date: etat.mtimeMs, taille: etat.size, donnees });
+  return structuredClone(donnees) as never;
+}
+
+function lireEtValider<C extends Chemin>(chemin: C, complet: string): z.infer<(typeof FICHIERS)[C]> {
   let brut: unknown;
   try {
     brut = JSON.parse(readFileSync(complet, "utf8"));

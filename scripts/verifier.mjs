@@ -343,6 +343,48 @@ await controle("Règles d'écriture des gestes", async () => {
   return erreurs;
 });
 
+/* ── Images du contenu (pas 5) ────────────────────────────────────── */
+await controle("Images du contenu : exclusions du glob, cadres, fiches", async () => {
+  const erreurs = [];
+  // Les fichiers exclus du glob (images.ts) existent, et rien dans src/ ne les affiche.
+  const source = readFileSync(join(RACINE, "src/contenu/images.ts"), "utf8");
+  const exclus = [...source.matchAll(/"!\.\.\/assets\/([^"]+)"/g)].map((m) => m[1]);
+  if (!exclus.length) erreurs.push("images.ts : aucune exclusion lue (la liste a-t-elle changé de forme ?)");
+  const sources = [];
+  const marcher = (d) => {
+    for (const n of readdirSync(d, { withFileTypes: true })) {
+      const p = join(d, n.name);
+      if (n.isDirectory()) { if (n.name !== "assets") marcher(p); } else if (/\.(astro|ts|mjs)$/.test(n.name) && !p.endsWith("images.ts")) sources.push(readFileSync(p, "utf8"));
+    }
+  };
+  marcher(join(RACINE, "src"));
+  const contenus = [];
+  const marcherContenu = (d) => {
+    for (const n of readdirSync(d, { withFileTypes: true })) {
+      const p = join(d, n.name);
+      if (n.isDirectory()) marcherContenu(p); else if (n.name.endsWith(".json")) contenus.push(readFileSync(p, "utf8"));
+    }
+  };
+  marcherContenu(join(RACINE, "contenu"));
+  for (const f of exclus) {
+    if (!existsSync(join(RACINE, "src/assets", f))) erreurs.push(`images.ts exclut ${f}, absent de src/assets`);
+    if ([...sources, ...contenus].some((t) => t.includes(f))) erreurs.push(`images.ts exclut ${f}, mais le site l'affiche : retirer l'exclusion`);
+  }
+  // Chaque image d'une fiche a un cadre connu, et son texte (s'il existe dans le schéma) est un champ « attribut: alt ».
+  const { FICHES } = await import(join(RACINE, "src/contenu/edition.ts"));
+  const { CADRES } = await import(join(RACINE, "src/contenu/cadres.ts"));
+  for (const [nom, fiche] of Object.entries(FICHES)) {
+    for (const [cle, img] of Object.entries(fiche.images ?? {})) {
+      if (!cle.endsWith(".fichier")) erreurs.push(`${nom} : image « ${cle} » : la clé finit par .fichier`);
+      if (!Object.hasOwn(CADRES, img.cadre)) erreurs.push(`${nom} : image « ${cle} » : cadre inconnu « ${img.cadre} »`);
+      if (Object.hasOwn(fiche.champs, cle)) erreurs.push(`${nom} : « ${cle} » est à la fois un texte et une image`);
+      const alt = cle.replace(/\.fichier$/, ".alt");
+      if (fiche.champs[alt] && fiche.champs[alt].attribut !== "alt") erreurs.push(`${nom} : « ${alt} » doit porter attribut: "alt"`);
+    }
+  }
+  return erreurs;
+});
+
 /* ── Bilan ────────────────────────────────────────────────────────── */
 let rouge = false;
 for (const { nom, erreurs } of resultats) {

@@ -44,7 +44,9 @@
  *       - l'en-tête (<head>), les données structurées et le plan du site sont identiques ; seule exception (lot T) :
  *         si la carte pose un bloc touché sur le <head> (« <page>-meta »), le texte du <title> et le content de
  *         meta description, og:title et og:description peuvent changer, et rien d'autre du <head> ;
- *       - hors HTML : tout est identique, feuille de style comprise (aucune règle ajoutée).
+ *       - hors HTML : tout est identique, feuille de style comprise (aucune règle ajoutée) ; seule exception (pas 5) :
+ *         --images <nom de base>[,…] admet en plus les fichiers de _astro/ nés de ces images (« univers-chef-3fa9c21b. »),
+ *         et --anciennes <nom de base>[,…] la disparition de ceux de l'image remplacée, que plus rien n'affiche.
  *
  *   --json : le rapport en JSON sur la sortie (pour l'atelier), au lieu du texte.
  */
@@ -299,7 +301,7 @@ function comparerPerimetre(htmlTemoin, htmlControle, htmlCarte, blocs) {
 /* ── Programme ────────────────────────────────────────────────────── */
 function lireArguments() {
   const args = process.argv.slice(2);
-  const o = { positions: [], apercu: false, perimetre: false, json: false, detail: false, base: "/site/apercu/", carte: null, blocs: [] };
+  const o = { positions: [], apercu: false, perimetre: false, json: false, detail: false, base: "/site/apercu/", carte: null, blocs: [], images: [], anciennes: [] };
   for (let i = 0; i < args.length; i++) {
     const a = args[i];
     if (a === "--apercu") o.apercu = true;
@@ -309,11 +311,15 @@ function lireArguments() {
     else if (a === "--base") o.base = args[++i];
     else if (a === "--carte") o.carte = args[++i];
     else if (a === "--blocs") o.blocs = (args[++i] ?? "").split(",").filter(Boolean);
+    else if (a === "--images") o.images = (args[++i] ?? "").split(",").filter(Boolean);
+    else if (a === "--anciennes") o.anciennes = (args[++i] ?? "").split(",").filter(Boolean);
     else o.positions.push(a);
   }
   if (!o.base?.startsWith("/") || !o.base.endsWith("/") || o.base === "/") o.erreur = "--base doit ressembler à /site/apercu/";
   if (o.apercu && o.perimetre) o.erreur = "--apercu et --perimetre ne vont pas ensemble";
   if (o.perimetre && (!o.carte || !existsSync(o.carte) || !o.blocs.length)) o.erreur = "--perimetre demande --carte <dossier> et --blocs <noms>";
+  if ((o.images.length || o.anciennes.length) && !o.perimetre) o.erreur = "--images et --anciennes vont avec --perimetre";
+  if ([...o.images, ...o.anciennes].some((b) => !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(b))) o.erreur = "--images, --anciennes : des noms de base (univers-chef-3fa9c21b)";
   return o;
 }
 
@@ -355,9 +361,14 @@ function main() {
   }
   const nouveauxNoms = new Set(renoms.values());
   const lb = new Set(fb);
-  for (const f of fa) if (!lb.has(f) && !renoms.has(f)) dire(1, f, ["fichier disparu"]);
+  // Pas 5 : les fichiers d'Astro nés d'une image publiée ou de l'image remplacée (« _astro/<base>.<empreinte>… »).
+  // Astro tire des variantes (webp) d'une image affichée, et copie telle quelle une image que le glob voit sans qu'on
+  // l'affiche : l'image neuve gagne ses variantes, l'ancienne les perd et gagne sa copie. Dans les deux sens (annuler).
+  const bases = [...o.images, ...o.anciennes];
+  const libre = (f) => f.startsWith("_astro/") && bases.some((b) => basename(f).startsWith(`${b}.`));
+  for (const f of fa) if (!lb.has(f) && !renoms.has(f) && !libre(f)) dire(1, f, ["fichier disparu"]);
   const la = new Set(fa);
-  for (const f of fb) if (!la.has(f) && !nouveauxNoms.has(f)) dire(1, f, ["fichier en plus"]);
+  for (const f of fb) if (!la.has(f) && !nouveauxNoms.has(f) && !libre(f)) dire(1, f, ["fichier en plus"]);
 
   // Dans le HTML d'après, chaque nouveau nom est ramené à l'ancien.
   const renommerNoms = (v) => {
