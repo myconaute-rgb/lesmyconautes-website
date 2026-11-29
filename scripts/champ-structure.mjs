@@ -201,6 +201,8 @@ export async function gesteStructure(geste, arbre, { racine, idsVus = [] }) {
     ...(confirmer ? { confirmer } : {}),
     // Les noms de base des images d'un bloc ou d'un élément masqué (« univers-chef ») : --anciennes du périmètre.
     imagesMasquees: apres === true ? images : [],
+    // Montré de nouveau : ses images reviennent (leurs fichiers d'Astro réapparaissent : --images du périmètre).
+    imagesMontrees: apres === null ? images : [],
     pages,
     visibleAvant: [],
     visibleApres: [],
