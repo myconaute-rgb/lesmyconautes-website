@@ -23,6 +23,7 @@ import { join } from "node:path";
 import type { z } from "astro/zod";
 import { FICHIERS, REGLES_DU_TEXTE } from "./schema.ts";
 import { FICHES } from "./edition.ts";
+import { BLOCS, FICHIER_DE_PAGE } from "./blocs.ts";
 import { chargerLiens, lireFichier } from "./charger.ts";
 import type { Regles } from "./texte.ts";
 
@@ -111,7 +112,10 @@ export function scriptEdition(): { code: string; base: string } | null {
   const liens = Object.fromEntries(
     Object.entries(chargerLiens()).filter(([, v]) => v && typeof v === "object").map(([k, v]) => [k, { adresse: (v as { adresse: string }).adresse }]),
   );
-  const donnees = { sources, regles: reglesDesChamps(), liens };
+  // Pas 6 : où vit chaque bloc réglable (le message « bloc » du script envoie son état au module), et le fichier de
+  // chaque page (accent, « seulement ici »).
+  const blocs = Object.fromEntries(Object.entries(BLOCS).map(([n, d]) => [n, { fichier: d.fichier, chemin: d.chemin, partage: !!d.partage }]));
+  const donnees = { sources, regles: reglesDesChamps(), liens, blocs, pages: FICHIER_DE_PAGE };
   const script = readFileSync(join(process.cwd(), "src/contenu/apercu/edition.js"), "utf8");
   const code = `(function () {\n${moteurDeTexte()}\n${MARQUE_DONNEES}${jsonEnLigne(donnees)};\n${script}\n})();`;
   enCache = { code, base: BASE };

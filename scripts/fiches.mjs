@@ -6,6 +6,7 @@
  *
  * Sans argument : { fichiers, fiches, cadres } — les fichiers de contenu/ connus du schéma, ce que
  * l'éditeur montre pour chacun (src/contenu/edition.ts), et les cadres d'image (src/contenu/cadres.ts, pas 5).
+ * Pas 6 : chaque fiche porte `formes` (réglages, crans, cran actuel, listes), plus `accents`, `sansCouleur`, `fichiersDePage`.
  * Avec une construction d'aperçu (APERCU_BASE) : en plus, `pages` — chaque page, ses blocs
  * (data-bloc, data-repere) et ses champs (data-champ). C'est la carte que l'atelier lit pour savoir
  * quelles pages montrent un bloc partagé, sans rien supposer.
@@ -24,7 +25,12 @@ const { FICHES } = await import(join(RACINE, "src/contenu/edition.ts"));
 
 const { CADRES, NETTETE_SIGNALE } = await import(join(RACINE, "src/contenu/cadres.ts"));
 
-const sortie = { fichiers: Object.keys(FICHIERS), fiches: FICHES, cadres: CADRES, nettete: NETTETE_SIGNALE };
+const { NOMS_ACCENT, NOM_SANS_COULEUR } = await import(join(RACINE, "src/contenu/formes.ts"));
+const { FICHIER_DE_PAGE } = await import(join(RACINE, "src/contenu/blocs.ts"));
+
+// Pas 6 : les accents de page (R30) et le fichier de chaque page ; les formes de chaque bloc sont dans sa fiche (`formes`).
+const sortie = { fichiers: Object.keys(FICHIERS), fiches: FICHES, cadres: CADRES, nettete: NETTETE_SIGNALE,
+  accents: Object.entries(NOMS_ACCENT).map(([cle, nom]) => ({ cle, nom })), sansCouleur: NOM_SANS_COULEUR, fichiersDePage: FICHIER_DE_PAGE };
 
 const carte = process.argv[2];
 if (carte) {
@@ -48,7 +54,8 @@ if (carte) {
     const voir = (n) => {
       if (n.tagName) {
         const b = attr(n, "data-bloc");
-        if (b) blocs.push({ bloc: b, fichier: attr(n, "data-repere") ?? null });
+        // Pas 6 : un bloc masqué est un <div hidden> qui garde son repère.
+        if (b) blocs.push({ bloc: b, fichier: attr(n, "data-repere") ?? null, ...(n.attrs.some((a) => a.name === "hidden") ? { masque: true } : {}) });
         const c = attr(n, "data-champ");
         if (c) champs.push(c);
       }

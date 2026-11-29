@@ -16,11 +16,12 @@ import { formeDe } from "../contenu/forme.ts";
 import { classes } from "../contenu/formes.ts";
 
 const e = chargerPage("accueil").explorateurs;
-const florestanPic = await imageDe(e.image.fichier);
 const ctx = contexteTexte();
 const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendreTexte(s, regles, ctx);
 // Pas 6 : la forme du bloc (src/contenu/blocs.ts, « explorateurs »).
 const f = formeDe("explorateurs", Astro.url);
+// Un bloc masqué n'importe aucune image (elle partirait telle quelle dans le site).
+const florestanPic = f.masque ? null : await imageDe(e.image.fichier);
 const largeur = f.classe("texte.largeur");
 const classesParagraphe = [classes("text-brun leading-relaxed", largeur, "ml-auto"), classes("mt-4 text-brun leading-relaxed", largeur, "ml-auto")];
 ---

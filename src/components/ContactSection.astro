@@ -47,7 +47,8 @@ const scriptColor = fo.sousTitre(scriptTone === "anis" ? "text-anis" : "text-vio
 const Heading = headingLevel;
 
 const c = chargerPartage("contact");
-const contactDemiPagePic = await imageDe(c.image.fichier);
+// Un bloc masqué n'importe aucune image (elle partirait telle quelle dans le site).
+const contactDemiPagePic = fo.masque ? null : await imageDe(c.image.fichier);
 const f = c.formulaire;
 const ctx = contexteTexte();
 const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendreTexte(s, regles, ctx);

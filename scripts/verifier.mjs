@@ -385,6 +385,85 @@ await controle("Images du contenu : exclusions du glob, cadres, fiches", async (
   return erreurs;
 });
 
+/* ── La forme des blocs (pas 6) ───────────────────────────────────── */
+await controle("Forme des blocs : chaque réglage est lu, chaque « actuel » rend la classe d'aujourd'hui", async () => {
+  const erreurs = [];
+  const { BLOCS, reglagesSur } = await import(join(RACINE, "src/contenu/blocs.ts"));
+  const { LISTE_DU_REGLAGE, EQUIVALENTS, NOMS_DES_CRANS, NOM_DU_REGLAGE } = await import(join(RACINE, "src/contenu/formes.ts"));
+  const { FICHES } = await import(join(RACINE, "src/contenu/edition.ts"));
+  const { FICHIERS } = await import(join(RACINE, "src/contenu/schema.ts"));
+  for (const [r, liste] of Object.entries(LISTE_DU_REGLAGE)) {
+    if (!NOM_DU_REGLAGE[r]) erreurs.push(`formes.ts : « ${r} » sans nom pour Aline`);
+    for (const cran of Object.keys(liste)) if (!NOMS_DES_CRANS[r]?.[cran]) erreurs.push(`formes.ts : « ${r} » / « ${cran} » sans nom pour Aline`);
+  }
+  for (const [nom, d] of Object.entries(BLOCS)) {
+    if (!Object.hasOwn(FICHIERS, d.fichier)) erreurs.push(`blocs.ts : « ${nom} » : fichier inconnu ${d.fichier}`);
+    if (!Object.values(FICHES).some((f) => f.fichier === d.fichier && f.formes?.[nom])) erreurs.push(`blocs.ts : « ${nom} » absent de la fiche de ${d.fichier}`);
+    const chemin = ["src/components", "src/pages"].map((x) => join(RACINE, x, d.composant)).find((p) => existsSync(p));
+    if (!chemin) { erreurs.push(`blocs.ts : « ${nom} » : composant introuvable ${d.composant}`); continue; }
+    const source = readFileSync(chemin, "utf8");
+    if (!source.includes("formeDe(")) erreurs.push(`${d.composant} : ne lit pas sa forme (formeDe)`);
+    for (const page of d.pages) {
+      for (const [r, decl] of Object.entries(reglagesSur(nom, page))) {
+        // Une liste de la fiche sans lecteur : rouge (brief 17 § 4.4).
+        if (!new RegExp(`\\.classe\\("${r.replace(".", "\\.")}"\\)`).test(source)) erreurs.push(`${d.composant} : le réglage « ${r} » du bloc « ${nom} » n'est lu nulle part`);
+        if (decl.actuel !== undefined) {
+          const cls = LISTE_DU_REGLAGE[r]?.[decl.actuel];
+          if (cls === undefined) erreurs.push(`blocs.ts : « ${nom} » (${page}) « ${r} » : cran actuel inconnu « ${decl.actuel} »`);
+          else if (cls !== decl.defaut && !(EQUIVALENTS[r]?.[decl.actuel] ?? []).includes(decl.defaut)) {
+            erreurs.push(`blocs.ts : « ${nom} » (${page}) « ${r} » : « ${decl.defaut} » n'est pas le cran « ${decl.actuel} » (${cls}) ni un équivalent écrit`);
+          }
+        } else if (Object.values(LISTE_DU_REGLAGE[r] ?? {}).includes(decl.defaut) && r !== "titre.couleur") {
+          erreurs.push(`blocs.ts : « ${nom} » (${page}) « ${r} » : « ${decl.defaut} » est un cran, il faut le marquer « actuel »`);
+        }
+      }
+    }
+  }
+  return erreurs;
+});
+
+/* ── Les gestes de forme et de structure (pas 6, scripts/champ-structure.mjs) ── */
+await controle("Gestes de forme et de structure (champ.mjs)", async () => {
+  const erreurs = [];
+  const { spawnSync } = await import("node:child_process");
+  const jouer = (fichier, geste) => {
+    const arbre = JSON.parse(readFileSync(join(RACINE, "contenu", fichier), "utf8"));
+    const r = spawnSync("node", [join(RACINE, "scripts/champ.mjs")], { input: JSON.stringify({ geste: { fichier, ...geste }, arbre }), encoding: "utf8" });
+    try { return JSON.parse(r.stdout); } catch { return { etat: "illisible", sortie: r.stdout + r.stderr }; }
+  };
+  const A = "site/pages/accueil.json", G = "site/partages/gamme.json", Q = "site/partages/faq.json";
+  const ids = (f, chemin) => chemin.split("/").filter(Boolean).reduce((v, k) => v[k], JSON.parse(readFileSync(join(RACINE, "contenu", f), "utf8"))).map((x) => x.id);
+  const cas = [
+    ["un cran", A, { geste: "regler", sur: "/univers/forme/texte/largeur", avant: null, apres: "colonne" }, "ok"],
+    ["R29 un mot hors liste", A, { geste: "regler", sur: "/univers/forme/texte/largeur", avant: null, apres: "enorme" }, "R29"],
+    ["R29 un réglage non offert", A, { geste: "regler", sur: "/univers/forme/accroche/police", avant: null, apres: "script" }, "R29"],
+    ["R30 accent : confirmation", A, { geste: "regler", sur: "/accent", avant: null, apres: "cacao-violet" }, "ok", (r) => r.confirmer === "Toute la page change."],
+    ["R50 premier bloc", A, { geste: "regler", sur: "/hero/masque", avant: null, apres: true }, "R50"],
+    ["R56 un bouton y mène", A, { geste: "regler", sur: "/univers/masque", avant: null, apres: true }, "R56", (r) => /« Découvrir nos univers »/.test(r.raison)],
+    ["R54 partagé : seulement ici", Q, { geste: "regler", sur: "/masque", avant: null, apres: true }, "R54"],
+    ["R59 formulaire : confirmation", A, { geste: "regler", sur: "/ici/contact/masque", avant: null, apres: true }, "ok", (r) => /ne pourront plus écrire/.test(r.confirmer ?? "")],
+    ["R52 liste à trois cartes", A, { geste: "ajouter", sur: "/univers/cartes", copieDe: "chef", avant: ids(A, "/univers/cartes") }, "R52"],
+    ["R58 grille cassée, R93 id neuf", G, { geste: "ajouter", sur: "/cartes", copieDe: ids(G, "/cartes")[0], avant: ids(G, "/cartes") }, "ok",
+      (r) => r.signalements?.some((x) => x.regle === "R58") && r.id === `${ids(G, "/cartes")[0]}-2`],
+    ["R93 un id déjà tiré dans le brouillon", G, { geste: "ajouter", sur: "/cartes", copieDe: ids(G, "/cartes")[0], avant: ids(G, "/cartes") }, "ok",
+      (r) => r.id === `${ids(G, "/cartes")[0]}-3`, [`${ids(G, "/cartes")[0]}-2`]],
+    ["ordre : autres id refusés", A, { geste: "deplacer", sur: "/univers/cartes", avant: ids(A, "/univers/cartes"), apres: ["maison", "chef", "autre"] }, "ordre"],
+    ["ordre", A, { geste: "deplacer", sur: "/univers/cartes", avant: ids(A, "/univers/cartes"), apres: [...ids(A, "/univers/cartes")].reverse() }, "ok"],
+    ["conflit : la liste a changé", A, { geste: "deplacer", sur: "/univers/cartes", avant: ["x"], apres: ["x"] }, "introuvable"],
+    ["R32 origine sans forme : conflit", A, { geste: "origine", sur: "/univers/forme", avant: { bloc: { espacement: "aere" } }, apres: null }, "introuvable"],
+    ["retirer : jamais au pas 6", A, { geste: "retirer", sur: "/univers/cartes/@chef" }, "pas_encore"],
+  ];
+  for (const [nom, fichier, geste, attendu, test, idsVus] of cas) {
+    const arbre = JSON.parse(readFileSync(join(RACINE, "contenu", fichier), "utf8"));
+    const r = idsVus
+      ? JSON.parse((await import("node:child_process")).spawnSync("node", [join(RACINE, "scripts/champ.mjs")], { input: JSON.stringify({ geste: { fichier, ...geste }, arbre, idsVus }), encoding: "utf8" }).stdout)
+      : jouer(fichier, geste);
+    const vu = r.etat === "refuse" ? r.regle : r.etat;
+    if (vu !== attendu || (test && !test(r))) erreurs.push(`${nom} : attendu ${attendu}, vu ${JSON.stringify(r).slice(0, 300)}`);
+  }
+  return erreurs;
+});
+
 /* ── Bilan ────────────────────────────────────────────────────────── */
 let rouge = false;
 for (const { nom, erreurs } of resultats) {

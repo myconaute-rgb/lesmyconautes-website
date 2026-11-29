@@ -11,6 +11,8 @@
  */
 
 import type { NomCadre } from "./cadres.ts";
+import { BLOCS, reglagesSur, type DeclListe } from "./blocs.ts";
+import { LISTE_DU_REGLAGE, NOMS_DES_CRANS, NOM_DU_REGLAGE, type Reglage } from "./formes.ts";
 
 /** Un champ tel qu'Aline le voit. */
 export type ChampEdition = {
@@ -38,7 +40,54 @@ export type FicheEdition = {
   champs: Record<string, ChampEdition>;
   /** Pas 5 : les images du fichier, par chemin de fiche (« univers.cartes[].image.fichier »). */
   images?: Record<string, ImageEdition>;
+  /** Pas 6 : la forme et les listes de chaque bloc du fichier (data-bloc → ce qu'on y règle), tirées de blocs.ts. */
+  formes?: Record<string, FormeEdition>;
 };
+
+/** Pas 6 : un réglage tel qu'Aline le voit. `actuel` : le cran d'aujourd'hui, page par page (absent : aucun cran). */
+export type ReglageEdition = { nom: string; crans: { cle: string; nom: string }[]; actuel: Record<string, string> };
+/** Pas 6 : ce qu'on fait d'un bloc (brief 17 § 4.4 à § 4.9). */
+export type FormeEdition = {
+  /** Le chemin du bloc dans son fichier ("" : le fichier entier, un bloc partagé). La forme est sous `<chemin>/forme`. */
+  chemin: string;
+  pages: string[];
+  /** Un bloc partagé : « partout » (le fichier partagé) ou « seulement ici » (`/ici/<bloc>` du fichier de la page). */
+  partage: boolean;
+  /** R50 : premier bloc de ces pages (ni masqué). R59 : un formulaire (masquer demande une confirmation). */
+  premier: string[];
+  formulaire: boolean;
+  /** R30 : le titre garde sa couleur quel que soit l'accent. */
+  sansAccent: boolean;
+  /** Un bloc de page se masque (`<chemin>/masque`) ; un bloc partagé, seulement ici (`/ici/<bloc>/masque`). */
+  masquable: boolean;
+  reglages: Record<string, ReglageEdition>;
+  /** Les listes (clé de fiche → ce qu'on en fait). Leur ordre se change toujours. */
+  listes: Record<string, DeclListe>;
+};
+
+/** La section `formes` d'une fiche : chaque bloc de blocs.ts qui vit dans ce fichier. */
+export function formesDuFichier(fichier: string): Record<string, FormeEdition> | undefined {
+  const out: Record<string, FormeEdition> = {};
+  for (const [nom, d] of Object.entries(BLOCS)) {
+    if (d.fichier !== fichier) continue;
+    const reglages: Record<string, ReglageEdition> = {};
+    for (const page of d.pages) {
+      for (const [r, decl] of Object.entries(reglagesSur(nom, page)) as [Reglage, { actuel?: string }][]) {
+        const e = (reglages[r] ??= {
+          nom: NOM_DU_REGLAGE[r],
+          crans: Object.keys(LISTE_DU_REGLAGE[r]).map((cle) => ({ cle, nom: NOMS_DES_CRANS[r][cle] })),
+          actuel: {},
+        });
+        if (decl.actuel) e.actuel[page] = decl.actuel;
+      }
+    }
+    out[nom] = {
+      chemin: d.chemin, pages: d.pages, partage: !!d.partage, premier: d.premier ?? [], formulaire: !!d.formulaire,
+      sansAccent: !!d.sansAccent, masquable: d.pages.some((p) => !d.premier?.includes(p)), reglages, listes: d.listes ?? {},
+    };
+  }
+  return Object.keys(out).length ? out : undefined;
+}
 
 /** Une image telle qu'Aline la voit : son cadre dit ce que l'atelier en fait (src/contenu/cadres.ts). */
 export type ImageEdition = {
@@ -434,3 +483,9 @@ export const FICHES: Record<string, FicheEdition> = {
     },
   },
 };
+
+// Pas 6 : chaque fiche reçoit la forme de ses blocs (blocs.ts : une seule table pour le composant, la fiche, champ.mjs).
+for (const fiche of Object.values(FICHES)) {
+  const formes = formesDuFichier(fiche.fichier);
+  if (formes) fiche.formes = formes;
+}

@@ -17,6 +17,9 @@
  *   liens     un lien dans un texte est un îlot non modifiable ; un lien interne change la page du module ;
  *   formulaires  grisés, « Formulaire inactif dans l'aperçu » ; un formulaire à libellés éditables (pas 7) garde ses
  *             cases grisées et désactivées, ses libellés se choisissent au clic.
+ *   bloc      (pas 6) un clic dans un bloc réglable, hors d'un texte et d'un lien : message « bloc » au module (son état :
+ *             forme, listes, masque ; « seulement ici » et accent de la page). Le module peut aussi le demander
+ *             (« decrire », un bloc masqué ne se clique pas). L'app d'avant le pas 6 ignore ce type de message.
  * Les messages : postMessage seulement, même origine, venant du parent, schéma fermé. Il ne parle jamais à
  * l'atelier ni aux routes de l'app : il parle au module.
  */
@@ -26,6 +29,25 @@ var base = (moi && moi.getAttribute("data-base")) || "/site/apercu/";
 if (base.charAt(base.length - 1) !== "/") base += "/";
 
 var DONNEES = typeof donneesEdition === "object" && donneesEdition ? donneesEdition : { sources: {}, regles: {}, liens: {} };
+if (!DONNEES.blocs) DONNEES.blocs = {};
+if (!DONNEES.pages) DONNEES.pages = {};
+
+/**
+ * Pas 6 : la forme de la page, telle que la construction l'a écrite (balises, classes, masques), sans les textes. Lue
+ * ici, avant tout geste du script (il ajoute des voiles, des attributs), puis sur chaque page relue : si elle a changé
+ * (un réglage, un ordre, un masque, une copie), la page se recharge au lieu de ne remplacer que des textes.
+ */
+function signatureDeForme(racine) {
+  var out = [];
+  var tous = racine.querySelectorAll("body *");
+  for (var i = 0; i < tous.length; i++) {
+    var e = tous[i];
+    if (e.tagName === "SCRIPT" || e.tagName === "STYLE" || e.tagName === "TEMPLATE") continue;
+    out.push(e.tagName + "|" + (e.getAttribute("class") || "") + (e.hasAttribute("hidden") ? "|h" : ""));
+  }
+  return out.join("\n");
+}
+var SIGNATURE = signatureDeForme(document);
 var MARQUE = "var donneesEdition = ";
 var ORIGINE = window.location.origin;
 var dansCadre = window.parent !== window;
@@ -409,7 +431,7 @@ function editeur() {
     if (!m || typeof m !== "object" || m.source !== "editeur-site" || m.v !== 1 || typeof m.type !== "string") return false;
     if (m.type === "valeur") return typeof m.chemin === "string" && typeof m.valeur === "string" && typeof m.refuse === "boolean";
     if (m.type === "recharger" || m.type === "quitter") return true;
-    if (m.type === "montrer") return typeof m.bloc === "string" && /^[a-z0-9-]{1,40}$/.test(m.bloc);
+    if (m.type === "montrer" || m.type === "decrire") return typeof m.bloc === "string" && /^[a-z0-9-]{1,40}$/.test(m.bloc);
     return false;
   }
 
@@ -419,6 +441,7 @@ function editeur() {
     if (m.type === "valeur") recevoirValeur(m);
     else if (m.type === "recharger") recharger();
     else if (m.type === "quitter") sortir();
+    else if (m.type === "decrire") decrireBloc(m.bloc);
     else if (m.type === "montrer") {
       var b = document.querySelector('[data-bloc="' + m.bloc + '"]');
       if (b) b.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -477,6 +500,7 @@ function editeur() {
       .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.text(); })
       .then(function (html) {
         var doc = new DOMParser().parseFromString(html, "text/html");
+        if (signatureDeForme(doc) !== SIGNATURE) return window.location.reload();
         var neufs = doc.querySelectorAll("[data-champ]"), vieux = document.querySelectorAll("[data-champ]");
         if (neufs.length !== vieux.length) return window.location.reload();
         for (var i = 0; i < neufs.length; i++) {
@@ -529,6 +553,28 @@ function editeur() {
     var titre = champ("/meta/titre"), description = champ("/meta/description");
     if (titre && description) envoyer("google", { fichier: f, bloc: b, page: pageIci(), titre: titre, description: description });
   }
+
+  /**
+   * Pas 6 : l'état d'un bloc réglable, pour le panneau du bloc. Son objet dans son fichier (forme, listes, masque), et
+   * pour cette page : l'accent, et « seulement ici » d'un bloc partagé. La source est celle de l'aperçu (main + brouillon).
+   */
+  function decrireBloc(nom) {
+    var d = DONNEES.blocs[nom];
+    if (!d || !DONNEES.sources[d.fichier]) return;
+    var etat = d.chemin ? lire(DONNEES.sources[d.fichier], d.chemin) : DONNEES.sources[d.fichier];
+    if (!etat || typeof etat !== "object") return;
+    var page = pageIci(), fp = DONNEES.pages[page], src = fp ? DONNEES.sources[fp] : null;
+    var ici = d.partage && src && src.ici && src.ici[nom] ? src.ici[nom] : null;
+    envoyer("bloc", { fichier: d.fichier, bloc: nom, page: page, chemin: d.chemin, etat: etat, ici: ici,
+      fichierPage: fp || "", accent: src && typeof src.accent === "string" ? src.accent : "" });
+  }
+  document.addEventListener("click", function (e) {
+    if (e.defaultPrevented || actif) return;
+    var t = e.target;
+    if (!t || !t.closest || t.closest("[data-champ]") || t.closest("a[href]") || t.closest("form") || t.closest(".editeur-site-voile")) return;
+    var b = t.closest("[data-bloc]");
+    if (b && DONNEES.blocs[b.getAttribute("data-bloc")]) decrireBloc(b.getAttribute("data-bloc"));
+  });
 
   envoyer("pret", { page: pageIci(), reperes: reperes, titre: document.title.slice(0, 200) });
   envoyerGoogle();

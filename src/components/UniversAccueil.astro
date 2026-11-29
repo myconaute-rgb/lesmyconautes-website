@@ -37,7 +37,8 @@ const forme = (id: string) => {
   return f;
 };
 const photos: Record<string, ImageMetadata> = Object.fromEntries(
-  await Promise.all(u.cartes.map(async (c) => [c.id, await imageDe(c.image.fichier)] as const)),
+  // Pas 6 : seulement les cartes montrées (une image importée sans être affichée partirait telle quelle dans le site).
+  await Promise.all((f.masque ? [] : cartes).map(async (c) => [c.id, await imageDe(c.image.fichier)] as const)),
 );
 ---
 

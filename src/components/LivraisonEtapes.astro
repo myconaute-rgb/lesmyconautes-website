@@ -34,7 +34,8 @@ const l = chargerPartage("livraison");
 const ctx = contexteTexte();
 const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendreTexte(s, regles, ctx);
 // Pas 5 (I5) : le picto de chaque étape vient du contenu (livraison.json).
-const etapes = await Promise.all(f.visibles(l.etapes).map(async (e) => {
+// Un bloc masqué n'importe aucune image (elle partirait telle quelle dans le site).
+const etapes = await Promise.all((f.masque ? [] : f.visibles(l.etapes)).map(async (e) => {
   const ici = `/etapes/@${e.id}`;
   return {
     icon: await imageDe(e.picto.fichier),

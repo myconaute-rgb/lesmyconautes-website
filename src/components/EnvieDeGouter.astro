@@ -36,8 +36,9 @@ const ici = depuis?.chemin ?? "";
 // Pas 6 : la forme du bloc (src/contenu/blocs.ts : « envie-de-gouter », ou celui de la page, « pros-envie-de-gouter »…).
 const nomBloc = depuis?.bloc ?? "envie-de-gouter";
 const f = formeDe(nomBloc, Astro.url);
+// Un bloc masqué n'importe aucune image (elle partirait telle quelle dans le site).
+const photo = f.masque ? null : await imageDe(a.image.fichier);
 // Pas 5 (I4) : la photo vient du contenu (le fichier partagé, ou celui de la page).
-const photo = await imageDe(a.image.fichier);
 const ctx = contexteTexte();
 const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendreTexte(s, regles, ctx);
 const [primaire, secondaire] = a.boutons;

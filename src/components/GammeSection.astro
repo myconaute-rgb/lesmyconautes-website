@@ -36,7 +36,8 @@ const gamme = chargerPartage("gamme");
 const mentions = chargerDonnees().mentions.frais;
 const ctx = contexteTexte();
 const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendreTexte(s, regles, ctx);
-const cartes = await Promise.all(f.visibles(gamme.cartes).map(async (c) => {
+// Pas 6 : un bloc masqué n'importe aucune image (elle partirait telle quelle dans le site).
+const cartes = await Promise.all((f.masque ? [] : f.visibles(gamme.cartes)).map(async (c) => {
   // Une copie (R52) garde la couleur de la carte d'origine.
   const forme = FORME_GAMME[c.copieDe ?? c.id];
   if (!forme) throw new Error(`gamme : carte « ${c.id} » sans couleur dans src/data/gamme.ts`);

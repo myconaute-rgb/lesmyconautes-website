@@ -21,7 +21,9 @@
  *   neuf, « univers-chef-3fa9c21b », que le constat cherche dans les src et srcset) et des `visible…` vides ; un texte
  *   d'image (champ `attribut: "alt"`) rend `alt` (la valeur exacte attendue dans un attribut alt) et des `visible…` vides.
  *   { etat: "refuse", regle, raison }
- *   { etat: "pas_encore" }      un geste qui n'est pas « changer » (pas 6)
+ *   Pas 6 : « regler », « origine », « deplacer », « ajouter » : voir scripts/champ-structure.mjs (même sortie, plus
+ *   `structure: true`, `resume`, `confirmer`, `pages`). `idsVus` (facultatif) : les id déjà tirés dans ce brouillon (R93).
+ *   { etat: "pas_encore" }      un autre geste (« retirer » : jamais au pas 6, R51)
  *   { etat: "introuvable" }     le champ n'existe plus dans l'arbre (l'atelier en fait un conflit)
  * Code de sortie : 0 dans ces quatre cas ; 2 si l'entrée est illisible.
  */
@@ -129,9 +131,9 @@ function visible(s) {
 /* ── Le programme ────────────────────────────────────────────────── */
 let entree = "";
 for await (const morceau of process.stdin) entree += morceau;
-let geste, arbre, enAttente;
+let geste, arbre, enAttente, idsVus;
 try {
-  ({ geste, arbre, enAttente = [] } = JSON.parse(entree));
+  ({ geste, arbre, enAttente = [], idsVus } = JSON.parse(entree));
   if (!Array.isArray(enAttente)) throw new Error("enAttente : une liste");
   // Le schéma admet ces images-là comme si elles étaient dans src/assets (seulement des noms bien formés).
   for (const f of enAttente) if (typeof f === "string" && FORME_FICHIER.test(f) && !f.split("/").includes("..")) IMAGES_EN_ATTENTE.add(f);
@@ -141,6 +143,10 @@ try {
   process.exit(2);
 }
 
+if (["regler", "origine", "deplacer", "ajouter"].includes(geste.geste)) {
+  const { gesteStructure } = await import(join(RACINE, "scripts/champ-structure.mjs"));
+  repondre(await gesteStructure(geste, arbre, { racine: RACINE, idsVus: idsVus ?? [] }));
+}
 if (geste.geste !== "changer") repondre({ etat: "pas_encore" });
 
 const { fichier, sur, avant, apres } = geste;
