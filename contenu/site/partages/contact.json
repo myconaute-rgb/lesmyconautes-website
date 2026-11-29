@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "type": "contact",
+  "nom": "contact",
+  "titre": "Encore une *question* ?",
+  "sousTitre": "contact",
+  "formulaire": {
+    "nom": "Nom",
+    "email": "Email",
+    "telephone": "Téléphone",
+    "codePostal": "Code postal",
+    "aideCodePostal": "Sert à estimer les frais de transport (facultatif).",
+    "message": "Message"
+  },
+  "image": {
+    "alt": "Cagette de pleurotes portée à bout de bras, et nos coordonnées : 5 rue vallée de Couzon, 42800 Rive-de-Gier — ouvert du lundi au vendredi de 7h à 13h."
+  }
+}

@@ -10,11 +10,15 @@ import EnvieDeGouter from "../components/EnvieDeGouter.astro";
 import FaqCommune from "../components/FaqCommune.astro";
 import ContactSection from "../components/ContactSection.astro";
 import LocalBusinessLd from "../components/seo/LocalBusinessLd.astro";
+import { chargerPage } from "../contenu/charger.ts";
+
+// Le titre et la description (Google) : contenu/site/pages/accueil.json, pas encore éditables (lot T).
+const { meta } = chargerPage("accueil");
 ---
 
 <BaseLayout
-  title="Les Myconautes — Champignons bio FR-BIO-01 | Rive-de-Gier, Loire"
-  description="Champignonnière artisanale certifiée FR-BIO-01 à Rive-de-Gier (Loire). Pleurote, éryngii, hericium, Black Pearl. Producteur direct pour cuisine maison, restauration et substrats pros."
+  title={meta.titre}
+  description={meta.description}
   skin="refonte"
 >
   <LocalBusinessLd />
@@ -50,7 +54,7 @@ import LocalBusinessLd from "../components/seo/LocalBusinessLd.astro";
       formType="contact_home"
       messageRequired={true}
       scriptTone="anis"
-      intro="Que ce soit pour partager une recette, obtenir nos tarifs & conditions de vente, demander des détails techniques sur nos substrats ou nous avouer que vous adorez nos champignons … on vous répond !"
+      introDe="accueil"
     />
 
     <EnvieDeGouter />

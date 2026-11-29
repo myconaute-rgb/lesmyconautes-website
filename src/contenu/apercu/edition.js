@@ -15,7 +15,8 @@
  *             « frappe » au module à chaque frappe (compteur), « saisie » 0,8 s après la dernière ou à la sortie ;
  *   coller    seuls l'italique et le gras restent, si le champ les permet (R11) ;
  *   liens     un lien dans un texte est un îlot non modifiable ; un lien interne change la page du module ;
- *   formulaires  grisés, « Formulaire inactif dans l'aperçu ».
+ *   formulaires  grisés, « Formulaire inactif dans l'aperçu » ; un formulaire à libellés éditables (pas 7) garde ses
+ *             cases grisées et désactivées, ses libellés se choisissent au clic.
  * Les messages : postMessage seulement, même origine, venant du parent, schéma fermé. Il ne parle jamais à
  * l'atelier ni aux routes de l'app : il parle au module.
  */
@@ -91,11 +92,22 @@ function editeur() {
     ".editeur-site-inactif{position:relative}" +
     ".editeur-site-inactif>form{opacity:.45;pointer-events:none;filter:grayscale(.6)}" +
     ".editeur-site-voile{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:5}" +
-    ".editeur-site-voile span{background:#532213;color:#fffaf1;font:600 14px/1.3 system-ui,sans-serif;padding:8px 14px;border-radius:6px}";
+    ".editeur-site-voile span{background:#532213;color:#fffaf1;font:600 14px/1.3 system-ui,sans-serif;padding:8px 14px;border-radius:6px}" +
+    ".editeur-site-libelles input,.editeur-site-libelles textarea,.editeur-site-libelles select,.editeur-site-libelles button," +
+    ".editeur-site-libelles .cf-turnstile{opacity:.45;pointer-events:none;filter:grayscale(.6)}";
   document.head.appendChild(style);
 
-  /* ── Les formulaires : grisés (04 § 4.1). form-action 'none' les bloque déjà ; ceci le dit. ── */
+  /* ── Les formulaires : grisés (04 § 4.1). form-action 'none' les bloque déjà ; ceci le dit. ──
+     Un formulaire qui porte un libellé éditable (pas 7, R4) n'a pas de voile : ses cases restent désactivées et
+     grisées, ses libellés se choisissent au clic. La case, elle, ne change jamais ici. */
   Array.prototype.forEach.call(document.querySelectorAll("form"), function (f) {
+    f.addEventListener("submit", function (e) { e.preventDefault(); }, true);
+    if (f.querySelector("[data-champ]")) {
+      f.classList.add("editeur-site-libelles");
+      f.setAttribute("title", "Formulaire inactif dans l'aperçu : seuls les libellés se changent");
+      Array.prototype.forEach.call(f.elements, function (x) { x.disabled = true; });
+      return;
+    }
     var boite = document.createElement("div");
     boite.className = "editeur-site-inactif";
     f.parentNode.insertBefore(boite, f);

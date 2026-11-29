@@ -8,6 +8,12 @@
  * Validation : name + email requis. `messageRequired` contrôle le message
  * (facultatif côté pro/agri, obligatoire pour le tout-public — cf. ANTI_BUGS §92,
  * le serveur n8n n'exige de toute façon que name+email).
+ *
+ * Éditeur du site, lot L3 : les mots communs vivent dans contenu/site/partages/contact.json (titre, petit titre,
+ * libellés du formulaire, texte alternatif ; règle R92). L'intro est propre à chaque page : dans le fichier de la
+ * page (`introDe`, avec son propre repère de bloc), ou en paramètre pour une page pas encore migrée (`intro`, K15).
+ * Restent ici, verrouillés (R3, R4) : les champs, le bouton « Envoyer », le consentement, les messages de réussite
+ * et d'erreur, l'adresse et les horaires en sr-only (ils doublent l'image, pas 5), l'adresse mail, Instagram.
  */
 import { Image } from "astro:assets";
 import MailLink from "./MailLink.astro";
@@ -15,50 +21,71 @@ import HoneypotField from "./HoneypotField.astro";
 import Turnstile from "./Turnstile.astro";
 import type { ContactFormType } from "../scripts/contact-form";
 import contactDemiPagePic from "../assets/photos/contact-demi-page.jpg";
+import { chargerPage, chargerPartage, contexteTexte } from "../contenu/charger.ts";
+import { REGLES } from "../contenu/schema.ts";
+import { rendreTexte } from "../contenu/texte.ts";
+import { repere, repereBloc } from "../contenu/apercu.ts";
 
 interface Props {
   formType: ContactFormType;
-  intro: string;
+  /** Page migrée : son intro est dans contenu/site/pages/<page>.json (`contact.intro`). */
+  introDe?: "accueil" | "contact";
+  /** Page pas encore migrée : son intro en paramètre (sans repère, K15). */
+  intro?: string;
   messageRequired?: boolean;
   scriptTone?: "anis" | "violet";
   /** "h1" quand la section est le titre principal de la page (page contact). */
   headingLevel?: "h1" | "h2";
 }
-const { formType, intro, messageRequired = false, scriptTone = "violet", headingLevel = "h2" } = Astro.props;
+const { formType, introDe, intro, messageRequired = false, scriptTone = "violet", headingLevel = "h2" } = Astro.props;
 const scriptColor = scriptTone === "anis" ? "text-anis" : "text-violet";
 const Heading = headingLevel;
+
+const c = chargerPartage("contact");
+const f = c.formulaire;
+const ctx = contexteTexte();
+const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendreTexte(s, regles, ctx);
+if (!introDe && intro === undefined) throw new Error("ContactSection : il faut `introDe` (page migrée) ou `intro`");
+const introPage = introDe ? chargerPage(introDe).contact.intro : null;
+// Le titre s'écrivait sur sa propre ligne : mêmes blancs autour, le HTML produit reste identique.
+const titre = "\n        " + html(c.titre, REGLES.titre) + "\n      ";
+const classeLibelle = "block text-xs font-semibold uppercase tracking-wider text-brun mb-1.5";
 ---
 
-<section id="contact" class="px-6 md:px-10 py-14 md:py-20 font-body">
+<section id="contact" class="px-6 md:px-10 py-14 md:py-20 font-body" {...repereBloc("contact", "site/partages/contact.json")}>
   <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-12 lg:gap-20">
     <div>
-      <Heading class="font-title text-[clamp(2.2rem,5vw,4rem)] leading-[1.02] text-cacao">
-        Encore une <em class="italic">question</em> ?
-      </Heading>
-      <p class={`script-sub text-[clamp(1.6rem,3vw,2.2rem)] ${scriptColor}`}>contact</p>
-      <p class="mt-8 text-brun leading-relaxed">{intro}</p>
+      <Heading class="font-title text-[clamp(2.2rem,5vw,4rem)] leading-[1.02] text-cacao" {...repere("/titre")} set:html={titre} />
+      {c.sousTitre && (
+        <p class={`script-sub text-[clamp(1.6rem,3vw,2.2rem)] ${scriptColor}`} {...repere("/sousTitre")} set:html={html(c.sousTitre, REGLES.script)} />
+      )}
+      {introPage !== null ? (
+        <p class="mt-8 text-brun leading-relaxed" {...repereBloc(`${introDe}-contact`, `site/pages/${introDe}.json`)} {...repere("/contact/intro")} set:html={html(introPage, REGLES.paragraphe)} />
+      ) : (
+        <p class="mt-8 text-brun leading-relaxed">{intro}</p>
+      )}
 
       <form class="mt-10 grid gap-5" data-contact-form data-form-type={formType}>
         <HoneypotField />
         <div>
-          <label for="cf-name" class="block text-xs font-semibold uppercase tracking-wider text-brun mb-1.5">Nom</label>
+          <label for="cf-name" class={classeLibelle} {...repere("/formulaire/nom")} set:html={html(f.nom, REGLES.libelle)} />
           <input id="cf-name" name="name" type="text" required class="w-full px-4 py-3.5 rounded-btn bg-ivoire border border-brun/15 focus:border-violet focus:outline-none text-sm" />
         </div>
         <div>
-          <label for="cf-email" class="block text-xs font-semibold uppercase tracking-wider text-brun mb-1.5">Email</label>
+          <label for="cf-email" class={classeLibelle} {...repere("/formulaire/email")} set:html={html(f.email, REGLES.libelle)} />
           <input id="cf-email" name="email" type="email" required class="w-full px-4 py-3.5 rounded-btn bg-ivoire border border-brun/15 focus:border-violet focus:outline-none text-sm" />
         </div>
         <div>
-          <label for="cf-phone" class="block text-xs font-semibold uppercase tracking-wider text-brun mb-1.5">Téléphone</label>
+          <label for="cf-phone" class={classeLibelle} {...repere("/formulaire/telephone")} set:html={html(f.telephone, REGLES.libelle)} />
           <input id="cf-phone" name="phone" type="tel" class="w-full px-4 py-3.5 rounded-btn bg-ivoire border border-brun/15 focus:border-violet focus:outline-none text-sm" />
         </div>
         <div>
-          <label for="cf-postal" class="block text-xs font-semibold uppercase tracking-wider text-brun mb-1.5">Code postal</label>
+          <label for="cf-postal" class={classeLibelle} {...repere("/formulaire/codePostal")} set:html={html(f.codePostal, REGLES.libelle)} />
           <input id="cf-postal" name="postal_code" type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" placeholder="42800" class="w-full px-4 py-3.5 rounded-btn bg-ivoire border border-brun/15 focus:border-violet focus:outline-none text-sm" />
-          <p class="text-xs text-brun/60 mt-1.5">Sert à estimer les frais de transport (facultatif).</p>
+          <p class="text-xs text-brun/60 mt-1.5" {...repere("/formulaire/aideCodePostal")} set:html={html(f.aideCodePostal, REGLES.phrase)} />
         </div>
         <div>
-          <label for="cf-msg" class="block text-xs font-semibold uppercase tracking-wider text-brun mb-1.5">Message</label>
+          <label for="cf-msg" class={classeLibelle} {...repere("/formulaire/message")} set:html={html(f.message, REGLES.libelle)} />
           <textarea id="cf-msg" name="message" rows="4" maxlength="5000" required={messageRequired} class="w-full px-4 py-3.5 rounded-btn bg-ivoire border border-brun/15 focus:border-violet focus:outline-none text-sm resize-y"></textarea>
         </div>
         <Turnstile />
@@ -84,7 +111,7 @@ const Heading = headingLevel;
     <div>
       <Image
         src={contactDemiPagePic}
-        alt="Cagette de pleurotes portée à bout de bras, et nos coordonnées : 5 rue vallée de Couzon, 42800 Rive-de-Gier — ouvert du lundi au vendredi de 7h à 13h."
+        alt={c.image.alt}
         loading="lazy"
         decoding="async"
         widths={[480, 720, 1040, 1400]}
