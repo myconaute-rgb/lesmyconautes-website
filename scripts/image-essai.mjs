@@ -75,6 +75,12 @@ await essai("carré de 300 px : refusé (R39, sous 400)", { entree: ecrire("p300
 await essai("carré de 600 px : signalé (R39, entre 400 et 800)", { entree: ecrire("p600.jpg", await photo(600, 600)), cadre: "carre" }, (r) => r.etat === "ok" && r.signalements.some((s) => s.regle === "R39"));
 await essai("photo de 4 000 px : réduite à 1 200 (R38)", { entree: ecrire("p4000.jpg", await photo(4000, 3000)), cadre: "carre", point: { x: 0.9, y: 0.5 } }, (r) => r.etat === "ok" && r.largeur === 1200 && r.hauteur === 1200);
 await essai("picto opaque : refusé (R43)", { entree: ecrire("opaque.png", await sharp({ create: { width: 800, height: 800, channels: 3, background: "#000" } }).png().toBuffer()), cadre: "picto" }, (r) => r.regle === "R43");
+// Un PNG opaque qui porte un canal alpha (export courant) : opaque pour R41 et R43 (stats() lit l'entrée, pas un canal extrait).
+const opaqueAlpha = (fond) => sharp({ create: { width: 1600, height: 1000, channels: 4, background: fond } })
+  .composite([{ input: { create: { width: 800, height: 500, channels: 4, background: "#7a5c3e" } }, left: 400, top: 250 }]).png().toBuffer();
+await essai("détouré en PNG opaque avec canal alpha, sur la crème : accepté, sans signalement d'aplat", { entree: ecrire("creme-alpha.png", await opaqueAlpha("#fffaf1")), cadre: "detoure-large" },
+  (r) => r.etat === "ok" && !r.signalements.some((s) => s.regle === "R42"));
+await essai("picto en PNG opaque avec canal alpha : refusé (R43)", { entree: ecrire("opaque-alpha.png", await opaqueAlpha("#000000")), cadre: "picto" }, (r) => r.regle === "R43");
 await essai("détouré sur un fond blanc : signalé avec les deux couleurs (R42)", {
   // sharp applique le collage en fin de chaîne : on aplatit dans un second passage (sinon il reste un alpha partiel).
   entree: ecrire("blanc.png", await sharp(await sharp({ create: { width: 1600, height: 1600, channels: 3, background: "#ffffff" } }).composite([{ input: { create: { width: 800, height: 800, channels: 3, background: "#7a5c3e" } }, left: 400, top: 400 }]).png().toBuffer()).flatten({ background: "#ffffff" }).png().toBuffer()),

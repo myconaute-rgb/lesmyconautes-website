@@ -126,7 +126,9 @@ export async function traiter({ entree, sortie, cadre: nomCadre, nom, point = { 
   let img = sharp(droite, { limitInputPixels: MAX_PIXELS });
   const m = await img.metadata();
   let l = m.width, h = m.height;
-  const transparente = m.hasAlpha && (await img.clone().extractChannel("alpha").stats()).channels[0].min < 255;
+  // stats() lit l'image d'entrée, pas la chaîne (un extractChannel avant lui ne compte pas) : isOpaque dit si l'alpha
+  // vaut 255 partout. Un PNG opaque qui porte un canal alpha n'est pas transparent (vu au banc du pas 5).
+  const transparente = m.hasAlpha && !(await sharp(droite, { limitInputPixels: MAX_PIXELS }).stats()).isOpaque;
 
   let sortieType = "jpg";
   if (cadre.sorte === "picto") {
