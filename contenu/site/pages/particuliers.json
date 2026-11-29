@@ -49,6 +49,7 @@
         "titre": "Champignons frais",
         "texte": "Pleurotes, eryngii, hericium … récoltés chaque jour, livrés chez vous.",
         "image": {
+          "fichier": "photos/barquette-eryngii.jpg",
           "alt": "Barquette d'eryngii frais"
         },
         "boutons": [
@@ -66,6 +67,7 @@
         "titre": "Epicerie fine",
         "texte": "Pickles, velouté, mouliné : découvrez le champignon autrement !",
         "image": {
+          "fichier": "photos/bocal-pickles-eryngii.jpg",
           "alt": "Bocal de pickles d'eryngii — épicerie fine"
         },
         "boutons": [
@@ -83,6 +85,7 @@
         "titre": "Ca pousse !",
         "texte": "Un sac de substrat, un peu de patience et vous cultivez vos champignons à la maison.",
         "image": {
+          "fichier": "photos/sac-substrat-eryngii.jpg",
           "alt": "Sacs de substrat d'eryngii en fructification"
         },
         "boutons": [
@@ -108,28 +111,41 @@
     "titre": "*Lancez vous* dans la culture maison !",
     "texte": "C'est facile, même pour les débutants. En appartement ou en maison, aucune installation particulière n'est nécessaire. Chaque sac est vendu avec une fiche d'instructions claire et illustrée, pour vous accompagner pas à pas.",
     "image": {
+      "fichier": "photos/substrat-eryngii-fructification.jpg",
       "alt": "Substrat d'eryngii en fructification à la maison"
     },
     "conseils": [
       {
         "id": "substrat",
         "titre": "Du substrat prêt à l'emploi",
-        "texte": "Fabriqué et ensemencé chez nous. Vous gardez la partie la plus sympa : voir pousser vos champignons."
+        "texte": "Fabriqué et ensemencé chez nous. Vous gardez la partie la plus sympa : voir pousser vos champignons.",
+        "picto": {
+          "fichier": "icons/culture/substrat.png"
+        }
       },
       {
         "id": "humidite",
         "titre": "Une bonne humidité",
-        "texte": "Munissez-vous d'un brumisateur. Pschiiit pschiiit … maintenir l'humidité est primordial : sans elle, rien ne se passe."
+        "texte": "Munissez-vous d'un brumisateur. Pschiiit pschiiit … maintenir l'humidité est primordial : sans elle, rien ne se passe.",
+        "picto": {
+          "fichier": "icons/culture/humidite.png"
+        }
       },
       {
         "id": "air",
         "titre": "De l'air frais",
-        "texte": "Exposez le substrat à l'air frais. Évitez les espaces confinés et la proximité d'un chauffage."
+        "texte": "Exposez le substrat à l'air frais. Évitez les espaces confinés et la proximité d'un chauffage.",
+        "picto": {
+          "fichier": "icons/culture/air-frais.png"
+        }
       },
       {
         "id": "patience",
         "titre": "Un peu de patience",
-        "texte": "Laissez le sac fermé jusqu'à l'apparition des primordias (petits champignons blancs), puis ouvrez. Quelques jours plus tard, c'est prêt !"
+        "texte": "Laissez le sac fermé jusqu'à l'apparition des primordias (petits champignons blancs), puis ouvrez. Quelques jours plus tard, c'est prêt !",
+        "picto": {
+          "fichier": "icons/culture/patience.png"
+        }
       }
     ]
   }

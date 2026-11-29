@@ -61,27 +61,42 @@
       {
         "id": "bio",
         "titre": "100% bio certifié",
-        "texte": "Certifié FR-BIO-01 jusqu'aux ingrédients du substrat."
+        "texte": "Certifié FR-BIO-01 jusqu'aux ingrédients du substrat.",
+        "picto": {
+          "fichier": "icons/aline/bio.png"
+        }
       },
       {
         "id": "francais",
         "titre": "Français",
-        "texte": "Cultivés et récoltés en France, dans la Loire."
+        "texte": "Cultivés et récoltés en France, dans la Loire.",
+        "picto": {
+          "fichier": "icons/aline/francais.png"
+        }
       },
       {
         "id": "main",
         "titre": "Récolte à la main",
-        "texte": "Pas de robotisation. Des yeux humains, du soin."
+        "texte": "Pas de robotisation. Des yeux humains, du soin.",
+        "picto": {
+          "fichier": "icons/aline/main.png"
+        }
       },
       {
         "id": "durable",
         "titre": "Agriculture durable",
-        "texte": "Gestion raisonnée de l'eau, des emballages, des cycles."
+        "texte": "Gestion raisonnée de l'eau, des emballages, des cycles.",
+        "picto": {
+          "fichier": "icons/aline/durable.png"
+        }
       },
       {
         "id": "circuit",
         "titre": "Circuit court",
-        "texte": "Cultivés, récoltés, conditionnés ici. Zéro intermédiaire."
+        "texte": "Cultivés, récoltés, conditionnés ici. Zéro intermédiaire.",
+        "picto": {
+          "fichier": "icons/aline/circuit.png"
+        }
       }
     ]
   },

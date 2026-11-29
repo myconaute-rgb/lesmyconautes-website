@@ -9,13 +9,11 @@
  * l'en-tête et du titre, apparition au défilement, blancs autour du texte des étapes.
  */
 import StepCard from "./StepCard.astro";
-import etapeCommandeIcon from "../assets/icons/aline/clic.png";
-import etapeRecolteIcon from "../assets/icons/aline/pick.png";
-import etapeCartonIcon from "../assets/icons/aline/colis.png";
 import { chargerPartage, contexteTexte } from "../contenu/charger.ts";
 import { REGLES } from "../contenu/schema.ts";
 import { rendreTexte } from "../contenu/texte.ts";
 import { repere, repereBloc } from "../contenu/apercu.ts";
+import { imageDe } from "../contenu/images.ts";
 
 interface Props {
   id?: string;
@@ -32,22 +30,20 @@ interface Props {
 }
 const { id, sectionClass, enteteClass, titreClass, reveal = false, blancs } = Astro.props;
 
-const ICONES = { commande: etapeCommandeIcon, recolte: etapeRecolteIcon, carton: etapeCartonIcon } as const;
 const l = chargerPartage("livraison");
 const ctx = contexteTexte();
 const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendreTexte(s, regles, ctx);
-const etapes = l.etapes.map((e) => {
-  const icon = ICONES[e.id as keyof typeof ICONES];
-  if (!icon) throw new Error(`livraison : étape « ${e.id} » sans picto dans LivraisonEtapes.astro`);
+// Pas 5 (I5) : le picto de chaque étape vient du contenu (livraison.json).
+const etapes = await Promise.all(l.etapes.map(async (e) => {
   const ici = `/etapes/@${e.id}`;
   return {
-    icon,
+    icon: await imageDe(e.picto.fichier),
     titleHtml: html(e.titre, REGLES.libelle),
     textHtml: html(e.texte, REGLES.phrase),
     blancs,
-    reperes: { titre: repere(`${ici}/titre`), texte: repere(`${ici}/texte`) },
+    reperes: { titre: repere(`${ici}/titre`), texte: repere(`${ici}/texte`), picto: repere(`${ici}/picto/fichier`) },
   };
-});
+}));
 ---
 
 <section id={id} class={sectionClass} {...repereBloc("livraison", "site/partages/livraison.json")}>

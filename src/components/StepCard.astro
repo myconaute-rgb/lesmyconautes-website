@@ -18,7 +18,7 @@ interface Props {
   /** Les blancs autour du texte, tels que la page les écrivait avant la migration (le comparateur n'en tolère aucun écart). */
   blancs: [string, string];
   /** Repères d'édition (aperçu seulement) : vides dans la construction publique. */
-  reperes?: { titre?: Record<string, string>; texte?: Record<string, string> };
+  reperes?: { titre?: Record<string, string>; texte?: Record<string, string>; picto?: Record<string, string> };
 }
 
 const { icon, titleHtml, textHtml, blancs, reperes = {} } = Astro.props;
@@ -28,6 +28,7 @@ const { icon, titleHtml, textHtml, blancs, reperes = {} } = Astro.props;
   <span class="inline-flex items-center justify-center w-36 h-36 rounded-full bg-violet">
     <Image
       src={icon}
+      {...reperes.picto}
       alt=""
       loading="lazy"
       decoding="async"

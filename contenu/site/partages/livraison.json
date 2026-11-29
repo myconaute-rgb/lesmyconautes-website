@@ -9,17 +9,26 @@
     {
       "id": "commande",
       "titre": "Vous commandez",
-      "texte": "En ligne via notre partenaire Pour de Bon ou en direct (mail ou insta) pour les volumes professionnels."
+      "texte": "En ligne via notre partenaire Pour de Bon ou en direct (mail ou insta) pour les volumes professionnels.",
+      "picto": {
+        "fichier": "icons/aline/clic.png"
+      }
     },
     {
       "id": "recolte",
       "titre": "On récolte le matin",
-      "texte": "Cueillette quotidienne à la main, et conditionnement dans la foulée. Vos champignons n'attendent pas !"
+      "texte": "Cueillette quotidienne à la main, et conditionnement dans la foulée. Vos champignons n'attendent pas !",
+      "picto": {
+        "fichier": "icons/aline/pick.png"
+      }
     },
     {
       "id": "carton",
       "titre": "Vos champignons sont là",
-      "texte": "Livraison ou retrait, vous choisissez, on s'adapte !"
+      "texte": "Livraison ou retrait, vous choisissez, on s'adapte !",
+      "picto": {
+        "fichier": "icons/aline/colis.png"
+      }
     }
   ]
 }

@@ -33,7 +33,7 @@ export function lireArguments(argv) {
   const o = {};
   for (let i = 0; i < argv.length; i += 2) {
     const k = argv[i]?.replace(/^--/, "");
-    if (!["entree", "sortie", "cadre", "nom", "point", "format"].includes(k)) return { erreur: `argument inconnu : ${argv[i]}` };
+    if (!["entree", "sortie", "cadre", "nom", "point", "format", "aplat"].includes(k)) return { erreur: `argument inconnu : ${argv[i]}` };
     o[k] = argv[i + 1];
   }
   if (!o.entree || !o.sortie || !o.cadre || !o.nom) return { erreur: "il faut --entree, --sortie, --cadre et --nom" };
@@ -43,7 +43,9 @@ export function lireArguments(argv) {
   if (![x, y].every((v) => Number.isFinite(v) && v >= 0 && v <= 1)) return { erreur: "--point x,y entre 0 et 1" };
   const format = o.format === undefined ? null : Number(o.format);
   if (format !== null && !(format > 0.1 && format < 10)) return { erreur: "--format : largeur / hauteur, entre 0,1 et 10" };
-  return { ...o, point: { x, y }, format };
+  // I5 : l'aplat de l'emplacement (lu dans la fiche par l'atelier) ; sans lui, le plus proche des aplats du cadre.
+  if (o.aplat !== undefined && !(CADRES[o.cadre].aplats ?? []).includes(o.aplat)) return { erreur: "--aplat : un aplat du cadre (#fffaf1, #87b800)" };
+  return { ...o, point: { x, y }, format, aplat: o.aplat ?? null };
 }
 
 /* ── R34, R35 : le type, lu dans les premiers octets ─────────────── */
@@ -97,7 +99,7 @@ async function boiteDuDessin(img, l, h) {
 }
 
 /* ── Le traitement ───────────────────────────────────────────────── */
-export async function traiter({ entree, sortie, cadre: nomCadre, nom, point = { x: 0.5, y: 0.5 }, format = null }) {
+export async function traiter({ entree, sortie, cadre: nomCadre, nom, point = { x: 0.5, y: 0.5 }, format = null, aplat = null }) {
   const cadre = CADRES[nomCadre];
   const taille = statSync(entree).size;
   if (taille > MAX_OCTETS) return refus("R36", "Ton image pèse plus de 25 Mo. Exporte-la plus légère.");
@@ -124,7 +126,9 @@ export async function traiter({ entree, sortie, cadre: nomCadre, nom, point = { 
   let img = sharp(droite, { limitInputPixels: MAX_PIXELS });
   const m = await img.metadata();
   let l = m.width, h = m.height;
-  const transparente = m.hasAlpha && (await img.clone().extractChannel("alpha").stats()).channels[0].min < 255;
+  // stats() lit l'image d'entrée, pas la chaîne (un extractChannel avant lui ne compte pas) : isOpaque dit si l'alpha
+  // vaut 255 partout. Un PNG opaque qui porte un canal alpha n'est pas transparent (vu au banc du pas 5).
+  const transparente = m.hasAlpha && !(await sharp(droite, { limitInputPixels: MAX_PIXELS }).stats()).isOpaque;
 
   let sortieType = "jpg";
   if (cadre.sorte === "picto") {
@@ -144,7 +148,7 @@ export async function traiter({ entree, sortie, cadre: nomCadre, nom, point = { 
   } else if (cadre.sorte === "detoure") {
     if (transparente) return refus("R41", "Un visuel détouré s'exporte sur l'aplat du cadre, pas sur un fond transparent.");
     const { fond, boite } = await boiteSansAplat(img, l, h);
-    const proche = cadre.aplats.map((a) => [a, ecart(fond, rgb(a))]).sort((x, y) => x[1] - y[1])[0];
+    const proche = (aplat ? [aplat] : cadre.aplats).map((a) => [a, ecart(fond, rgb(a))]).sort((x, y) => x[1] - y[1])[0];
     if (proche[1] > 6) {
       signalements.push({ regle: "R42", message: `Ton fond est ${hexa(fond)}, le cadre est ${proche[0] === "#fffaf1" ? "crème" : "anis"} ${proche[0]} : on verra le raccord.` });
     }

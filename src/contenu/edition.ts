@@ -51,6 +51,8 @@ export type ImageEdition = {
   texteDansImage?: boolean;
   /** Le format (largeur / hauteur) d'un cadre « demi-page » : celui de l'image d'aujourd'hui (brief 16 § 4.3). */
   format?: number;
+  /** L'aplat d'un visuel détouré à cet endroit (R42 : un autre fond est signalé, avec les deux couleurs). */
+  aplat?: "#fffaf1" | "#87b800";
 };
 
 const BOUTON = "Le texte du bouton. Le lien, lui, ne change pas ici.";
@@ -58,6 +60,9 @@ const INTRO_CONTACT = "Propre à cette page : les autres pages gardent la leur."
 const LIBELLE = "Le nom affiché au-dessus de la case. La case elle-même ne change pas ici.";
 // Pas 5 : le texte d'une image (R45).
 const ALT = "Pour qui ne voit pas l'image, et pour Google. Décris ce qu'on voit.";
+// Pas 5 (I5) : pictos et visuels détourés (R41 à R44, brief 16 § 4.5).
+const PICTO = "Un PNG à fond transparent : le dessin devient blanc, centré dans un carré. Il est décoratif : pas de texte.";
+const DETOURE = "Exporté sur l'aplat du site (crème #fffaf1 ou anis #87b800) : il est montré entier, l'aplat autour est rogné.";
 // Lot T : le titre et la description que Google montre. Ils ne se voient pas dans la page (panneau « Pour Google »).
 const META_TITRE = "Le titre bleu dans Google et le nom de l'onglet. Google en montre environ 60 signes.";
 const META_DESCRIPTION = "Les deux lignes sous le titre, dans Google. Google en montre environ 155 signes.";
@@ -112,11 +117,13 @@ export const FICHES: Record<string, FicheEdition> = {
       "contact.intro": { libelle: "Introduction du contact", aide: INTRO_CONTACT, confort: 260 },
       "hero.bandeau.alt": { libelle: "Texte du bandeau", aide: ALT, confort: 120, attribut: "alt" },
       "explorateurs.image.alt": { libelle: "Texte de la photo", aide: ALT, confort: 120, attribut: "alt" },
+      "hero.visuel.alt": { libelle: "Texte du visuel", aide: ALT, confort: 120, attribut: "alt" },
     },
     images: {
       "univers.cartes[].image.fichier": { libelle: "Photo de la carte", cadre: "carre" },
       "hero.bandeau.fichier": { libelle: "Bandeau photo", cadre: "bandeau" },
       "explorateurs.image.fichier": { libelle: "Photo du bloc", cadre: "demi-page", format: 1440 / 1600 },
+      "hero.visuel.fichier": { libelle: "Visuel détouré (cagette)", cadre: "detoure-large", aide: DETOURE, aplat: "#fffaf1" },
     },
   },
   gamme: {
@@ -150,6 +157,9 @@ export const FICHES: Record<string, FicheEdition> = {
       accroche: { libelle: "Accroche", confort: 30 },
       "etapes[].titre": { libelle: "Titre de l'étape", confort: 30 },
       "etapes[].texte": { libelle: "Texte de l'étape", confort: 130 },
+    },
+    images: {
+      "etapes[].picto.fichier": { libelle: "Picto de l'étape", cadre: "picto", aide: PICTO, commune: true },
     },
   },
   "grille-livraison": {
@@ -249,9 +259,14 @@ export const FICHES: Record<string, FicheEdition> = {
       "culture.conseils[].titre": { libelle: "Titre du conseil", confort: 32 },
       "culture.conseils[].texte": { libelle: "Texte du conseil", confort: 170 },
       "haut.bandeau.alt": { libelle: "Texte du bandeau", aide: ALT, confort: 120, attribut: "alt" },
+      "offre.cartes[].image.alt": { libelle: "Texte du visuel", aide: ALT, confort: 120, attribut: "alt" },
+      "culture.image.alt": { libelle: "Texte du visuel", aide: ALT, confort: 120, attribut: "alt" },
     },
     images: {
       "haut.bandeau.fichier": { libelle: "Bandeau photo", cadre: "bandeau" },
+      "offre.cartes[].image.fichier": { libelle: "Visuel détouré de la carte", cadre: "detoure-carre", aide: DETOURE, aplat: "#fffaf1" },
+      "culture.image.fichier": { libelle: "Visuel détouré de la culture", cadre: "detoure-carre", aide: DETOURE, aplat: "#87b800" },
+      "culture.conseils[].picto.fichier": { libelle: "Picto du conseil", cadre: "picto", aide: PICTO },
     },
   },
 
@@ -287,6 +302,8 @@ export const FICHES: Record<string, FicheEdition> = {
     images: {
       "haut.bandeau.fichier": { libelle: "Bandeau photo", cadre: "bandeau" },
       "envieDeGouter.image.fichier": { libelle: "Photo de « Envie de goûter ? »", cadre: "demi-page", format: 1800 / 1260 },
+      "avantages.elements[].picto.fichier": { libelle: "Picto de l'avantage", cadre: "picto", aide: PICTO },
+      "conseils.elements[].picto.fichier": { libelle: "Picto du conseil", cadre: "picto", aide: PICTO },
     },
   },
   agriculteurs: {
@@ -385,6 +402,7 @@ export const FICHES: Record<string, FicheEdition> = {
     images: {
       "haut.bandeau.fichier": { libelle: "Bandeau photo", cadre: "bandeau" },
       "aventure.image.fichier": { libelle: "Photo de l'aventure", cadre: "demi-page", format: 1440 / 1600 },
+      "valeurs.elements[].picto.fichier": { libelle: "Picto de la valeur", cadre: "picto", aide: PICTO },
     },
   },
 
