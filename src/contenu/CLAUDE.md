@@ -53,11 +53,7 @@ Conception : dépôt `claude_code`, `projets/08_editeur_site/rendu/` (07 = migra
 
 
 ## Lot L2 : le reste de l'accueil (pas 4)
-- `contenu/site/pages/accueil.json` : trois blocs par clé (`hero`, `univers`, `explorateurs`), pas en liste (chemins
-  par clé et par `id`, jamais par rang). Paragraphes et boutons portent un `id`.
-- Partagés : `gamme.json`, `livraison.json` (en-tête + étapes : accueil, particuliers), `grille-livraison.json`
-  (accueil, particuliers, pros), `envie-de-gouter.json` (accueil, contact, myconautes, particuliers ; pros garde
-  CTASection jusqu'à L5). Un bloc partagé ne se montre que là où ses mots sont les mêmes : le constat les y cherche.
-- `contenu/donnees/publiques.json` (verrouillé) : tarif de tournée, mentions des variétés. `GrilleLivraison` lit le
-  tarif selon `tarif="particuliers" | "pros"`. `DeliveryGrid.astro` (variante v1, 2,00 €) n'est plus utilisé : ménage à part.
-- Textes alternatifs dans `contenu/`, hors fiches (pas 5) ; fichiers d'image et couleurs dans le code (`src/data/gamme.ts`).
+- `pages/accueil.json` : blocs par clé (`hero`, `univers`, `explorateurs`) ; paragraphes et boutons ont un `id`.
+- Partagés : `gamme`, `livraison` (accueil, particuliers), `grille-livraison` (+ pros), `envie-de-gouter`. Un bloc
+  partagé ne se montre que là où ses mots sont les mêmes : le constat les y cherche.
+- `donnees/publiques.json` (verrouillé) : tarifs, mentions. Textes alternatifs dans `contenu/`, hors fiches (pas 5).
