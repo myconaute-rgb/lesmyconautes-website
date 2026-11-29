@@ -59,6 +59,12 @@ const COMPOSANTS_MIGRES = [
   ] },
   // Lot L4 : contenu/site/pages/particuliers.json. Les sections propres à la page restent dans la page.
   { fichier: "src/pages/particuliers.astro", verrouilles: [] },
+  // Lot L5 : contenu/site/pages/{pros,myconautes}.json. Le certificat de myconautes : constante du code (R3).
+  { fichier: "src/pages/pros.astro", verrouilles: [] },
+  { fichier: "src/pages/myconautes.astro", verrouilles: [   // données structurées (R6, R63)
+    "À propos — Champignonnière artisanale FR-BIO-01",
+    "Champignonnière artisanale fondée en 2015 à Rive-de-Gier (Loire). Producteur direct certifié FR-BIO-01, variétés exotiques bio.",
+  ] },
 ];
 
 /** Les attributs d'un composant qui ne portent jamais de mots lus par un visiteur (lot L2 : <Image class sizes>). */

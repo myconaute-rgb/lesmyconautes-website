@@ -196,6 +196,36 @@ export const PageParticuliers = z.object({ schema: z.literal(1), type: z.literal
   culture: z.object({ titre: Titre, texte: Paragraphe, image: ImageAlt, conseils: z.array(Conseil).min(1).max(6) }).strict(),
 }).strict();
 
+/* ── 7. Le lot L5 : les pages pros et myconautes ───────────────── */
+
+/** Une liste à pictos (avantages, conseils, valeurs) : le picto reste dans le code, par id (pas 5). */
+const ListePictos = (max: number) => z.object({ ...entete,
+  elements: z.array(z.object({ id: Id, titre: Libelle, texte: Phrase }).strict()).min(1).max(max) }).strict();
+/** « Envie de goûter ? » propre à une page (ses mots diffèrent du fichier partagé) : même forme que Appel. */
+const AppelPage = z.object({ titre: Titre, description: Phrase, image: ImageAlt, boutons: z.array(BoutonId).length(2) }).strict();
+
+/** contenu/site/pages/pros.json — haut, avantages, conseils, intro du contact, son « Envie de goûter ? ». */
+export const PagePros = z.object({ schema: z.literal(1), type: z.literal("page-pros"), page: z.literal("/pros"),
+  nom: Libelle, meta: Meta,
+  haut: z.object({ titre: Titre, bandeau: ImageAlt, paragraphes: paragraphes(Paragraphe),
+    boutons: z.array(BoutonId).length(2) }).strict(),
+  avantages: ListePictos(9),
+  conseils: ListePictos(6),
+  contact: IntroContact,
+  envieDeGouter: AppelPage,
+}).strict();
+
+/** contenu/site/pages/myconautes.json — haut, l'aventure, les valeurs, intro du contact. Le certificat : dans le code (R3). */
+export const PageMyconautes = z.object({ schema: z.literal(1), type: z.literal("page-myconautes"), page: z.literal("/myconautes"),
+  nom: Libelle, meta: Meta,
+  haut: z.object({ titre: Titre, bandeau: ImageAlt }).strict(),
+  aventure: z.object({ ...entete, image: ImageAlt, paragraphes: paragraphes(Paragraphe),
+    boutons: z.array(BoutonId).length(2) }).strict(),
+  valeurs: z.object({ ...entete, texte: Paragraphe,
+    elements: z.array(z.object({ id: Id, titre: Libelle, texte: Phrase }).strict()).min(1).max(8) }).strict(),
+  contact: IntroContact,
+}).strict();
+
 /** contenu/donnees/publiques.json — copie de données métier (R98). Verrouillé : hors de l'éditeur jusqu'au pas 8. */
 const Prix = z.string().regex(/^[0-9]+,[0-9]{2}€$/);
 export const Publiques = z.object({ schema: z.literal(1), verrou: z.literal("code"),
@@ -214,6 +244,9 @@ export type Faq = z.infer<typeof Faq>;
 export type Contact = z.infer<typeof Contact>;
 export type PageContact = z.infer<typeof PageContact>;
 export type PageParticuliers = z.infer<typeof PageParticuliers>;
+export type PagePros = z.infer<typeof PagePros>;
+export type PageMyconautes = z.infer<typeof PageMyconautes>;
+export type AppelPage = z.infer<typeof AppelPage>;
 
 /** Chaque fichier de contenu/ et son schéma. Un fichier absent de cette liste est refusé. */
 export const FICHIERS = {
@@ -227,6 +260,8 @@ export const FICHIERS = {
   "site/partages/contact.json": Contact,
   "site/pages/contact.json": PageContact,
   "site/pages/particuliers.json": PageParticuliers,
+  "site/pages/pros.json": PagePros,
+  "site/pages/myconautes.json": PageMyconautes,
   "donnees/publiques.json": Publiques,
 } as const;
 

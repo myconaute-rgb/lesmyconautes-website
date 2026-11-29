@@ -29,7 +29,7 @@ import { repere, repereBloc } from "../contenu/apercu.ts";
 interface Props {
   formType: ContactFormType;
   /** Page migrée : son intro est dans contenu/site/pages/<page>.json (`contact.intro`). */
-  introDe?: "accueil" | "contact";
+  introDe?: "accueil" | "contact" | "pros" | "myconautes";
   /** Page pas encore migrée : son intro en paramètre (sans repère, K15). */
   intro?: string;
   messageRequired?: boolean;
