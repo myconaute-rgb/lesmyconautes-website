@@ -12,7 +12,7 @@ import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import type { z } from "astro/zod";
 import { FICHIERS, enFrancais, type Appel, type Faq, type Gamme, type GrilleLivraison, type Liens, type Livraison,
-         type PageAccueil, type Publiques } from "./schema.ts";
+         type PageAccueil, type Publiques, type Contact, type PageContact } from "./schema.ts";
 import type { Contexte } from "./texte.ts";
 
 /** La racine de contenu/. La construction part toujours de la racine du dépôt. */
@@ -78,6 +78,7 @@ const PARTAGES = {
   livraison: "site/partages/livraison.json",
   "grille-livraison": "site/partages/grille-livraison.json",
   "envie-de-gouter": "site/partages/envie-de-gouter.json",
+  contact: "site/partages/contact.json",
 } as const satisfies Record<string, Chemin>;
 
 export function chargerPartage(nom: "faq"): Faq;
@@ -85,12 +86,15 @@ export function chargerPartage(nom: "gamme"): Gamme;
 export function chargerPartage(nom: "livraison"): Livraison;
 export function chargerPartage(nom: "grille-livraison"): GrilleLivraison;
 export function chargerPartage(nom: "envie-de-gouter"): Appel;
+export function chargerPartage(nom: "contact"): Contact;
 export function chargerPartage(nom: keyof typeof PARTAGES) {
   return lireFichier(PARTAGES[nom]);
 }
 
-/** Le fichier d'une page migrée (lot L2 : l'accueil). */
-export function chargerPage(nom: "accueil"): PageAccueil {
+/** Le fichier d'une page migrée (lot L2 : l'accueil ; L3 : contact). */
+export function chargerPage(nom: "accueil"): PageAccueil;
+export function chargerPage(nom: "contact"): PageContact;
+export function chargerPage(nom: "accueil" | "contact") {
   return lireFichier(`site/pages/${nom}.json`);
 }
 

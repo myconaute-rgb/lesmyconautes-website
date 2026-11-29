@@ -60,6 +60,8 @@ export const REGLES = {
   alt:        { max: 200 },
   question:   { max: 120 },
   adresse:    { max: 160, lignes: true },                        // lignes courtes (adresse, horaires)
+  titrePage:  { max: 120 },                                      // <title> : texte nu (lot T : s'ouvre à l'éditeur)
+  descriptionPage: { max: 320 },                                 // <meta name="description"> : texte nu
 } as const satisfies Record<string, Regles & { max: number }>;
 
 export const Libelle    = texte(REGLES.libelle);
@@ -124,13 +126,20 @@ const BoutonId = z.object({ id: Id, texte: Libelle, lien: Lien }).strict();
 const ImageAlt = z.object({ alt: Alt }).strict();
 export const VARIETES = ["pleurote", "eryngii", "black-pearl", "hericium"] as const;
 
+/** Le titre et la description d'une page (Google) : dans le fichier de la page, pas encore éditables (lot T). */
+const Meta = z.object({ titre: texte(REGLES.titrePage), description: texte(REGLES.descriptionPage) }).strict();
+/** L'introduction du bloc contact, propre à chaque page (lot L3 : un bloc partagé ne porte que les mots communs). */
+const IntroContact = z.object({ intro: Paragraphe }).strict();
+
 /** contenu/site/pages/accueil.json — les trois blocs propres à l'accueil (les blocs partagés ont leur fichier). */
 export const PageAccueil = z.object({ schema: z.literal(1), type: z.literal("page-accueil"), page: z.literal("/"), nom: Libelle,
+  meta: Meta,
   hero: z.object({ titre: Titre, bandeau: ImageAlt, visuel: ImageAlt, accroche: Script,
     paragraphes: paragraphes(Phrase), boutons: z.array(BoutonId).length(2) }).strict(),
   univers: z.object({ ...entete, paragraphes: paragraphes(Paragraphe),
     cartes: z.array(z.object({ id: Id, image: ImageAlt, texte: Phrase, bouton: Bouton }).strict()).length(3) }).strict(),
   explorateurs: z.object({ titre: Titre, paragraphes: paragraphes(Paragraphe), image: ImageAlt, bouton: Bouton }).strict(),
+  contact: IntroContact,
 }).strict();
 
 /** contenu/site/partages/gamme.json — accueil, pros, myconautes. Les images restent dans le code (pas 5). */
@@ -157,6 +166,19 @@ export const GrilleLivraison = z.object({ schema: z.literal(1), type: z.literal(
 export const Appel = z.object({ schema: z.literal(1), type: z.literal("appel"), nom: Libelle,
   titre: Titre, description: Phrase, image: ImageAlt, boutons: z.array(BoutonId).length(2) }).strict();
 
+/* ── 5. Le lot L3 : le bloc contact et la page /contact ─────────── */
+
+/** contenu/site/partages/contact.json — accueil, pros, myconautes, contact. L'intro est dans le fichier de chaque page. */
+export const Contact = z.object({ schema: z.literal(1), type: z.literal("contact"), nom: Libelle, ...entete,
+  // Les libellés du formulaire (R4) : leur texte seul. Les champs, leur nom, leur ordre restent dans le code.
+  formulaire: z.object({ nom: Libelle, email: Libelle, telephone: Libelle, codePostal: Libelle,
+    aideCodePostal: Phrase, message: Libelle }).strict(),
+  image: ImageAlt }).strict();
+
+/** contenu/site/pages/contact.json — l'intro du contact ; le consentement plus long reste dans la page (R3). */
+export const PageContact = z.object({ schema: z.literal(1), type: z.literal("page-contact"), page: z.literal("/contact"),
+  nom: Libelle, meta: Meta, contact: IntroContact }).strict();
+
 /** contenu/donnees/publiques.json — copie de données métier (R98). Verrouillé : hors de l'éditeur jusqu'au pas 8. */
 const Prix = z.string().regex(/^[0-9]+,[0-9]{2}€$/);
 export const Publiques = z.object({ schema: z.literal(1), verrou: z.literal("code"),
@@ -172,6 +194,8 @@ export type GrilleLivraison = z.infer<typeof GrilleLivraison>;
 export type Appel = z.infer<typeof Appel>;
 export type Publiques = z.infer<typeof Publiques>;
 export type Faq = z.infer<typeof Faq>;
+export type Contact = z.infer<typeof Contact>;
+export type PageContact = z.infer<typeof PageContact>;
 
 /** Chaque fichier de contenu/ et son schéma. Un fichier absent de cette liste est refusé. */
 export const FICHIERS = {
@@ -182,6 +206,8 @@ export const FICHIERS = {
   "site/partages/livraison.json": Livraison,
   "site/partages/grille-livraison.json": GrilleLivraison,
   "site/partages/envie-de-gouter.json": Appel,
+  "site/partages/contact.json": Contact,
+  "site/pages/contact.json": PageContact,
   "donnees/publiques.json": Publiques,
 } as const;
 

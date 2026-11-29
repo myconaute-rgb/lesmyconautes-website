@@ -9,6 +9,10 @@
  * Avec une construction d'aperçu (APERCU_BASE) : en plus, `pages` — chaque page, ses blocs
  * (data-bloc, data-repere) et ses champs (data-champ). C'est la carte que l'atelier lit pour savoir
  * quelles pages montrent un bloc partagé, sans rien supposer.
+ *
+ * Garde (pas 7, lot L3) : un nom de bloc n'appartient qu'à un fichier, sur tout le site. L'atelier passe au
+ * contrôle du périmètre des NOMS de blocs : deux fichiers sous le même nom feraient chercher un texte changé sur une
+ * page qui ne l'a pas. Une carte qui le viole sort en code 3, sans JSON : la publication s'arrête au périmètre.
  */
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join, relative, sep } from "node:path";
@@ -53,6 +57,19 @@ if (carte) {
     const nom = chemin === "/" ? "accueil" : chemin.slice(1);
     return { page: nom, chemin, fichierHtml: f, blocs, champs };
   });
+  const fichierDe = new Map();
+  const fautes = [];
+  for (const p of sortie.pages) {
+    for (const b of p.blocs) {
+      const deja = fichierDe.get(b.bloc);
+      if (deja === undefined) fichierDe.set(b.bloc, b.fichier);
+      else if (deja !== b.fichier) fautes.push(`bloc « ${b.bloc} » : ${deja} et ${b.fichier} (page ${p.chemin})`);
+    }
+  }
+  if (fautes.length) {
+    console.error(`Un nom de bloc doit n'avoir qu'un fichier :\n${[...new Set(fautes)].map((f) => `  • ${f}`).join("\n")}`);
+    process.exit(3);
+  }
 }
 
 process.stdout.write(JSON.stringify(sortie, null, 2) + "\n");

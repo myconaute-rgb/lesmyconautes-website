@@ -5,11 +5,16 @@ import EnvieDeGouter from "../components/EnvieDeGouter.astro";
 import MailLink from "../components/MailLink.astro";
 import LocalBusinessLd from "../components/seo/LocalBusinessLd.astro";
 import BreadcrumbLd from "../components/seo/BreadcrumbLd.astro";
+import { chargerPage } from "../contenu/charger.ts";
+
+// Éditeur du site, lot L3 : l'intro du contact et le titre de la page vivent dans contenu/site/pages/contact.json.
+// Le consentement plus long reste ici (verrouillé, R3) ; le fil d'Ariane aussi (données structurées, R6).
+const { meta } = chargerPage("contact");
 ---
 
 <BaseLayout
-  title="Contact — Les Myconautes | Champignonnière bio Rive-de-Gier"
-  description="Une question, un devis, une visite ? Écrivez-nous. Champignonnière artisanale FR-BIO-01 à Rive-de-Gier (Loire), entre Lyon et Saint-Étienne."
+  title={meta.titre}
+  description={meta.description}
   skin="refonte"
 >
   <LocalBusinessLd />
@@ -24,7 +29,7 @@ import BreadcrumbLd from "../components/seo/BreadcrumbLd.astro";
       messageRequired={true}
       scriptTone="violet"
       headingLevel="h1"
-      intro="Que ce soit pour partager une recette, obtenir nos tarifs & conditions de vente, demander des détails techniques sur nos substrats ou nous avouer que vous adorez nos champignons … on vous réponds !"
+      introDe="contact"
     >
       <Fragment slot="consent">
         Vos données (nom, email, téléphone, code postal, message) sont traitées uniquement pour répondre à votre demande, conservées 3 ans après le dernier échange, et ne sont transmises à aucun tiers commercial. Vos droits (accès, rectification, effacement, opposition) s'exercent à <MailLink email="rgpd@lesmyconautes.fr" class="underline hover:text-violet" />. <a href="/politique-confidentialite" class="underline hover:text-violet">Détails</a>.

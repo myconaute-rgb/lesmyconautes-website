@@ -46,13 +46,27 @@ const COMPOSANTS_MIGRES = [
   { fichier: "src/components/StepCard.astro", verrouilles: [] },
   { fichier: "src/components/GrilleLivraison.astro", verrouilles: [] },
   { fichier: "src/components/EnvieDeGouter.astro", verrouilles: [] },
+  // Lot L3 : contenu/site/partages/contact.json, pages/{accueil,contact}.json (intro). Verrouillés (R3, R4) : le
+  // bouton, le consentement, les messages de réussite et d'erreur, l'adresse et les horaires en sr-only, Instagram.
+  { fichier: "src/components/ContactSection.astro", verrouilles: [
+    "Envoyer",
+    "En envoyant ce formulaire, vous acceptez que vos données soient utilisées pour répondre à votre demande. Plus d'infos .",
+    "Merci, votre message est parti. On vous répond très vite.",
+    "Une erreur est survenue. Réessayez, ou écrivez directement à myconautes &#x40; pm.me .",
+    "5 rue vallée de Couzon, 42800 Rive-de-Gier",
+    "Ouvert du lundi au vendredi, de 7h à 13h",
+    "@les_myconautes",
+  ] },
 ];
 
 /** Les attributs d'un composant qui ne portent jamais de mots lus par un visiteur (lot L2 : <Image class sizes>). */
 const ATTRIBUTS_TECHNIQUES = new Set(["class", "sizes", "loading", "decoding", "variant"]);
 
 /** Les phrases restées dans le gabarit d'un composant .astro (hors frontmatter, scripts, expressions). */
-function textesEnDur(source, verrouilles = []) {
+function textesEnDur(source, verrouillesBruts = []) {
+  // Un texte verrouillé se compare blancs resserrés (une phrase coupée par une balise garde ses blancs).
+  const net = (t) => t.replace(/\s+/g, " ").trim();
+  const verrouilles = verrouillesBruts.map(net);
   let s = source.replace(/^---\n[\s\S]*?\n---\n/, (m) => "\n".repeat(m.split("\n").length - 1));
   const blanchir = (m) => m.replace(/[^\n]/g, " ");
   s = s.replace(/<!--[\s\S]*?-->/g, blanchir);
@@ -70,13 +84,13 @@ function textesEnDur(source, verrouilles = []) {
   const ligne = (i) => s.slice(0, i).split("\n").length;
   // Attributs qui portent des mots lus par les visiteurs.
   for (const m of s.matchAll(/\b(alt|title|aria-label|placeholder|value)="([^"]*)"/g)) {
-    if (/\p{L}/u.test(m[2]) && !verrouilles.includes(m[2])) trouves.push(`ligne ${ligne(m.index)} : ${m[1]}="${m[2]}"`);
+    if (/\p{L}/u.test(m[2]) && !verrouilles.includes(net(m[2]))) trouves.push(`ligne ${ligne(m.index)} : ${m[1]}="${m[2]}"`);
   }
   // Une phrase passée en paramètre à un composant (<FAQItem question="…">).
   for (const tag of s.matchAll(/<[A-Z][A-Za-z0-9.]*\b[^>]*>/g)) {
     for (const m of tag[0].matchAll(/\s([a-zA-Z][\w-]*)="([^"]*)"/g)) {
       if (ATTRIBUTS_TECHNIQUES.has(m[1])) continue; // classes, tailles d'image : jamais lus par un visiteur
-      if (/\p{L}/u.test(m[2]) && /\s/.test(m[2].trim()) && !verrouilles.includes(m[2])) {
+      if (/\p{L}/u.test(m[2]) && /\s/.test(m[2].trim()) && !verrouilles.includes(net(m[2]))) {
         trouves.push(`ligne ${ligne(tag.index)} : ${m[1]}="${m[2]}"`);
       }
     }
@@ -85,7 +99,7 @@ function textesEnDur(source, verrouilles = []) {
   const sansBalises = s.replace(/<[^>]*>/g, blanchir);
   for (const m of sansBalises.matchAll(/[^\s][^\n]*/g)) {
     const t = m[0].trim();
-    if (/\p{L}/u.test(t) && !verrouilles.includes(t)) trouves.push(`ligne ${ligne(m.index)} : « ${t} »`);
+    if (/\p{L}/u.test(t) && !verrouilles.includes(net(t))) trouves.push(`ligne ${ligne(m.index)} : « ${t} »`);
   }
   return trouves;
 }

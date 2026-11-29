@@ -11,7 +11,10 @@
  *   geste : { geste: "changer", fichier: "site/partages/faq.json", sur: "/rubriques/@x/questions/@y/reponse", avant, apres }
  *   arbre : le contenu du fichier tel que l'atelier le connaît (dernier main + brouillon)
  * Sortie (une ligne JSON) :
- *   { etat: "ok", apres, corrections, signalements, cle, bloc, visibleAvant, visibleApres }
+ *   { etat: "ok", apres, corrections, signalements, cle, bloc, nomBloc, visibleAvant, visibleApres }
+ *   nomBloc : le nom du bloc pour Aline (« Nos univers »), pour le résumé de l'entrée d'historique (pas 7). Un fichier
+ *   de page nomme ses blocs dans sa fiche (`blocs`, par data-bloc) : la clé du champ (« univers »), ou « <page>-<clé> »
+ *   pour un bloc propre à la page sous un nom déjà pris ailleurs (« accueil-contact »).
  *   { etat: "refuse", regle, raison }
  *   { etat: "pas_encore" }      un geste qui n'est pas « changer » (pas 6)
  *   { etat: "introuvable" }     le champ n'existe plus dans l'arbre (l'atelier en fait un conflit)
@@ -158,6 +161,12 @@ if (!r.success) {
   refuser("schema", [...new Set(ici.length ? ici : r.error.issues.map((i) => i.message))].join(" ; "));
 }
 
+function nomDuBloc() {
+  const tete = String(segs[0]?.cle ?? "");
+  const page = /^site\/pages\/([a-z0-9-]+)\.json$/.exec(fichier)?.[1];
+  return fiche.blocs?.[tete] ?? (page ? fiche.blocs?.[`${page}-${tete}`] : undefined) ?? fiche.nom;
+}
+
 repondre({
   etat: "ok",
   apres: verdict.apres,
@@ -165,6 +174,7 @@ repondre({
   signalements: verdict.signalements,
   cle,
   bloc: fiche.type,
+  nomBloc: nomDuBloc(),
   libelle: fiche.champs[cle].libelle,
   visibleAvant: visible(avant),
   visibleApres: visible(verdict.apres),

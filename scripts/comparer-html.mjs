@@ -40,7 +40,8 @@
  *       - seules les pages où la carte montre un bloc touché ont le droit de changer ;
  *       - dans ces pages, chaque nœud qui diffère est sous un élément qui, dans la carte, porte un
  *         data-bloc touché ;
- *       - les formulaires, l'en-tête (<head>), les données structurées et le plan du site sont identiques ;
+ *       - les formulaires sont identiques, sauf le texte d'un libellé éditable (data-champ dans la carte, R4) ;
+ *       - l'en-tête (<head>), les données structurées et le plan du site sont identiques ;
  *       - hors HTML : tout est identique, feuille de style comprise (aucune règle ajoutée).
  *
  *   --json : le rapport en JSON sur la sortie (pour l'atelier), au lieu du texte.
@@ -196,6 +197,31 @@ function trouver(n, test, out = []) {
   return out;
 }
 
+/** Les chemins (rangs des enfants, depuis le formulaire) des éléments qui portent data-champ dans la carte. */
+function cheminsEditables(form) {
+  const out = new Set();
+  const voir = (n, chemin) => {
+    enfants(n).forEach((e, i) => {
+      const ici = `${chemin}/${i}`;
+      if (e.tagName && attr(e, "data-champ") !== undefined) out.add(ici);
+      else voir(e, ici);
+    });
+  };
+  voir(form, "");
+  return out;
+}
+
+/** Le formulaire sérialisé, le contenu de chaque libellé éditable remplacé par une marque ; tout le reste tel quel. */
+function serialiserMasque(n, libres, chemin = "") {
+  const lignes = [signature(n)];
+  enfants(n).forEach((e, i) => {
+    const ici = `${chemin}/${i}`;
+    if (libres.has(ici)) lignes.push(`${signature(e)}\n  (libellé éditable)`);
+    else lignes.push(serialiserMasque(e, libres, ici));
+  });
+  return lignes.join("\n");
+}
+
 /**
  * Témoin et contrôle marchent ensemble ; la carte suit le contrôle (même arbre, E1), script d'édition ôté.
  * Sous un élément de la carte qui porte un data-bloc touché, tout écart est permis. Ailleurs, aucun.
@@ -225,8 +251,13 @@ function comparerPerimetre(htmlTemoin, htmlControle, htmlCarte, blocs) {
   const [ta, tb, tc] = [parse(htmlTemoin), parse(htmlControle), parse(htmlCarte)];
   marcher(ta, tb, tc, "");
   // Ceinture et bretelles : formulaires, en-tête et données structurées identiques, même dans un bloc touché.
+  // R4 (pas 7, lot L3) : dans un formulaire, seul le texte d'un libellé éditable (data-champ dans la carte) peut
+  // changer. Balises, attributs (name, required, type, for…), ordre et tout autre texte : identiques.
+  const libres = trouver(tc, (n) => n.tagName === "form").map((f) => cheminsEditables(f));
+  const formes = (t) => trouver(t, (n) => n.tagName === "form").map((f, i) => serialiserMasque(f, libres[i] ?? new Set()));
+  const [fa, fb] = [formes(ta), formes(tb)];
+  if (fa.length !== fb.length || fa.some((z, i) => z !== fb[i])) ecarts.push("formulaire : différent entre le témoin et le contrôle (hors libellés éditables, R4)");
   const zones = [
-    ["formulaire", (n) => n.tagName === "form"],
     ["en-tête", (n) => n.tagName === "head"],
     ["données structurées", (n) => n.tagName === "script" && attr(n, "type") === "application/ld+json"],
   ];

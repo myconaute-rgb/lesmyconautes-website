@@ -3,9 +3,10 @@
  * (projet 08, rendu/03 § 7). L'app ne connaît pas les types de blocs : elle lit ces fiches.
  *
  * Règle R96 : un nouveau type de bloc arrive avec son schéma, sa fiche d'édition et son exemple.
- * Lot L0 : le type seul. Les fiches arrivent avec leur lot (L1 : la FAQ commune ; L2 : le reste de l'accueil).
+ * Lot L0 : le type seul. Les fiches arrivent avec leur lot (L1 : la FAQ commune ; L2 : le reste de l'accueil ;
+ * L3 : le bloc contact et la page contact).
  * Ce qui n'a pas de ligne ici ne s'édite pas : les liens, les textes alternatifs (pas 5, avec les images),
- * les données de contenu/donnees/ (pas 8).
+ * les données de contenu/donnees/ (pas 8), le titre et la description des pages (`meta`, lot T).
  */
 
 /** Un champ tel qu'Aline le voit. */
@@ -32,6 +33,8 @@ export type FicheEdition = {
 };
 
 const BOUTON = "Le texte du bouton. Le lien, lui, ne change pas ici.";
+const INTRO_CONTACT = "Propre à cette page : les autres pages gardent la leur.";
+const LIBELLE = "Le nom affiché au-dessus de la case. La case elle-même ne change pas ici.";
 
 // Limites de confort : au-dessus des textes d'aujourd'hui (titre 33 signes, question 48,
 // réponse 315), bien en dessous des limites du schéma (120, 120, 900).
@@ -62,7 +65,8 @@ export const FICHES: Record<string, FicheEdition> = {
     fichier: "site/pages/accueil.json",
     type: "page-accueil",
     nom: "Accueil",
-    blocs: { hero: "Haut de l'accueil", univers: "Nos univers", explorateurs: "Explorateurs du champignon" },
+    blocs: { hero: "Haut de l'accueil", univers: "Nos univers", explorateurs: "Explorateurs du champignon",
+      "accueil-contact": "Contact : introduction" },
     champs: {
       "hero.titre": { libelle: "Grand titre", aide: "C'est le titre que lit Google. Le mot en italique se met en valeur.", confort: 45 },
       "hero.accroche": { libelle: "Ligne manuscrite", confort: 30 },
@@ -76,6 +80,7 @@ export const FICHES: Record<string, FicheEdition> = {
       "explorateurs.titre": { libelle: "Titre du bloc", aide: "Le mot en italique se met en valeur.", confort: 50 },
       "explorateurs.paragraphes[].texte": { libelle: "Texte du volet lilas", confort: 220 },
       "explorateurs.bouton.texte": { libelle: "Bouton", aide: BOUTON, confort: 26 },
+      "contact.intro": { libelle: "Introduction du contact", aide: INTRO_CONTACT, confort: 260 },
     },
   },
   gamme: {
@@ -137,6 +142,37 @@ export const FICHES: Record<string, FicheEdition> = {
       },
       description: { libelle: "Texte", confort: 120 },
       "boutons[].texte": { libelle: "Bouton", aide: BOUTON, confort: 24 },
+    },
+  },
+
+  // Lot L3. Les libellés du formulaire s'ouvrent (R4) ; le bouton « Envoyer », le consentement et les messages restent
+  // dans le code. Limites de confort au-dessus des textes d'aujourd'hui (intro 205 signes, aide 51).
+  contact: {
+    fichier: "site/partages/contact.json",
+    type: "contact",
+    nom: "Contact",
+    champs: {
+      titre: {
+        libelle: "Titre du bloc",
+        aide: "Le mot en italique se met en valeur. Affiché sur l'accueil, pros, myconautes et contact.",
+        confort: 40,
+      },
+      sousTitre: { libelle: "Petit titre manuscrit", confort: 30 },
+      "formulaire.nom": { libelle: "Libellé « nom »", aide: LIBELLE, confort: 20 },
+      "formulaire.email": { libelle: "Libellé « adresse mail »", aide: LIBELLE, confort: 20 },
+      "formulaire.telephone": { libelle: "Libellé « téléphone »", aide: LIBELLE, confort: 20 },
+      "formulaire.codePostal": { libelle: "Libellé « code postal »", aide: LIBELLE, confort: 20 },
+      "formulaire.aideCodePostal": { libelle: "Aide sous le code postal", confort: 80 },
+      "formulaire.message": { libelle: "Libellé « message »", aide: LIBELLE, confort: 20 },
+    },
+  },
+  "page-contact": {
+    fichier: "site/pages/contact.json",
+    type: "page-contact",
+    nom: "Page contact",
+    blocs: { "contact-contact": "Contact : introduction" },
+    champs: {
+      "contact.intro": { libelle: "Introduction du contact", aide: INTRO_CONTACT, confort: 260 },
     },
   },
 };

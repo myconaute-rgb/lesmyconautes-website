@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "type": "page-contact",
+  "page": "/contact",
+  "nom": "contact",
+  "meta": {
+    "titre": "Contact — Les Myconautes | Champignonnière bio Rive-de-Gier",
+    "description": "Une question, un devis, une visite ? Écrivez-nous. Champignonnière artisanale FR-BIO-01 à Rive-de-Gier (Loire), entre Lyon et Saint-Étienne."
+  },
+  "contact": {
+    "intro": "Que ce soit pour partager une recette, obtenir nos tarifs & conditions de vente, demander des détails techniques sur nos substrats ou nous avouer que vous adorez nos champignons … on vous réponds !"
+  }
+}
