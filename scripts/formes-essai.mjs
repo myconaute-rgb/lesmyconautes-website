@@ -11,7 +11,8 @@
  *   2. accent : un accent sur chaque page de la charte ; seuls des blocs changent, et chaque titre non exempté porte la
  *      couleur de l'accent ;
  *   3. masques : chaque bloc masquable, et un élément de chaque liste qui se masque ; seuls ces blocs changent ;
- *   4. une copie (gamme) et un ordre (univers) ; seuls ces blocs changent.
+ *   4. une copie (gamme) et un ordre (univers) ; seuls ces blocs changent ;
+ *   5. (F1b) une copie et un ordre sur chaque autre page ; la copie d'une espèce garde sa couleur.
  * Rouge : code 1, avec ce qui manque. Mutation vue : un composant qui ne lit plus un réglage rend le tour rouge.
  */
 import { execFileSync } from "node:child_process";
@@ -22,7 +23,7 @@ import { parse } from "parse5";
 
 const RACINE = process.cwd();
 const { BLOCS, FICHIER_DE_PAGE, reglagesSur } = await import(join(RACINE, "src/contenu/blocs.ts"));
-const { LISTE_DU_REGLAGE, ACCENT, EQUIVALENTS } = await import(join(RACINE, "src/contenu/formes.ts"));
+const { LISTE_DU_REGLAGE, ACCENT, EQUIVALENTS, paireIllisible } = await import(join(RACINE, "src/contenu/formes.ts"));
 const { listesDe } = await import(join(RACINE, "src/contenu/regles-forme.ts"));
 const garder = process.argv.includes("--garder");
 
@@ -159,13 +160,17 @@ for (let k = 0; ; k++) {
   if (!ok) break;
 }
 
-/* 2. L'accent. */
+/* 2. L'accent (sauf sur une page où il rendrait un titre illisible : R31 le refuse, champ.mjs le dit). */
+const accentIllisible = (accent, page) => Object.values(BLOCS).some((d) => d.pages.includes(page) && !d.sansAccent
+  && paireIllisible(ACCENT[accent].titre.replace(/^text-/, ""), d.fond));
 for (const accent of Object.keys(ACCENT)) {
+  const pagesVues = Object.keys(FICHIER_DE_PAGE).filter((p) => !accentIllisible(accent, p));
+  for (const p of Object.keys(FICHIER_DE_PAGE)) if (!pagesVues.includes(p)) console.log(`  (accent « ${accent} » sur ${p} : refusé par R31, non posé)`);
   tour(`accent-${accent}`, () => {
-    for (const f of Object.values(FICHIER_DE_PAGE)) { const a = lireJ(f); a.accent = accent; ecrireJ(f, a); }
+    for (const p of pagesVues) { const f = FICHIER_DE_PAGE[p]; const a = lireJ(f); a.accent = accent; ecrireJ(f, a); }
     return Object.keys(BLOCS);
   }, {
-    classes: (page) => Object.entries(BLOCS).filter(([, d]) => d.pages.includes(page) && !d.sansAccent && FICHIER_DE_PAGE[page]).map(([n]) => [n, ACCENT[accent].titre]),
+    classes: (page) => (pagesVues.includes(page) ? Object.entries(BLOCS).filter(([, d]) => d.pages.includes(page) && !d.sansAccent && FICHIER_DE_PAGE[page]).map(([n]) => [n, ACCENT[accent].titre]) : []),
   });
 }
 
@@ -174,7 +179,7 @@ tour("masques", () => {
   const touches = new Set();
   for (const [nom, d] of Object.entries(BLOCS)) {
     for (const page of d.pages) {
-      if (d.premier?.includes(page) || d.ancres?.[page]) continue; // R50 ; R56 vu par champ.mjs (un lien y mène)
+      if (d.premier?.includes(page) || d.ancres?.[page] || d.verrou) continue; // R50 ; R56 vu par champ.mjs (un lien y mène) ; R3
       imagesSous(d.chemin ? lireJ(d.fichier)[d.chemin.slice(1)] : lireJ(d.fichier), anciennes);
       if (d.partage) {
         const f = FICHIER_DE_PAGE[page];
@@ -211,6 +216,32 @@ tour("copie-ordre", () => {
   ecrireJ("site/pages/accueil.json", a);
   return ["gamme", "univers"];
 }, { carte: true });
+
+/* 5. Lot F1b : une copie et un ordre sur chaque autre page ; une copie d'espèce garde la couleur de l'original. */
+const copier = (liste, i = 0) => liste.splice(i + 1, 0, { ...structuredClone(liste[i]), id: `${liste[i].id}-2`, copieDe: liste[i].id });
+// L'espèce copiée n'est pas lilas (le fond par défaut d'une espèce inconnue) : une copie qui perdrait sa couleur se verrait.
+const fondEspece = (dossier) => (readFileSync(join(dossier, "agriculteurs/index.html"), "utf8").match(/p-6 grow bg-jaune text-brun/g) ?? []).length;
+tour("copie-ordre-f1b", () => {
+  const ag = lireJ("site/pages/agriculteurs.json");
+  copier(ag.especes.elements, ag.especes.elements.findIndex((e) => e.id === "eryngii"));
+  ag.etapes.elements.reverse();
+  ecrireJ("site/pages/agriculteurs.json", ag);
+  const pa = lireJ("site/pages/particuliers.json");
+  copier(pa.culture.conseils);
+  pa.offre.cartes.reverse();
+  ecrireJ("site/pages/particuliers.json", pa);
+  const pr = lireJ("site/pages/pros.json");
+  copier(pr.conseils.elements);
+  pr.avantages.elements.reverse();
+  ecrireJ("site/pages/pros.json", pr);
+  const my = lireJ("site/pages/myconautes.json");
+  copier(my.valeurs.elements);
+  my.aventure.paragraphes.reverse();
+  ecrireJ("site/pages/myconautes.json", my);
+  return ["agriculteurs-especes", "agriculteurs-etapes", "particuliers-culture", "particuliers-offre", "pros-conseils",
+    "pros-avantages", "myconautes-valeurs", "myconautes-aventure"];
+}, { carte: true });
+if (fondEspece(join(TMP, "copie-ordre-f1b")) !== fondEspece(BASE) + 1) fautes.push("copie-ordre-f1b : la copie d'espèce n'a pas la couleur de l'original");
 
 remettre();
 if (!garder) rmSync(TMP, { recursive: true, force: true });

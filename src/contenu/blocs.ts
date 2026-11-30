@@ -39,6 +39,8 @@ export type DeclBloc = {
   fond: Fond;
   /** R50 : le premier bloc de ces pages (il porte le titre principal) ne se masque pas. */
   premier?: string[];
+  /** R3 : le bloc porte la certification bio (logos, numéro), verrouillée : il ne se masque pas (lot F1b). */
+  verrou?: true;
   /** R59 : un formulaire. Le masquer demande une confirmation ; il ne se duplique pas. */
   formulaire?: true;
   /** R30 : le titre garde sa couleur, quel que soit l'accent (contact : cacao ; appel : violet). */
@@ -63,6 +65,12 @@ const CACAO = { defaut: "text-cacao" };
 const GAUCHE_VIDE = { defaut: "", actuel: "gauche" };
 const PLEINE_VIDE = { defaut: "", actuel: "pleine" };
 const COLONNE = { defaut: "max-w-md", actuel: "colonne" };
+const LARGE = { defaut: "max-w-3xl", actuel: "large" };
+const ANIS = { defaut: "text-anis" };
+const TITRE_XXL = { defaut: "text-[clamp(2.4rem,6.5vw,5.5rem)]", actuel: "xxl" };
+const CENTRE = { defaut: "justify-center", actuel: "centre" };
+/** Les paragraphes d'un bloc : leur ordre seul (ils ne se masquent pas, § 4.11 n° 6). */
+const PARAGRAPHES: DeclListe = { libelle: "Paragraphes", element: "paragraphe", champ: "texte" };
 /** « Envie de goûter ? » (le partagé, et ceux de /pros et /agriculteurs) : texte à gauche depuis le patch du 25/07. */
 const APPEL: Partial<Record<Reglage, DeclReglage>> = {
   "titre.taille": { defaut: "text-[clamp(2.4rem,5.5vw,4.5rem)]", actuel: "xl" },
@@ -187,6 +195,150 @@ export const BLOCS: Record<string, DeclBloc> = {
   "agriculteurs-question": {
     fichier: "site/pages/agriculteurs.json", chemin: "/question", composant: "EnvieDeGouter.astro", pages: ["/agriculteurs"],
     fond: "creme", sansAccent: true, reglages: APPEL,
+  },
+
+  /* ── Lot F1b : les blocs propres aux autres pages, écrits dans leur page .astro ── */
+  "particuliers-haut": {
+    fichier: "site/pages/particuliers.json", chemin: "/haut", composant: "particuliers.astro", pages: ["/particuliers"],
+    fond: "creme", premier: ["/particuliers"],
+    reglages: {
+      "titre.taille": TITRE_XXL,
+      "titre.couleur": VIOLET,
+      "texte.alignement": GAUCHE_VIDE,
+      "texte.largeur": LARGE,
+      "boutons.alignement": CENTRE,
+    },
+    listes: { "haut.paragraphes": PARAGRAPHES },
+  },
+  "particuliers-offre": {
+    fichier: "site/pages/particuliers.json", chemin: "/offre", composant: "particuliers.astro", pages: ["/particuliers"],
+    fond: "creme",
+    reglages: {
+      "bloc.espacement": { defaut: "py-12 md:py-16", actuel: "serre" },
+      "titre.taille": TITRE_M,
+      "titre.couleur": VIOLET,
+      "sousTitre.taille": SOUS_S,
+    },
+    // Trois cartes exactement (schéma) : elles se masquent, elles ne se dupliquent pas (R52).
+    listes: { "offre.cartes": { libelle: "Cartes", element: "carte", champ: "titre", masque: true, grille: 3 } },
+  },
+  // Le titre est sur l'aplat anis (R31 : un titre anis ne s'y lit pas). Sa taille est la huitième (celle du contact).
+  "particuliers-culture": {
+    fichier: "site/pages/particuliers.json", chemin: "/culture", composant: "particuliers.astro", pages: ["/particuliers"],
+    fond: "anis", ancres: { "/particuliers": "culture" },
+    reglages: {
+      "bloc.espacement": ESP_NORMAL,
+      "titre.taille": { defaut: "text-[clamp(2.2rem,5vw,4rem)]" },
+      "titre.couleur": CACAO,
+      "texte.largeur": COLONNE,
+    },
+    listes: { "culture.conseils": { libelle: "Conseils", element: "conseil", champ: "titre", masque: true, ajouter: true } },
+  },
+
+  "pros-haut": {
+    fichier: "site/pages/pros.json", chemin: "/haut", composant: "pros.astro", pages: ["/pros"], fond: "creme",
+    premier: ["/pros"],
+    reglages: {
+      "titre.taille": TITRE_XXL,
+      "titre.couleur": CACAO,
+      "texte.alignement": GAUCHE_VIDE,
+      "texte.largeur": LARGE,
+      "boutons.alignement": CENTRE,
+    },
+    listes: { "haut.paragraphes": PARAGRAPHES },
+  },
+  "pros-avantages": {
+    fichier: "site/pages/pros.json", chemin: "/avantages", composant: "pros.astro", pages: ["/pros"], fond: "creme",
+    reglages: { "bloc.espacement": ESP_NORMAL, "titre.taille": TITRE_M, "titre.couleur": CACAO, "sousTitre.taille": SOUS_S },
+    listes: { "avantages.elements": { libelle: "Avantages", element: "avantage", champ: "titre", masque: true, ajouter: true, grille: 3 } },
+  },
+  "pros-conseils": {
+    fichier: "site/pages/pros.json", chemin: "/conseils", composant: "pros.astro", pages: ["/pros"], fond: "creme",
+    reglages: { "bloc.espacement": ESP_NORMAL, "titre.taille": TITRE_M, "titre.couleur": CACAO, "sousTitre.taille": SOUS_S },
+    listes: { "conseils.elements": { libelle: "Conseils", element: "conseil", champ: "titre", masque: true, ajouter: true, grille: 2 } },
+  },
+
+  "agriculteurs-haut": {
+    fichier: "site/pages/agriculteurs.json", chemin: "/haut", composant: "agriculteurs.astro", pages: ["/agriculteurs"],
+    fond: "creme", premier: ["/agriculteurs"],
+    reglages: { "titre.taille": TITRE_XXL, "titre.couleur": ANIS },
+  },
+  "agriculteurs-pourquoi": {
+    fichier: "site/pages/agriculteurs.json", chemin: "/pourquoi", composant: "agriculteurs.astro", pages: ["/agriculteurs"],
+    fond: "creme", verrou: true,
+    reglages: {
+      "bloc.espacement": ESP_NORMAL,
+      "titre.taille": { defaut: "text-[clamp(1.8rem,4vw,3.4rem)]", actuel: "s" },
+      "titre.couleur": ANIS,
+      "sousTitre.taille": SOUS_S,
+      "texte.alignement": GAUCHE_VIDE,
+      "texte.largeur": PLEINE_VIDE,
+      "boutons.alignement": CENTRE,
+    },
+    listes: { "pourquoi.paragraphes": PARAGRAPHES },
+  },
+  "agriculteurs-especes": {
+    fichier: "site/pages/agriculteurs.json", chemin: "/especes", composant: "agriculteurs.astro", pages: ["/agriculteurs"],
+    fond: "creme", ancres: { "/agriculteurs": "especes" },
+    reglages: {
+      "bloc.espacement": ESP_NORMAL, "titre.taille": TITRE_M, "titre.couleur": ANIS, "sousTitre.taille": SOUS_S,
+      "texte.alignement": GAUCHE_VIDE, "texte.largeur": PLEINE_VIDE,
+    },
+    listes: { "especes.elements": { libelle: "Espèces", element: "espèce", champ: "nom", masque: true, ajouter: true, grille: 3 } },
+  },
+  "agriculteurs-etapes": {
+    fichier: "site/pages/agriculteurs.json", chemin: "/etapes", composant: "agriculteurs.astro", pages: ["/agriculteurs"],
+    fond: "creme",
+    reglages: { "bloc.espacement": ESP_NORMAL, "titre.taille": TITRE_M, "titre.couleur": ANIS, "sousTitre.taille": SOUS_S },
+    // Le numéro d'une étape suit son rang : il se refait après un ordre, un masque, une copie.
+    listes: { "etapes.elements": { libelle: "Étapes", element: "étape", champ: "titre", masque: true, ajouter: true } },
+  },
+  "agriculteurs-fiches": {
+    fichier: "site/pages/agriculteurs.json", chemin: "/fiches", composant: "agriculteurs.astro", pages: ["/agriculteurs"],
+    fond: "creme",
+    reglages: {
+      "bloc.espacement": ESP_NORMAL, "titre.taille": TITRE_M, "titre.couleur": ANIS, "sousTitre.taille": SOUS_S,
+      "texte.alignement": GAUCHE_VIDE, "texte.largeur": PLEINE_VIDE,
+    },
+    listes: { "fiches.elements": { libelle: "Fiches", element: "fiche", champ: "titre", masque: true, ajouter: true, grille: 4 } },
+  },
+  "agriculteurs-formules": {
+    fichier: "site/pages/agriculteurs.json", chemin: "/formules", composant: "agriculteurs.astro", pages: ["/agriculteurs"],
+    fond: "creme",
+    reglages: { "bloc.espacement": ESP_NORMAL, "titre.taille": TITRE_M, "titre.couleur": ANIS, "sousTitre.taille": SOUS_S },
+    // Trois formules exactement (schéma) : elles se masquent, elles ne se dupliquent pas (R52).
+    listes: { "formules.elements": { libelle: "Formules", element: "formule", champ: "titre", masque: true, grille: 3 } },
+  },
+  // Le formulaire de devis (R59) ; comme le bloc contact, aucun réglage du texte (l'intro change avec le calculateur).
+  "agriculteurs-devis": {
+    fichier: "site/pages/agriculteurs.json", chemin: "/devis", composant: "agriculteurs.astro", pages: ["/agriculteurs"],
+    fond: "creme", formulaire: true, ancres: { "/agriculteurs": "contact-agri" },
+    reglages: { "bloc.espacement": ESP_NORMAL, "titre.taille": TITRE_M, "titre.couleur": ANIS, "sousTitre.taille": SOUS_S },
+  },
+
+  "myconautes-haut": {
+    fichier: "site/pages/myconautes.json", chemin: "/haut", composant: "myconautes.astro", pages: ["/myconautes"],
+    fond: "creme", premier: ["/myconautes"],
+    reglages: { "titre.taille": TITRE_XXL, "titre.couleur": VIOLET },
+  },
+  "myconautes-aventure": {
+    fichier: "site/pages/myconautes.json", chemin: "/aventure", composant: "myconautes.astro", pages: ["/myconautes"],
+    fond: "creme",
+    reglages: {
+      "bloc.espacement": ESP_NORMAL, "titre.taille": TITRE_M, "titre.couleur": VIOLET, "sousTitre.taille": SOUS_S,
+      "texte.alignement": { defaut: "text-left", actuel: "gauche" }, "texte.largeur": PLEINE_VIDE,
+      "boutons.alignement": CENTRE,
+    },
+    listes: { "aventure.paragraphes": PARAGRAPHES },
+  },
+  "myconautes-valeurs": {
+    fichier: "site/pages/myconautes.json", chemin: "/valeurs", composant: "myconautes.astro", pages: ["/myconautes"],
+    fond: "creme", verrou: true,
+    reglages: {
+      "bloc.espacement": ESP_NORMAL, "titre.taille": TITRE_M, "titre.couleur": VIOLET, "sousTitre.taille": SOUS_S,
+      "texte.alignement": GAUCHE_VIDE, "texte.largeur": PLEINE_VIDE,
+    },
+    listes: { "valeurs.elements": { libelle: "Valeurs", element: "valeur", champ: "titre", masque: true, ajouter: true, grille: 5 } },
   },
 };
 

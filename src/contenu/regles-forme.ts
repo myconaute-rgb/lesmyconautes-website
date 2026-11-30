@@ -8,6 +8,7 @@
  *   R29  un réglage non offert par le bloc (blocs.ts) ;
  *   R30  l'accent d'une page s'applique aux titres de ses blocs, sauf `sansAccent` ;
  *   R31  une couleur de titre sur un fond qui ne la laisse pas lire (PAIRES_ILLISIBLES) ;
+ *   R3   un bloc qui porte la certification bio masqué (lot F1b) ;
  *   R50  le premier bloc d'une page masqué ;
  *   R51  le dernier élément visible d'une liste masqué (on masque le bloc) ; un masque là où la liste n'en offre pas ;
  *   R54  un réglage « ici » pour un bloc que la page ne montre pas ;
@@ -149,6 +150,7 @@ export function fautesDeForme(fichiers: readonly string[], lire: Lire, ancresDuC
       const paire = couleur ? paireIllisible(couleur, d.fond) : null;
       if (paire) fautes.push(`bloc « ${nom} » (${page}) : ${paire.phrase} (R31)`);
       if (masque && d.premier?.includes(page)) fautes.push(`bloc « ${nom} » (${page}) : le premier bloc d'une page ne se masque pas (R50)`);
+      if (masque && d.verrou) fautes.push(`bloc « ${nom} » (${page}) : ce bloc porte la certification bio, verrouillée : il ne se masque pas (R3)`);
       const ancre = d.ancres?.[page];
       if (masque && ancre) {
         for (const l of liens) {

@@ -444,6 +444,7 @@ await controle("Gestes de forme et de structure (champ.mjs)", async () => {
     try { return JSON.parse(r.stdout); } catch { return { etat: "illisible", sortie: r.stdout + r.stderr }; }
   };
   const A = "site/pages/accueil.json", G = "site/partages/gamme.json", Q = "site/partages/faq.json";
+  const PA = "site/pages/particuliers.json", PR = "site/pages/pros.json", AG = "site/pages/agriculteurs.json", M = "site/pages/myconautes.json";
   const ids = (f, chemin) => chemin.split("/").filter(Boolean).reduce((v, k) => v[k], arbreDe(f)).map((x) => x.id);
   const COPIE = { geste: "ajouter", sur: "/cartes", copieDe: ids(G, "/cartes")[0], avant: ids(G, "/cartes") };
   const idCopie = (id) => new RegExp(`^${ids(G, "/cartes")[0]}-[0-9]+$`).test(id ?? "");
@@ -467,6 +468,16 @@ await controle("Gestes de forme et de structure (champ.mjs)", async () => {
     ["conflit : la liste a changé", A, { geste: "deplacer", sur: "/univers/cartes", avant: ["x"], apres: ["x"] }, "introuvable"],
     ["R32 origine sans forme : conflit", A, { geste: "origine", sur: "/univers/forme", avant: { bloc: { espacement: "aere" } }, apres: null }, "introuvable"],
     ["retirer : jamais au pas 6", A, { geste: "retirer", sur: "/univers/cartes/@chef" }, "pas_encore"],
+    // Lot F1b : les blocs propres aux autres pages.
+    ["F1b un cran (pros)", PR, { geste: "regler", sur: "/avantages/forme/bloc/espacement", avant: null, apres: "aere" }, "ok"],
+    ["F1b R31 titre anis sur l'aplat anis", PA, { geste: "regler", sur: "/culture/forme/titre/couleur", avant: null, apres: "anis" }, "R31", (r) => r.raison === "Un titre anis sur un fond anis ne se lit pas"],
+    ["F1b R31 un accent qui le rendrait anis", PA, { geste: "regler", sur: "/accent", avant: null, apres: "anis-violet", confirme: true }, "R31"],
+    ["F1b R3 la certification bio ne se masque pas", M, { geste: "regler", sur: "/valeurs/masque", avant: null, apres: true }, "R3"],
+    ["F1b R50 premier bloc (agriculteurs)", AG, { geste: "regler", sur: "/haut/masque", avant: null, apres: true }, "R50"],
+    ["F1b R56 un lien mène au devis", AG, { geste: "regler", sur: "/devis/masque", avant: null, apres: true }, "R56"],
+    ["F1b R52 trois formules exactement", AG, { geste: "ajouter", sur: "/formules/elements", copieDe: ids(AG, "/formules/elements")[0], avant: ids(AG, "/formules/elements") }, "R52"],
+    ["F1b une copie d'espèce", AG, { geste: "ajouter", sur: "/especes/elements", copieDe: ids(AG, "/especes/elements")[0], avant: ids(AG, "/especes/elements") }, "ok", (r) => new RegExp(`^${ids(AG, "/especes/elements")[0]}-[0-9]+$`).test(r.id ?? "")],
+    ["F1b masquer une étape", AG, { geste: "regler", sur: `/etapes/elements/@${ids(AG, "/etapes/elements")[0]}/masque`, avant: null, apres: true }, "ok"],
   ];
   for (const [nom, fichier, geste, attendu, test, idsVus] of cas) {
     const r = jouer(fichier, geste, idsVus);

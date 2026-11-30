@@ -52,7 +52,7 @@ Conception : dépôt `claude_code`, `projets/08_editeur_site/rendu/` (07 = migra
 ## La forme et la structure (pas 6, brief rendu/17)
 - `blocs.ts` (réglages, `defaut` = classe d'avant, `actuel`, listes) : lu par `formeDe` (forme.ts), la fiche, champ-structure.mjs.
 - Absent ou cran actuel choisi = classe d'avant (`classe()`, formes.ts). Masqué : `<div hidden>` avec son repère, aucune image importée.
-- Règles entre fichiers (R29 à R31, R50, R51, R54, R56) : `regles-forme.ts`, à chaque construction. Preuve : `scripts/formes-essai.mjs`.
+- Règles entre fichiers (R3 `verrou`, R29 à R31, R50, R51, R54, R56) : `regles-forme.ts`, à chaque construction. Preuve : `formes-essai.mjs`.
 
 ## Les images (pas 5, brief rendu/16)
 - `{ fichier: "photos/x.jpg", alt }`, picto `{ fichier }` (R45), lu par `imageDe` ; le glob exclut les fichiers non affichés.
