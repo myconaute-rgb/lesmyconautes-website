@@ -11,7 +11,8 @@
  *   2. accent : un accent sur chaque page de la charte ; seuls des blocs changent, et chaque titre non exempté porte la
  *      couleur de l'accent ;
  *   3. masques : chaque bloc masquable, et un élément de chaque liste qui se masque ; seuls ces blocs changent ;
- *   4. une copie (gamme) et un ordre (univers) ; seuls ces blocs changent.
+ *   4. une copie (gamme) et un ordre (univers) ; seuls ces blocs changent ;
+ *   5. (F1b) une copie et un ordre sur chaque autre page ; la copie d'une espèce garde sa couleur.
  * Rouge : code 1, avec ce qui manque. Mutation vue : un composant qui ne lit plus un réglage rend le tour rouge.
  */
 import { execFileSync } from "node:child_process";
@@ -215,6 +216,32 @@ tour("copie-ordre", () => {
   ecrireJ("site/pages/accueil.json", a);
   return ["gamme", "univers"];
 }, { carte: true });
+
+/* 5. Lot F1b : une copie et un ordre sur chaque autre page ; une copie d'espèce garde la couleur de l'original. */
+const copier = (liste, i = 0) => liste.splice(i + 1, 0, { ...structuredClone(liste[i]), id: `${liste[i].id}-2`, copieDe: liste[i].id });
+// L'espèce copiée n'est pas lilas (le fond par défaut d'une espèce inconnue) : une copie qui perdrait sa couleur se verrait.
+const fondEspece = (dossier) => (readFileSync(join(dossier, "agriculteurs/index.html"), "utf8").match(/p-6 grow bg-jaune text-brun/g) ?? []).length;
+tour("copie-ordre-f1b", () => {
+  const ag = lireJ("site/pages/agriculteurs.json");
+  copier(ag.especes.elements, ag.especes.elements.findIndex((e) => e.id === "eryngii"));
+  ag.etapes.elements.reverse();
+  ecrireJ("site/pages/agriculteurs.json", ag);
+  const pa = lireJ("site/pages/particuliers.json");
+  copier(pa.culture.conseils);
+  pa.offre.cartes.reverse();
+  ecrireJ("site/pages/particuliers.json", pa);
+  const pr = lireJ("site/pages/pros.json");
+  copier(pr.conseils.elements);
+  pr.avantages.elements.reverse();
+  ecrireJ("site/pages/pros.json", pr);
+  const my = lireJ("site/pages/myconautes.json");
+  copier(my.valeurs.elements);
+  my.aventure.paragraphes.reverse();
+  ecrireJ("site/pages/myconautes.json", my);
+  return ["agriculteurs-especes", "agriculteurs-etapes", "particuliers-culture", "particuliers-offre", "pros-conseils",
+    "pros-avantages", "myconautes-valeurs", "myconautes-aventure"];
+}, { carte: true });
+if (fondEspece(join(TMP, "copie-ordre-f1b")) !== fondEspece(BASE) + 1) fautes.push("copie-ordre-f1b : la copie d'espèce n'a pas la couleur de l'original");
 
 remettre();
 if (!garder) rmSync(TMP, { recursive: true, force: true });
