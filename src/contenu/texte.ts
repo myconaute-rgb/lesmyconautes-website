@@ -11,6 +11,7 @@
  *   [Pour de Bon](externe:pour-de-bon) lien externe (liste fermée, contenu/site/partages/liens.json)
  *   {{tournee.tarif}}                 jeton : une donnée (03 § 12)
  *   {email}                           variable d'un bloc dynamique (seulement si les règles la permettent)
+ *   2^{e} · CO_{2}                    exposant, indice (pas 11, pages substrat : seulement si les règles le permettent)
  *
  * Tout le reste est du texte, échappé. Un <script> tapé par erreur s'affiche, il ne s'exécute jamais.
  *
@@ -30,6 +31,8 @@ export type Regles = {
   lignes?: boolean;
   jetons?: boolean;
   variables?: readonly string[];
+  /** Pas 11 : exposant `^{e}` et indice `_{2}` (1 à 4 lettres ou chiffres). */
+  exposants?: boolean;
 };
 
 export type Cible = { page: string; ancre?: string } | { ancre: string } | { externe: string };
@@ -41,13 +44,16 @@ export type Noeud =
   | { t: "ligne" }
   | { t: "lien"; cible: Cible; enfants: Noeud[] }
   | { t: "jeton"; nom: string }
-  | { t: "variable"; nom: string };
+  | { t: "variable"; nom: string }
+  | { t: "exposant"; v: string }
+  | { t: "indice"; v: string };
 
 export type Analyse = { noeuds: Noeud[]; erreurs: string[] };
 
 const RE_LIEN = /^\[([^\]\n]+)\]\(([a-z]+):([^)\n]*)\)/;
 const RE_JETON = /^\{\{([a-z0-9_]+(?:\.[a-z0-9_]+)*)\}\}/;
 const RE_VARIABLE = /^\{([a-z_]+)\}/;
+const RE_EXPOSANT = /^([\^_])\{([0-9A-Za-zÀ-ÿ]{1,4})\}/;
 const RE_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const RE_PAGE = /^\/[a-z0-9\-\/]*$/;
 
@@ -109,6 +115,18 @@ export function analyserTexte(s: string, regles: Regles = {}): Analyse {
         erreurs.push(...sous.erreurs);
         if (cible) haut().enfants.push({ t: "lien", cible, enfants: sous.noeuds });
         i += tout.length;
+        continue;
+      }
+    }
+
+    if (c === "^" || c === "_") {
+      const x = RE_EXPOSANT.exec(reste);
+      if (x) {
+        vider();
+        const t = x[1] === "^" ? "exposant" : "indice";
+        if (!regles.exposants) erreurs.push(`l'${t} « ${x[0]} » n'est pas permis ici`);
+        haut().enfants.push({ t, v: x[2] });
+        i += x[0].length;
         continue;
       }
     }
@@ -227,6 +245,12 @@ export function rendreNoeuds(noeuds: Noeud[], ctx: Contexte = {}): string {
       }
       case "variable":
         html += echapper(ctx.variables?.[n.nom] ?? `{${n.nom}}`);
+        break;
+      case "exposant":
+        html += `<sup>${echapper(n.v)}</sup>`;
+        break;
+      case "indice":
+        html += `<sub>${echapper(n.v)}</sub>`;
         break;
     }
   }

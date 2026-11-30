@@ -217,8 +217,15 @@ await controle("Tests du moteur de texte", async () => {
     ["& et balises échappés", "Retrait & livraison <b>", {}, {}, "Retrait &amp; livraison &lt;b&gt;"],
     ["crochets sans lien = texte", "[note] (voir)", tout, {}, "[note] (voir)"],
     ["emoji", "🍄 Nos produits", {}, {}, "🍄 Nos produits"],
+    // Pas 11 : exposant et indice (pages substrat).
+    ["exposant", "la 2^{e} volée", { exposants: true }, {}, "la 2<sup>e</sup> volée"],
+    ["indice", "CO_{2} max", { exposants: true }, {}, "CO<sub>2</sub> max"],
+    ["accent circonflexe et souligné seuls = texte", "a^b c_d", { exposants: true }, {}, "a^b c_d"],
+    ["exposant trop long = texte", "x^{abcde}", { exposants: true }, {}, "x^{abcde}"],
   ];
   const erreurs = [];
+  if (!analyserTexte("la 2^{e} volée", {}).erreurs.some((e) => e.includes("exposant"))) erreurs.push("exposant sans la règle : attendu une erreur");
+  if (!analyserTexte("CO_{2}", {}).erreurs.some((e) => e.includes("indice"))) erreurs.push("indice sans la règle : attendu une erreur");
   for (const [nom, s, r, ctx, attendu] of cas) {
     try {
       const obtenu = rendreTexte(s, r, ctx);
@@ -331,10 +338,22 @@ await controle("Règles d'écriture des gestes", async () => {
     ["Chef.fe : signalé, pas refusé", "Pour les chefs", "Pour les Chef.fe pressés", "R17"],
     ["Chef.fe déjà là : rien", "Pour les Chef.fe", "Pour les Chef.fe pressés", "ok"],
     ["<script> : accepté comme texte", "a", "<script>alert(1)</script>", "ok"],
+    // Pas 11 (R26) : seulement dans une page substrat (dernier élément : true).
+    ["R26 hors page substrat : rien", "autour de 20 % du poids", "autour de 25 % du poids", "ok"],
+    ["R26 pourcentage changé", "autour de 20 % du poids", "autour de 25 % du poids", "R26", true],
+    ["R26 pourcentage ajouté", "Dans nos salles, on récolte bien.", "Dans nos salles, on récolte 30% du poids.", "R26", true],
+    ["R26 pourcentage ôté", "On tourne autour de **2 % d'inoculation**.", "On tourne autour de **peu d'inoculation**.", "R26", true],
+    ["R26 fourchette changée", "Hygrométrie 70–90 %", "Hygrométrie 70–95 %", "R26", true],
+    ["R26 suite à barres changée", "calibrés à 95/90/80–85 %", "calibrés à 90/90/80–85 %", "R26", true],
+    ["R26 mots autour changés, chiffres gardés", "Dans nos salles, autour de 20 % du poids.", "Chez nous, en cycle court, autour de 20 % du poids.", "ok", true],
+    ["R26 « garanti » ajouté : signalé", "Un rendement régulier.", "Un rendement garanti.", "R26", true],
+    ["R26 « promesse » déjà là : rien", "Pas une promesse : un ordre de grandeur.", "Pas une promesse, juste un ordre de grandeur.", "ok", true],
+    ["R26 vocabulaire de santé : signalé", "Un champignon étonnant.", "Un champignon bon pour la santé.", "R26", true],
+    ["R26 « plus cher » : signalé", "Notre substrat.", "Notre substrat, un peu plus cher.", "R26", true],
   ];
   const erreurs = [];
-  for (const [nom, avant, apres, attendu] of cas) {
-    const v = verifierEcriture(avant, apres, champ);
+  for (const [nom, avant, apres, attendu, substrat] of cas) {
+    const v = verifierEcriture(avant, apres, { ...champ, substrat: !!substrat });
     const obtenu = v.etat === "refuse" ? v.regle : v.signalements.length ? v.signalements.map((s) => s.regle).join(",") : "ok";
     if (obtenu !== attendu) erreurs.push(`${nom} : attendu ${attendu}, obtenu ${obtenu}`);
   }
