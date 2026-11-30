@@ -19,6 +19,8 @@ import { repere, repereBloc } from "../contenu/apercu.ts";
 import { adresse, sortant } from "../contenu/liens.ts";
 
 import { imageDe } from "../contenu/images.ts";
+import { formeDe } from "../contenu/forme.ts";
+import { classes } from "../contenu/formes.ts";
 /* Visuels détourés d'Aline (vague v5 du 29/07) : fond crème #fffaf1 ou anis #87b800
    déjà intégré au fichier, donc affichés en object-contain sur le même aplat. */
 
@@ -28,9 +30,16 @@ const heroBandPic = await imageDe(haut.bandeau.fichier);
 const FICHIER = "site/pages/particuliers.json";
 const ctx = contexteTexte();
 const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendreTexte(s, regles, ctx);
+// Pas 6 (lot F1b) : la forme de chaque bloc (src/contenu/blocs.ts) ; rien de choisi = les classes d'avant.
+const fh = formeDe("particuliers-haut", Astro.url);
+const fo = formeDe("particuliers-offre", Astro.url);
+const fc = formeDe("particuliers-culture", Astro.url);
+const cartesOffre = fo.masque ? [] : fo.visibles(offre.cartes);
+const conseilsCulture = fc.visibles(culture.conseils);
 // Pas 5 (I5) : les visuels détourés des cartes et de la culture viennent du contenu.
-const photoCarte = Object.fromEntries(await Promise.all(offre.cartes.map(async (c) => [c.id, await imageDe(c.image.fichier)] as const)));
-const cultureBandPic = await imageDe(culture.image.fichier);
+// Pas 6 : seulement ce qui est montré (une image importée sans être affichée partirait telle quelle dans le site).
+const photoCarte = Object.fromEntries(await Promise.all(cartesOffre.map(async (c) => [c.id, await imageDe(c.image.fichier)] as const)));
+const cultureBandPic = fc.masque ? null : await imageDe(culture.image.fichier);
 // Classes des boutons (forme : pas 6) : plein violet, puis contour violet.
 const BOUTON_HAUT = [
   "inline-flex items-center px-8 py-4 rounded-btn bg-violet text-page text-sm font-semibold tracking-wide uppercase hover:bg-violet/90 transition-colors",
@@ -57,7 +66,7 @@ const BOUTON_CARTE = [
     <!-- Hero : titre violet + bande violette + 2 boutons -->
     <section class="bg-page" {...repereBloc("particuliers-haut", FICHIER)}>
       <div class="max-w-7xl mx-auto px-6 md:px-10 pt-10 md:pt-14 pb-8">
-        <h1 class="font-title text-[clamp(2.4rem,6.5vw,5.5rem)] leading-[0.98] text-violet" {...repere("/haut/titre")} set:html={html(haut.titre, REGLES.titre)} />
+        <h1 class={classes("font-title", fh.classe("titre.taille"), "leading-[0.98]", fh.classe("titre.couleur"))} {...repere("/haut/titre")} set:html={html(haut.titre, REGLES.titre)} />
       </div>
       <div class="relative h-64 md:h-96 bg-violet overflow-hidden">
         <Image
@@ -72,12 +81,12 @@ const BOUTON_CARTE = [
           class="w-full h-full object-cover"
         />
       </div>
-      <div class="max-w-3xl mx-auto px-6 md:px-10 pt-10 text-brun leading-relaxed space-y-4">
+      <div class={classes(fh.classe("texte.largeur"), "mx-auto px-6 md:px-10 pt-10", fh.classe("texte.alignement"), "text-brun leading-relaxed space-y-4")}>
         {haut.paragraphes.map((p) => (
           <p {...repere(`/haut/paragraphes/@${p.id}/texte`)} set:html={html(p.texte, REGLES.paragraphe)} />
         ))}
       </div>
-      <div class="max-w-7xl mx-auto px-6 md:px-10 py-10 flex flex-wrap justify-center gap-4">
+      <div class={classes("max-w-7xl mx-auto px-6 md:px-10 py-10 flex flex-wrap", fh.classe("boutons.alignement"), "gap-4")}>
         {haut.boutons.map((bt, i) => {
           const href = adresse(bt.lien);
           return <a href={href} {...sortant(href)} class={BOUTON_HAUT[Math.min(i, 1)]} {...repere(`/haut/boutons/@${bt.id}/texte`)} set:html={html(bt.texte, REGLES.libelle)} />;
@@ -86,17 +95,18 @@ const BOUTON_CARTE = [
     </section>
 
     <!-- Offre : 3 colonnes photo + bouton -->
-    <section class="px-6 md:px-10 py-12 md:py-16" {...repereBloc("particuliers-offre", FICHIER)}>
+    {fo.masque ? <div hidden {...repereBloc("particuliers-offre", FICHIER)}></div> : (
+    <section class={classes("px-6 md:px-10", fo.classe("bloc.espacement"))} {...repereBloc("particuliers-offre", FICHIER)}>
       <div class="max-w-7xl mx-auto">
         <div class="mb-14">
-          <h2 class="font-title text-[clamp(2rem,5vw,4rem)] leading-[1.02] text-violet" {...repere("/offre/titre")} set:html={html(offre.titre, REGLES.titre)} />
+          <h2 class={classes("font-title", fo.classe("titre.taille"), "leading-[1.02]", fo.classe("titre.couleur"))} {...repere("/offre/titre")} set:html={html(offre.titre, REGLES.titre)} />
           {offre.sousTitre && (
-            <p class="script-sub text-[clamp(1.6rem,3vw,2.2rem)] text-anis" {...repere("/offre/sousTitre")} set:html={html(offre.sousTitre, REGLES.script)} />
+            <p class={classes("script-sub", fo.classe("sousTitre.taille"), fo.sousTitre("text-anis"))} {...repere("/offre/sousTitre")} set:html={html(offre.sousTitre, REGLES.script)} />
           )}
         </div>
 
         <div class="grid md:grid-cols-3 gap-8 lg:gap-12">
-          {offre.cartes.map((c) => {
+          {cartesOffre.map((c) => {
             const ici = `/offre/cartes/@${c.id}`;
             const boutons = c.boutons.map((bt, i) => {
               const href = adresse(bt.lien);
@@ -124,6 +134,7 @@ const BOUTON_CARTE = [
         </div>
       </div>
     </section>
+    )}
 
     <!-- Livraison & retrait -->
     <LivraisonEtapes
@@ -134,18 +145,19 @@ const BOUTON_CARTE = [
     </LivraisonEtapes>
 
     <!-- Cultiver chez soi : bande verte + panneau lilas 4 tips -->
+    {fc.masque ? <div hidden {...repereBloc("particuliers-culture", FICHIER)}></div> : (
     <section id="culture" class="py-4" {...repereBloc("particuliers-culture", FICHIER)}>
       <div class="grid md:grid-cols-2">
-        <div class="bg-anis text-page px-6 md:px-10 lg:pl-20 py-14 md:py-20 flex flex-col justify-center text-right">
-          <h2 class="font-title text-[clamp(2.2rem,5vw,4rem)] leading-[1.02] text-cacao" {...repere("/culture/titre")} set:html={html(culture.titre, REGLES.titre)} />
-          <p class="mt-6 text-page leading-relaxed max-w-md ml-auto" {...repere("/culture/texte")} set:html={html(culture.texte, REGLES.paragraphe)} />
+        <div class={classes("bg-anis text-page px-6 md:px-10 lg:pl-20", fc.classe("bloc.espacement"), "flex flex-col justify-center text-right")}>
+          <h2 class={classes("font-title", fc.classe("titre.taille"), "leading-[1.02]", fc.classe("titre.couleur"))} {...repere("/culture/titre")} set:html={html(culture.titre, REGLES.titre)} />
+          <p class={classes("mt-6 text-page leading-relaxed", fc.classe("texte.largeur"), "ml-auto")} {...repere("/culture/texte")} set:html={html(culture.texte, REGLES.paragraphe)} />
           <div class="mt-8 aspect-[6/5] overflow-hidden max-w-md ml-auto">
             <Image src={cultureBandPic} {...repere("/culture/image/fichier")} alt={culture.image.alt} loading="lazy" decoding="async" widths={[480,720,960]} sizes="(min-width:768px) 448px, 100vw" formats={["avif","webp"]} class="w-full h-full object-contain" />
           </div>
         </div>
 
-        <div class="bg-lilas px-6 md:px-10 lg:pr-20 py-14 md:py-20 space-y-8">
-          {culture.conseils.map((k) => (
+        <div class={classes("bg-lilas px-6 md:px-10 lg:pr-20", fc.classe("bloc.espacement"), "space-y-8")}>
+          {conseilsCulture.map((k) => (
             <div class="flex items-start gap-5">
               <FeatureIcon fichier={k.picto.fichier} chemin={`/culture/conseils/@${k.id}/picto/fichier`} shape="none" size="md" />
               <div>
@@ -157,6 +169,7 @@ const BOUTON_CARTE = [
         </div>
       </div>
     </section>
+    )}
 
     <FaqCommune scriptTone="anis" />
 

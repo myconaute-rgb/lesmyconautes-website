@@ -19,6 +19,8 @@ import { rendreTexte } from "../contenu/texte.ts";
 import { repere, repereBloc } from "../contenu/apercu.ts";
 import { adresse, sortant } from "../contenu/liens.ts";
 import { imageDe } from "../contenu/images.ts";
+import { formeDe } from "../contenu/forme.ts";
+import { classes } from "../contenu/formes.ts";
 import certifieAbLogo from "../assets/logos/certifie-ab.png";
 import certifieEuLogo from "../assets/logos/certifie-eu.png";
 
@@ -40,11 +42,24 @@ const ESPECE: Record<string, { fond: string }> = {
   shiitake: { fond: "bg-rose" },
   nameko: { fond: "bg-orange" },
 };
-/* Pas 5 (I4) : les photos viennent du contenu (bandeau, espèces, étapes, formules, « Une question ? »). */
+/* Pas 6 (lot F1b) : la forme de chaque bloc (src/contenu/blocs.ts) ; rien de choisi = les classes d'avant. */
+const fh = formeDe("agriculteurs-haut", Astro.url);
+const fp = formeDe("agriculteurs-pourquoi", Astro.url);
+const fe = formeDe("agriculteurs-especes", Astro.url);
+const fs = formeDe("agriculteurs-etapes", Astro.url);
+const ff = formeDe("agriculteurs-fiches", Astro.url);
+const fm = formeDe("agriculteurs-formules", Astro.url);
+const fd = formeDe("agriculteurs-devis", Astro.url);
+const especesVues = fe.masque ? [] : fe.visibles(especes.elements);
+const formulesVues = fm.masque ? [] : fm.visibles(formules.elements);
+/* Une copie d'espèce (R52) garde la couleur de l'espèce d'origine. */
+const especeDe = (sp: { id: string; copieDe?: string }) => ESPECE[sp.copieDe ?? sp.id];
+/* Pas 5 (I4) : les photos viennent du contenu (bandeau, espèces, étapes, formules, « Une question ? »).
+   Pas 6 : seulement ce qui est montré (une image importée sans être affichée partirait telle quelle dans le site). */
 const bandeauPic = await imageDe(haut.bandeau.fichier);
-const incubationCharriotsPic = await imageDe(etapes.image.fichier);
-const photoEspece = Object.fromEntries(await Promise.all(especes.elements.map(async (e) => [e.id, await imageDe(e.image.fichier)] as const)));
-const photoFormule = Object.fromEntries(await Promise.all(formules.elements.map(async (f) => [f.id, await imageDe(f.image.fichier)] as const)));
+const incubationCharriotsPic = fs.masque ? null : await imageDe(etapes.image.fichier);
+const photoEspece = Object.fromEntries(await Promise.all(especesVues.map(async (e) => [e.id, await imageDe(e.image.fichier)] as const)));
+const photoFormule = Object.fromEntries(await Promise.all(formulesVues.map(async (f) => [f.id, await imageDe(f.image.fichier)] as const)));
 const BOUTON_POURQUOI = [
   "inline-flex items-center px-7 py-3.5 rounded-btn bg-anis text-page text-sm font-semibold tracking-wide uppercase hover:bg-anis/90 transition-colors",
   "inline-flex items-center px-7 py-3.5 rounded-btn border-2 border-anis text-anis text-sm font-semibold tracking-wide uppercase hover:bg-anis/10 transition-colors",
@@ -68,7 +83,7 @@ const LOGOS = { ab: "Certifié Agriculture Biologique", eu: "Certifié FR-BIO-01
     <!-- Hero : titre vert sur crème, puis bande verte / photo -->
     <section class="bg-page" {...repereBloc("agriculteurs-haut", FICHIER)}>
       <div class="max-w-7xl mx-auto px-6 md:px-10 pt-10 md:pt-14 pb-8">
-        <h1 class="font-title text-[clamp(2.4rem,6.5vw,5.5rem)] leading-[0.98] text-anis" {...repere("/haut/titre")} set:html={titreHaut} />
+        <h1 class={classes("font-title", fh.classe("titre.taille"), "leading-[0.98]", fh.classe("titre.couleur"))} {...repere("/haut/titre")} set:html={titreHaut} />
       </div>
       <div class="relative h-64 md:h-96 bg-anis overflow-hidden">
         <Image
@@ -86,20 +101,20 @@ const LOGOS = { ab: "Certifié Agriculture Biologique", eu: "Certifié FR-BIO-01
     </section>
 
     <!-- Pourquoi nous choisir + FR-BIO-01 -->
-    <section class="relative py-14 md:py-20 overflow-hidden" {...repereBloc("agriculteurs-pourquoi", FICHIER)}>
+    <section class={classes("relative", fp.classe("bloc.espacement"), "overflow-hidden")} {...repereBloc("agriculteurs-pourquoi", FICHIER)}>
       <div class="absolute inset-y-0 right-0 w-8 lg:w-24 bg-violet hidden md:block" aria-hidden="true"></div>
       <div class="max-w-6xl mx-auto px-6 md:px-10">
         <div class="mb-10">
           {pourquoi.sousTitre && (
-            <p class="script-sub text-[clamp(1.6rem,3vw,2.2rem)] text-violet order-first" {...repere("/pourquoi/sousTitre")} set:html={html(pourquoi.sousTitre, REGLES.script)} />
+            <p class={classes("script-sub", fp.classe("sousTitre.taille"), fp.sousTitre("text-violet"), "order-first")} {...repere("/pourquoi/sousTitre")} set:html={html(pourquoi.sousTitre, REGLES.script)} />
           )}
-          <h2 class="mt-1 font-title text-[clamp(1.8rem,4vw,3.4rem)] leading-[1.02] text-anis" {...repere("/pourquoi/titre")} set:html={html(pourquoi.titre, REGLES.titre)} />
+          <h2 class={classes("mt-1 font-title", fp.classe("titre.taille"), "leading-[1.02]", fp.classe("titre.couleur"))} {...repere("/pourquoi/titre")} set:html={html(pourquoi.titre, REGLES.titre)} />
         </div>
 
         <!-- Patch DA 25/07 : 2 cadres côte à côte — tout le texte à gauche,
              le logo bio occupe le cadre de droite. Boutons centrés dessous. -->
         <div class="grid md:grid-cols-2 gap-10 items-stretch">
-          <div class="text-brun leading-relaxed space-y-4">
+          <div class={classes(fp.classe("texte.alignement"), fp.classe("texte.largeur"), "text-brun leading-relaxed space-y-4")}>
             {pourquoi.paragraphes.map((p) => (
               <p {...repere(`/pourquoi/paragraphes/@${p.id}/texte`)} set:html={html(p.texte, REGLES.paragraphe)} />
             ))}
@@ -113,7 +128,7 @@ const LOGOS = { ab: "Certifié Agriculture Biologique", eu: "Certifié FR-BIO-01
           </div>
         </div>
 
-        <div class="mt-10 flex flex-wrap justify-center gap-4">
+        <div class={classes("mt-10 flex flex-wrap", fp.classe("boutons.alignement"), "gap-4")}>
           {pourquoi.boutons.map((bt, i) => {
             const href = adresse(bt.lien);
             return <a href={href} {...sortant(href)} class={BOUTON_POURQUOI[Math.min(i, 1)]} {...repere(`/pourquoi/boutons/@${bt.id}/texte`)} set:html={html(bt.texte, REGLES.libelle)} />;
@@ -123,22 +138,23 @@ const LOGOS = { ab: "Certifié Agriculture Biologique", eu: "Certifié FR-BIO-01
     </section>
 
     <!-- Espèces -->
-    <section id="especes" class="relative py-14 md:py-20 overflow-hidden" {...repereBloc("agriculteurs-especes", FICHIER)}>
+    {fe.masque ? <div hidden {...repereBloc("agriculteurs-especes", FICHIER)}></div> : (
+    <section id="especes" class={classes("relative", fe.classe("bloc.espacement"), "overflow-hidden")} {...repereBloc("agriculteurs-especes", FICHIER)}>
       <div class="absolute inset-y-0 left-0 w-8 lg:w-24 bg-violet hidden md:block" aria-hidden="true"></div>
       <div class="max-w-7xl mx-auto px-6 md:px-10 lg:pl-32">
         <div class="mb-12">
-          <h2 class="font-title text-[clamp(2rem,5vw,4rem)] leading-[1.02] text-anis" {...repere("/especes/titre")} set:html={html(especes.titre, REGLES.titre)} />
+          <h2 class={classes("font-title", fe.classe("titre.taille"), "leading-[1.02]", fe.classe("titre.couleur"))} {...repere("/especes/titre")} set:html={html(especes.titre, REGLES.titre)} />
           {especes.sousTitre && (
-            <p class="script-sub text-[clamp(1.6rem,3vw,2.2rem)] text-violet" {...repere("/especes/sousTitre")} set:html={html(especes.sousTitre, REGLES.script)} />
+            <p class={classes("script-sub", fe.classe("sousTitre.taille"), fe.sousTitre("text-violet"))} {...repere("/especes/sousTitre")} set:html={html(especes.sousTitre, REGLES.script)} />
           )}
-          <p class="mt-6 text-brun leading-relaxed" {...repere("/especes/texte")} set:html={html(especes.texte, REGLES.paragraphe)} />
+          <p class={classes("mt-6 text-brun leading-relaxed", fe.classe("texte.alignement"), fe.classe("texte.largeur"))} {...repere("/especes/texte")} set:html={html(especes.texte, REGLES.paragraphe)} />
         </div>
 
         <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {especes.elements.map((sp) => (
+          {especesVues.map((sp) => (
             <article class="bg-page overflow-hidden h-full flex flex-col">
               <div class="aspect-[5/4] relative overflow-hidden bg-page">
-                {ESPECE[sp.id] && (
+                {especeDe(sp) && (
                   <Image
                     src={photoEspece[sp.id]}
                     {...repere(`/especes/elements/@${sp.id}/image/fichier`)}
@@ -157,7 +173,7 @@ const LOGOS = { ab: "Certifié Agriculture Biologique", eu: "Certifié FR-BIO-01
                   </span>
                 )}
               </div>
-              <div class={`p-6 grow ${ESPECE[sp.id]?.fond ?? "bg-lilas"} text-brun`}>
+              <div class={`p-6 grow ${especeDe(sp)?.fond ?? "bg-lilas"} text-brun`}>
                 <h3 class="font-title text-lg text-cacao leading-tight" {...repere(`/especes/elements/@${sp.id}/nom`)} set:html={html(sp.nom, REGLES.libelle)} />
                 <p class="font-script text-lg text-cacao leading-tight mt-0.5" {...repere(`/especes/elements/@${sp.id}/latin`)} set:html={html(sp.latin, REGLES.libelle)} />
                 <p class="mt-3 text-sm leading-relaxed" {...repere(`/especes/elements/@${sp.id}/texte`)} set:html={html(sp.texte, REGLES.phrase)} />
@@ -170,14 +186,16 @@ const LOGOS = { ab: "Certifié Agriculture Biologique", eu: "Certifié FR-BIO-01
         </div>
       </div>
     </section>
+    )}
 
     <!-- Process : du substrat à la récolte -->
-    <section class="py-14 md:py-20" {...repereBloc("agriculteurs-etapes", FICHIER)}>
+    {fs.masque ? <div hidden {...repereBloc("agriculteurs-etapes", FICHIER)}></div> : (
+    <section class={fs.classe("bloc.espacement")} {...repereBloc("agriculteurs-etapes", FICHIER)}>
       <div class="max-w-7xl mx-auto px-6 md:px-10">
         <div class="mb-12">
-          <h2 class="font-title text-[clamp(2rem,5vw,4rem)] leading-[1.02] text-anis" {...repere("/etapes/titre")} set:html={html(etapes.titre, REGLES.titre)} />
+          <h2 class={classes("font-title", fs.classe("titre.taille"), "leading-[1.02]", fs.classe("titre.couleur"))} {...repere("/etapes/titre")} set:html={html(etapes.titre, REGLES.titre)} />
           {etapes.sousTitre && (
-            <p class="script-sub text-[clamp(1.6rem,3vw,2.2rem)] text-violet" {...repere("/etapes/sousTitre")} set:html={html(etapes.sousTitre, REGLES.script)} />
+            <p class={classes("script-sub", fs.classe("sousTitre.taille"), fs.sousTitre("text-violet"))} {...repere("/etapes/sousTitre")} set:html={html(etapes.sousTitre, REGLES.script)} />
           )}
         </div>
 
@@ -185,7 +203,7 @@ const LOGOS = { ab: "Certifié Agriculture Biologique", eu: "Certifié FR-BIO-01
              elle débordait en haut et en bas avec son ratio 4/5 fixe. -->
         <div class="grid md:grid-cols-2 gap-10 lg:gap-16 items-stretch">
           <ol class="space-y-8">
-            {etapes.elements.map((s, i) => (
+            {fs.visibles(etapes.elements).map((s, i) => (
               <li class="flex gap-6">
                 <span class="font-title text-5xl md:text-6xl text-anis leading-none w-14 flex-shrink-0">{i + 1}</span>
                 <div>
@@ -215,20 +233,22 @@ const LOGOS = { ab: "Certifié Agriculture Biologique", eu: "Certifié FR-BIO-01
         </div>
       </div>
     </section>
+    )}
 
     <!-- Fiches techniques par espèce -->
-    <section class="py-14 md:py-20" {...repereBloc("agriculteurs-fiches", FICHIER)}>
+    {ff.masque ? <div hidden {...repereBloc("agriculteurs-fiches", FICHIER)}></div> : (
+    <section class={ff.classe("bloc.espacement")} {...repereBloc("agriculteurs-fiches", FICHIER)}>
       <div class="max-w-7xl mx-auto px-6 md:px-10">
         <div class="mb-12">
-          <h2 class="font-title text-[clamp(2rem,5vw,4rem)] leading-[1.02] text-anis" {...repere("/fiches/titre")} set:html={html(fiches.titre, REGLES.titre)} />
+          <h2 class={classes("font-title", ff.classe("titre.taille"), "leading-[1.02]", ff.classe("titre.couleur"))} {...repere("/fiches/titre")} set:html={html(fiches.titre, REGLES.titre)} />
           {fiches.sousTitre && (
-            <p class="script-sub text-[clamp(1.6rem,3vw,2.2rem)] text-violet" {...repere("/fiches/sousTitre")} set:html={html(fiches.sousTitre, REGLES.script)} />
+            <p class={classes("script-sub", ff.classe("sousTitre.taille"), ff.sousTitre("text-violet"))} {...repere("/fiches/sousTitre")} set:html={html(fiches.sousTitre, REGLES.script)} />
           )}
-          <p class="mt-6 text-brun leading-relaxed" {...repere("/fiches/texte")} set:html={html(fiches.texte, REGLES.paragraphe)} />
+          <p class={classes("mt-6 text-brun leading-relaxed", ff.classe("texte.alignement"), ff.classe("texte.largeur"))} {...repere("/fiches/texte")} set:html={html(fiches.texte, REGLES.paragraphe)} />
         </div>
 
         <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {fiches.elements.map((f) => (
+          {ff.visibles(fiches.elements).map((f) => (
             <a href={adresse(f.lien)} class="group flex flex-col bg-lilas p-6 hover:bg-lilas/80 transition-colors">
               <h3 class="font-title text-base text-cacao leading-tight" {...repere(`/fiches/elements/@${f.id}/titre`)} set:html={html(f.titre, REGLES.libelle)} />
               <p class="mt-3 text-sm text-brun leading-relaxed grow" {...repere(`/fiches/elements/@${f.id}/texte`)} set:html={html(f.texte, REGLES.phrase)} />
@@ -238,14 +258,16 @@ const LOGOS = { ab: "Certifié Agriculture Biologique", eu: "Certifié FR-BIO-01
         </div>
       </div>
     </section>
+    )}
 
     <!-- Conditionnements -->
-    <section class="py-14 md:py-20" {...repereBloc("agriculteurs-formules", FICHIER)}>
+    {fm.masque ? <div hidden {...repereBloc("agriculteurs-formules", FICHIER)}></div> : (
+    <section class={fm.classe("bloc.espacement")} {...repereBloc("agriculteurs-formules", FICHIER)}>
       <div class="max-w-7xl mx-auto px-6 md:px-10">
         <div class="mb-12">
-          <h2 class="font-title text-[clamp(2rem,5vw,4rem)] leading-[1.02] text-anis" {...repere("/formules/titre")} set:html={html(formules.titre, REGLES.titre)} />
+          <h2 class={classes("font-title", fm.classe("titre.taille"), "leading-[1.02]", fm.classe("titre.couleur"))} {...repere("/formules/titre")} set:html={html(formules.titre, REGLES.titre)} />
           {formules.sousTitre && (
-            <p class="script-sub text-[clamp(1.6rem,3vw,2.2rem)] text-violet" {...repere("/formules/sousTitre")} set:html={html(formules.sousTitre, REGLES.script)} />
+            <p class={classes("script-sub", fm.classe("sousTitre.taille"), fm.sousTitre("text-violet"))} {...repere("/formules/sousTitre")} set:html={html(formules.sousTitre, REGLES.script)} />
           )}
         </div>
 
@@ -257,7 +279,7 @@ const LOGOS = { ab: "Certifié Agriculture Biologique", eu: "Certifié FR-BIO-01
              ramené à 0,25 rem ; la respiration entre cartes empilées passe par pb-12
              (mobile seulement) et les marges des lignes image / bouton. -->
         <div class="grid sm:grid-cols-3 gap-x-8 gap-y-1 sm:grid-rows-[auto_auto_1fr_auto_auto]">
-          {formules.elements.map((fmt) => {
+          {formulesVues.map((fmt) => {
             const href = adresse(fmt.bouton.lien);
             const external = href.startsWith("http");
             return (
@@ -292,14 +314,16 @@ const LOGOS = { ab: "Certifié Agriculture Biologique", eu: "Certifié FR-BIO-01
         </div>
       </div>
     </section>
+    )}
 
     <!-- Devis : des solutions adaptées -->
-    <section id="contact-agri" class="py-14 md:py-20" {...repereBloc("agriculteurs-devis", FICHIER)}>
+    {fd.masque ? <div hidden {...repereBloc("agriculteurs-devis", FICHIER)}></div> : (
+    <section id="contact-agri" class={fd.classe("bloc.espacement")} {...repereBloc("agriculteurs-devis", FICHIER)}>
       <div class="max-w-3xl mx-auto px-6 md:px-10">
         <div class="mb-10">
-          <h2 class="font-title text-[clamp(2rem,5vw,4rem)] leading-[1.02] text-anis" {...repere("/devis/titre")} set:html={html(devis.titre, REGLES.titre)} />
+          <h2 class={classes("font-title", fd.classe("titre.taille"), "leading-[1.02]", fd.classe("titre.couleur"))} {...repere("/devis/titre")} set:html={html(devis.titre, REGLES.titre)} />
           {devis.sousTitre && (
-            <p class="script-sub text-[clamp(1.6rem,3vw,2.2rem)] text-violet" {...repere("/devis/sousTitre")} set:html={html(devis.sousTitre, REGLES.script)} />
+            <p class={classes("script-sub", fd.classe("sousTitre.taille"), fd.sousTitre("text-violet"))} {...repere("/devis/sousTitre")} set:html={html(devis.sousTitre, REGLES.script)} />
           )}
           {DEVIS_ACTIF ? (
           <p class="mt-6 text-brun leading-relaxed" set:html={html(introActif, REGLES.paragraphe)} />
@@ -321,6 +345,7 @@ const LOGOS = { ab: "Certifié Agriculture Biologique", eu: "Certifié FR-BIO-01
         )}
       </div>
     </section>
+    )}
 
     <EnvieDeGouter depuis={{ appel: question, bloc: "agriculteurs-question", fichier: FICHIER, chemin: "/question" }} />
   </div>

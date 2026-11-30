@@ -83,7 +83,7 @@ export function formesDuFichier(fichier: string): Record<string, FormeEdition> |
     }
     out[nom] = {
       chemin: d.chemin, pages: d.pages, partage: !!d.partage, premier: d.premier ?? [], formulaire: !!d.formulaire,
-      sansAccent: !!d.sansAccent, masquable: d.pages.some((p) => !d.premier?.includes(p)), reglages, listes: d.listes ?? {},
+      sansAccent: !!d.sansAccent, masquable: !d.verrou && d.pages.some((p) => !d.premier?.includes(p)), reglages, listes: d.listes ?? {},
     };
   }
   return Object.keys(out).length ? out : undefined;

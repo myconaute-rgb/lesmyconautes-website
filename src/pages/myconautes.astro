@@ -20,14 +20,21 @@ import { repere, repereBloc } from "../contenu/apercu.ts";
 import { adresse, sortant } from "../contenu/liens.ts";
 
 import { imageDe } from "../contenu/images.ts";
+import { formeDe } from "../contenu/forme.ts";
+import { classes } from "../contenu/formes.ts";
 /* Placeholder du cadre « l'aventure » : le portrait de Florestan tient la
    place en attendant l'image annoncée dans le patch DA du 25/07. */
 import certifieAbLogo from "../assets/logos/certifie-ab.png";
 import certifieEuLogo from "../assets/logos/certifie-eu.png";
 
 const { meta, haut, aventure, valeurs } = chargerPage("myconautes");
+// Pas 6 (lot F1b) : la forme de chaque bloc (src/contenu/blocs.ts) ; rien de choisi = les classes d'avant.
+const fh = formeDe("myconautes-haut", Astro.url);
+const fa = formeDe("myconautes-aventure", Astro.url);
+const fv = formeDe("myconautes-valeurs", Astro.url);
 const heroBandPic = await imageDe(haut.bandeau.fichier);
-const aventurePic = await imageDe(aventure.image.fichier);
+// Un bloc masqué n'importe aucune image (elle partirait telle quelle dans le site).
+const aventurePic = fa.masque ? null : await imageDe(aventure.image.fichier);
 const FICHIER = "site/pages/myconautes.json";
 const ctx = contexteTexte();
 const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendreTexte(s, regles, ctx);
@@ -62,7 +69,7 @@ const CERTIFICAT = { numero: "Certification FR-BIO-01.250-0043443.2026.003", org
     <!-- Hero violet + bande lilas -->
     <section class="bg-page" {...repereBloc("myconautes-haut", FICHIER)}>
       <div class="max-w-7xl mx-auto px-6 md:px-10 pt-10 md:pt-14 pb-8">
-        <h1 class="font-title text-[clamp(2.4rem,6.5vw,5.5rem)] leading-[0.98] text-violet" {...repere("/haut/titre")} set:html={html(haut.titre, REGLES.titre)} />
+        <h1 class={classes("font-title", fh.classe("titre.taille"), "leading-[0.98]", fh.classe("titre.couleur"))} {...repere("/haut/titre")} set:html={html(haut.titre, REGLES.titre)} />
       </div>
       <div class="relative h-64 md:h-96 bg-lilas overflow-hidden">
         <Image src={heroBandPic} {...repere("/haut/bandeau/fichier")} alt={haut.bandeau.alt} loading="eager" decoding="async" widths={[640,960,1280,1600]} sizes="100vw" formats={["avif","webp"]} class="w-full h-full object-cover object-top" />
@@ -70,12 +77,13 @@ const CERTIFICAT = { numero: "Certification FR-BIO-01.250-0043443.2026.003", org
     </section>
 
     <!-- Histoire -->
-    <section class="relative py-14 md:py-20 overflow-hidden" {...repereBloc("myconautes-aventure", FICHIER)}>
+    {fa.masque ? <div hidden {...repereBloc("myconautes-aventure", FICHIER)}></div> : (
+    <section class={classes("relative", fa.classe("bloc.espacement"), "overflow-hidden")} {...repereBloc("myconautes-aventure", FICHIER)}>
       <div class="absolute inset-y-0 right-0 w-8 lg:w-24 bg-violet hidden md:block" aria-hidden="true"></div>
       <div class="max-w-6xl mx-auto px-6 md:px-10">
-        <h2 class="font-title text-[clamp(2rem,5vw,4rem)] leading-[1.02] text-violet" {...repere("/aventure/titre")} set:html={html(aventure.titre, REGLES.titre)} />
+        <h2 class={classes("font-title", fa.classe("titre.taille"), "leading-[1.02]", fa.classe("titre.couleur"))} {...repere("/aventure/titre")} set:html={html(aventure.titre, REGLES.titre)} />
         {aventure.sousTitre && (
-          <p class="script-sub text-[clamp(1.6rem,3vw,2.2rem)] text-anis" {...repere("/aventure/sousTitre")} set:html={html(aventure.sousTitre, REGLES.script)} />
+          <p class={classes("script-sub", fa.classe("sousTitre.taille"), fa.sousTitre("text-anis"))} {...repere("/aventure/sousTitre")} set:html={html(aventure.sousTitre, REGLES.script)} />
         )}
 
         <!-- Patch DA 25/07 : 2 cadres côte à côte — visuel à gauche, récit à droite. -->
@@ -93,13 +101,13 @@ const CERTIFICAT = { numero: "Certification FR-BIO-01.250-0043443.2026.003", org
               class="absolute inset-0 w-full h-full object-cover object-top"
             />
           </div>
-          <div class="text-left text-brun leading-relaxed space-y-4 self-center">
+          <div class={classes(fa.classe("texte.alignement"), fa.classe("texte.largeur"), "text-brun leading-relaxed space-y-4 self-center")}>
             {aventure.paragraphes.map((p) => (
               <p {...repere(`/aventure/paragraphes/@${p.id}/texte`)} set:html={html(p.texte, REGLES.paragraphe)} />
             ))}
           </div>
         </div>
-        <div class="mt-8 flex flex-wrap justify-center gap-4">
+        <div class={classes("mt-8 flex flex-wrap", fa.classe("boutons.alignement"), "gap-4")}>
           {aventure.boutons.map((bt, i) => {
             const href = adresse(bt.lien);
             return <a href={href} {...sortant(href)} class={BOUTON[Math.min(i, 1)]} {...repere(`/aventure/boutons/@${bt.id}/texte`)} set:html={html(bt.texte, REGLES.libelle)} />;
@@ -107,17 +115,19 @@ const CERTIFICAT = { numero: "Certification FR-BIO-01.250-0043443.2026.003", org
         </div>
       </div>
     </section>
+    )}
 
     <!-- Bio total + valeurs -->
-    <section class="px-6 md:px-10 py-14 md:py-20" {...repereBloc("myconautes-valeurs", FICHIER)}>
+    {fv.masque ? <div hidden {...repereBloc("myconautes-valeurs", FICHIER)}></div> : (
+    <section class={classes("px-6 md:px-10", fv.classe("bloc.espacement"))} {...repereBloc("myconautes-valeurs", FICHIER)}>
       <div class="max-w-7xl mx-auto">
         <div class="grid md:grid-cols-2 gap-10 items-stretch mb-16">
           <div>
-            <h2 class="font-title text-[clamp(2rem,5vw,4rem)] leading-[1.02] text-violet" {...repere("/valeurs/titre")} set:html={html(valeurs.titre, REGLES.titre)} />
+            <h2 class={classes("font-title", fv.classe("titre.taille"), "leading-[1.02]", fv.classe("titre.couleur"))} {...repere("/valeurs/titre")} set:html={html(valeurs.titre, REGLES.titre)} />
             {valeurs.sousTitre && (
-              <p class="script-sub text-[clamp(1.6rem,3vw,2.2rem)] text-anis" {...repere("/valeurs/sousTitre")} set:html={html(valeurs.sousTitre, REGLES.script)} />
+              <p class={classes("script-sub", fv.classe("sousTitre.taille"), fv.sousTitre("text-anis"))} {...repere("/valeurs/sousTitre")} set:html={html(valeurs.sousTitre, REGLES.script)} />
             )}
-            <p class="mt-8 text-brun leading-relaxed" {...repere("/valeurs/texte")} set:html={html(valeurs.texte, REGLES.paragraphe)} />
+            <p class={classes("mt-8 text-brun leading-relaxed", fv.classe("texte.alignement"), fv.classe("texte.largeur"))} {...repere("/valeurs/texte")} set:html={html(valeurs.texte, REGLES.paragraphe)} />
             <p class="mt-4 text-sm text-brun/80">{CERTIFICAT.numero}<br />{CERTIFICAT.organisme}</p>
           </div>
           <div class="flex items-center justify-center gap-8 md:gap-10 bg-creme/40 px-6 py-10">
@@ -128,7 +138,7 @@ const CERTIFICAT = { numero: "Certification FR-BIO-01.250-0043443.2026.003", org
         </div>
 
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-6 gap-y-10">
-          {valeurs.elements.map((v) => (
+          {fv.visibles(valeurs.elements).map((v) => (
             <div class="text-center">
               <FeatureIcon fichier={v.picto.fichier} chemin={`/valeurs/elements/@${v.id}/picto/fichier`} />
               <h3 class="mt-4 font-title text-lg text-cacao" {...repere(`/valeurs/elements/@${v.id}/titre`)} set:html={html(v.titre, REGLES.libelle)} />
@@ -138,6 +148,7 @@ const CERTIFICAT = { numero: "Certification FR-BIO-01.250-0043443.2026.003", org
         </div>
       </div>
     </section>
+    )}
 
     <GammeSection scriptTone="anis" />
 
