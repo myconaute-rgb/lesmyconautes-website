@@ -1,56 +1,55 @@
 ---
+/**
+ * 404 — éditeur du site, lot L8 (pas 11) : les mots vivent dans contenu/site/pages/404.json (R92 : aucun texte en dur
+ * ici). Restent ici : les adresses des boutons et des cartes (par id, avec leur barre finale d'aujourd'hui), noindex.
+ */
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { chargerPage, contexteTexte } from "../contenu/charger.ts";
+import { REGLES } from "../contenu/schema.ts";
+import { rendreTexte } from "../contenu/texte.ts";
+import { repere, repereBloc } from "../contenu/apercu.ts";
+
+const { meta, haut } = chargerPage("404");
+const FICHIER = "site/pages/404.json";
+const ctx = contexteTexte();
+const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendreTexte(s, regles, ctx);
+const ADRESSE_BOUTON: Record<string, { href: string; classe: string }> = {
+  accueil: { href: "/", classe: "inline-flex items-center gap-2 px-6 py-3 rounded-full bg-terracotta text-ivoire font-semibold hover:brightness-110 transition shadow-sm" },
+  ecrire: { href: "/contact/", classe: "inline-flex items-center gap-2 px-6 py-3 rounded-full border-2 border-brun/15 text-brun font-semibold hover:border-brun/40 transition" },
+};
+const ADRESSE_CARTE: Record<string, string> = { particuliers: "/particuliers/", pros: "/pros/", agriculteurs: "/agriculteurs/" };
 ---
 
 <BaseLayout
-  title="Page introuvable — Les Myconautes"
-  description="Cette page n'existe pas. Retour à l'accueil ou navigation par profil (particuliers, restaurateurs, agriculteurs)."
+  title={meta.titre}
+  description={meta.description}
   noindex={true}
 >
-  <section class="max-w-3xl mx-auto px-6 py-24 text-center">
-    <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">404</span>
-    <h1 class="mt-4 text-4xl md:text-5xl text-brun leading-tight">
-      Cette page n'existe pas (ou plus)
-    </h1>
-    <p class="mt-6 text-base md:text-lg text-brun-clair leading-relaxed">
-      Le lien est peut-être ancien, mal recopié, ou la page a déménagé.
-      On peut te renvoyer où tu allais.
-    </p>
+  <section class="max-w-3xl mx-auto px-6 py-24 text-center" {...repereBloc("404-haut", FICHIER)}>
+    <span class="text-xs font-semibold tracking-widest uppercase text-terracotta" {...repere("/haut/etiquette")} set:html={html(haut.etiquette, REGLES.libelle)} />
+    <h1 class="mt-4 text-4xl md:text-5xl text-brun leading-tight" {...repere("/haut/titre")} set:html={html(haut.titre, REGLES.titre)} />
+    <p class="mt-6 text-base md:text-lg text-brun-clair leading-relaxed" {...repere("/haut/phrase")} set:html={html(haut.phrase, REGLES.phrase)} />
 
     <div class="mt-10 flex flex-wrap justify-center gap-3">
-      <a
-        href="/"
-        class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-terracotta text-ivoire font-semibold hover:brightness-110 transition shadow-sm"
-      >
-        Retour à l'accueil
-      </a>
-      <a
-        href="/contact/"
-        class="inline-flex items-center gap-2 px-6 py-3 rounded-full border-2 border-brun/15 text-brun font-semibold hover:border-brun/40 transition"
-      >
-        Nous écrire
-      </a>
+      {haut.boutons.map((bt) => (
+        <a
+          href={ADRESSE_BOUTON[bt.id].href}
+          class={ADRESSE_BOUTON[bt.id].classe}
+          {...repere(`/haut/boutons/@${bt.id}/texte`)}
+          set:html={html(bt.texte, REGLES.libelle)}
+        />
+      ))}
     </div>
 
     <ul class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-4 text-left">
-      <li>
-        <a href="/particuliers/" class="block p-5 rounded-2xl border border-brun/10 hover:border-terracotta/40 transition">
-          <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">Particuliers</span>
-          <p class="mt-2 text-brun">Champignons frais à la commande</p>
-        </a>
-      </li>
-      <li>
-        <a href="/pros/" class="block p-5 rounded-2xl border border-brun/10 hover:border-terracotta/40 transition">
-          <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">Pros</span>
-          <p class="mt-2 text-brun">Approvisionnement filière courte</p>
-        </a>
-      </li>
-      <li>
-        <a href="/agriculteurs/" class="block p-5 rounded-2xl border border-brun/10 hover:border-terracotta/40 transition">
-          <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">Agriculteurs</span>
-          <p class="mt-2 text-brun">Substrats prêts à fructifier</p>
-        </a>
-      </li>
+      {haut.cartes.map((c) => (
+        <li>
+          <a href={ADRESSE_CARTE[c.id]} class="block p-5 rounded-2xl border border-brun/10 hover:border-terracotta/40 transition">
+            <span class="text-xs font-semibold tracking-widest uppercase text-terracotta" {...repere(`/haut/cartes/@${c.id}/etiquette`)} set:html={html(c.etiquette, REGLES.libelle)} />
+            <p class="mt-2 text-brun" {...repere(`/haut/cartes/@${c.id}/texte`)} set:html={html(c.texte, REGLES.libelle)} />
+          </a>
+        </li>
+      ))}
     </ul>
   </section>
 </BaseLayout>
