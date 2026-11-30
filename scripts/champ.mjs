@@ -23,6 +23,7 @@
  *   { etat: "refuse", regle, raison }
  *   Pas 6 : « regler », « origine », « deplacer », « ajouter » : voir scripts/champ-structure.mjs (même sortie, plus
  *   `structure: true`, `resume`, `confirmer`, `pages`). `idsVus` (facultatif) : les id déjà tirés dans ce brouillon (R93).
+ *   Pas 8 : « donnees » (la copie de la base, donnees/publiques.json) : voir scripts/champ-donnees.mjs.
  *   { etat: "pas_encore" }      un autre geste (« retirer » : jamais au pas 6, R51)
  *   { etat: "introuvable" }     le champ n'existe plus dans l'arbre (l'atelier en fait un conflit)
  * Code de sortie : 0 dans ces quatre cas ; 2 si l'entrée est illisible.
@@ -146,6 +147,10 @@ try {
 if (["regler", "origine", "deplacer", "ajouter"].includes(geste.geste)) {
   const { gesteStructure } = await import(join(RACINE, "scripts/champ-structure.mjs"));
   repondre(await gesteStructure(geste, arbre, { racine: RACINE, idsVus: idsVus ?? [] }));
+}
+if (geste.geste === "donnees") {
+  const { gesteDonnees } = await import(join(RACINE, "scripts/champ-donnees.mjs"));
+  repondre(await gesteDonnees(geste, arbre, { racine: RACINE }));
 }
 if (geste.geste !== "changer") repondre({ etat: "pas_encore" });
 

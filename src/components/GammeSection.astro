@@ -14,7 +14,7 @@ import { FORME_GAMME } from "../data/gamme";
 import { chargerDonnees, chargerPartage, contexteTexte } from "../contenu/charger.ts";
 import { REGLES } from "../contenu/schema.ts";
 import { rendreTexte } from "../contenu/texte.ts";
-import { repere, repereBloc } from "../contenu/apercu.ts";
+import { repere, repereBloc, repereDonnee } from "../contenu/apercu.ts";
 import { imageDe } from "../contenu/images.ts";
 import { formeDe } from "../contenu/forme.ts";
 import { classes } from "../contenu/formes.ts";
@@ -51,7 +51,7 @@ const cartes = await Promise.all((f.masque ? [] : f.visibles(gamme.cartes)).map(
     textHtml: html(c.texte, REGLES.paragraphe),
     badge: c.variete ? mentions[c.variete] : undefined,
     reperes: { titre: repere(`${carte}/titre`), sous: repere(`${carte}/sous`), texte: repere(`${carte}/texte`),
-      image: repere(`${carte}/image/fichier`) },
+      image: repere(`${carte}/image/fichier`), badge: c.variete ? repereDonnee(`mentions.frais.${c.variete}`) : {} },
   };
 }));
 ---

@@ -16,31 +16,27 @@ Conception : dépôt `claude_code`, `projets/08_editeur_site/rendu/` (07 = migra
 - `texte.ts` est la seule fonction texte → HTML ; les classes des balises viennent du composant ; les blancs d'avant restent.
 - `schema.ts` : `REGLES` sert au schéma et au rendu ; `FICHIERS` liste chaque fichier de `contenu/` (inconnu : arrêt).
 - Une page pas encore migrée passe toujours ses différences en paramètres au bloc partagé déjà migré (K15).
-- La migration ne corrige rien : fautes, doublons, code mort viennent après, à part. Texte écrit deux fois : repère sur le premier.
+- La migration ne corrige rien : fautes, doublons, code mort après, à part. Texte écrit deux fois : repère sur le premier.
 - Tailwind ne lit pas `contenu/` (`@source not`, `global.css`) : ne jamais retirer cette ligne. JSON : R97, vérifié.
 
 ## L'aperçu de l'éditeur (pas 2)
 - `APERCU_BASE=/site/apercu/ npm run build` : même construction, plus les repères (`apercu.ts` : `repere`,
   `repereBloc`) et le script `apercu/edition.js`, posé en ligne. Sans la variable : rien, à l'octet.
-- Un bloc migré porte `{...repereBloc(nom, fichier)}` ; chaque texte éditable `{...repere(chemin)}`, chemin par
-  `id` (`/rubriques/@conservation/questions/@congeler/reponse`). Jamais d'élément ajouté : des attributs seuls.
+- Un bloc migré porte `{...repereBloc(nom, fichier)}`, chaque texte `{...repere(chemin)}` (par `id`) : des attributs seuls.
 - Preuve : `npm run comparer -- --apercu <public> <apercu>` = 0 différence (E1). Le script : jamais dans `public/`, `_astro/`.
 - `ecriture.ts` : les règles d'un geste (R12, R14, R16 à R19, R23, R27), jouées par `scripts/champ.mjs`.
 
 ## Le script d'édition (pas 3)
-- `apercu/edition.js` : survol, saisie sur place, coller, liens en îlots, formulaires grisés ; messages `postMessage`
-  avec le module « Le site » de l'app (même origine, source = le parent, schéma fermé). Hors d'un cadre : il ne
-  fait que garder les liens dans l'aperçu (les captures public contre aperçu restent au pixel).
+- `apercu/edition.js` : saisie sur place, liens en îlots, formulaires grisés ; `postMessage` avec le module « Le site »
+  (même origine, schéma fermé). Hors d'un cadre : il garde les liens dans l'aperçu (captures au pixel).
 - `apercu.ts` l'assemble : `texte.ts` compilé pour le navigateur, sources éditables, `REGLES_DU_TEXTE`, liens externes.
 - Tailwind ne lit pas `src/contenu/apercu/` (`@source not`). Banc (Chromium, Beelink) : `scripts/banc-edition/`.
 
 ## Devis de substrat : interrupteur et exception R92 (Florestan, 29/11/2026)
 - Gabarit du calculateur : `partages/devis.json` (L6), sans fiche tant qu'il est éteint. Restent en dur : les messages
   construits dans le navigateur (`devis-substrat.ts`), et les blocs `DEVIS_ACTIF` de substrat-pleurote-pro (lot L8).
-- `src/config/devis.ts` : fusionné éteint. Le vrai site (branche main) garde les blocs d'avant ; le composant n'y
-  entre même pas (alias `@devis-substrat` → `DevisEteint.astro`). Toute préversion montre le calculateur.
-- Un lot qui migre ces pages migre les DEUX branches de `{DEVIS_ACTIF ? … : …}` tant que l'interrupteur existe ; la
-  preuve « sans effet visible » se fait éteint (construction normale), et allumé avec `DEVIS_APERCU=1`.
+- `src/config/devis.ts` : éteint sur main (alias `@devis-substrat` → `DevisEteint.astro`) ; toute préversion le montre.
+- Un lot qui migre ces pages migre les DEUX branches de `{DEVIS_ACTIF ? … : …}` ; preuve éteint, et allumé (`DEVIS_APERCU=1`).
 
 ## Lots L2 à L7 (pas 4 et 7)
 - Pages : blocs par clé (`hero`, `univers`…), paragraphes et boutons à `id`. `meta` (lot T) : bloc `<page>-meta` sur le `<head>` en
@@ -53,6 +49,10 @@ Conception : dépôt `claude_code`, `projets/08_editeur_site/rendu/` (07 = migra
 - `blocs.ts` (réglages, `defaut` = classe d'avant, `actuel`, listes) : lu par `formeDe` (forme.ts), la fiche, champ-structure.mjs.
 - Absent ou cran actuel choisi = classe d'avant (`classe()`, formes.ts). Masqué : `<div hidden>` avec son repère, aucune image importée.
 - Règles entre fichiers (R3 `verrou`, R29 à R31, R50, R51, R54, R56) : `regles-forme.ts`, à chaque construction. Preuve : `formes-essai.mjs`.
+
+## Les données affichées (pas 8, brief rendu/18)
+- `donnees/publiques.json` = copie de la base (`verrou: "base"`), écrite par l'atelier seul (geste `donnees`, `champ-donnees.mjs`).
+- `donnees.ts` : chaque donnée, ses pages (/cgv comprise), sa note ; `verifier` le contrôle. Aperçu : `repereDonnee` (pastille).
 
 ## Les images (pas 5, brief rendu/16)
 - `{ fichier: "photos/x.jpg", alt }`, picto `{ fichier }` (R45), lu par `imageDe` ; le glob exclut les fichiers non affichés.

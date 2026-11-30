@@ -44,6 +44,14 @@ export function repereBloc(nom: string, fichier: string): Attributs {
   return APERCU ? { "data-bloc": nom, "data-repere": fichier } : {};
 }
 
+/**
+ * Pas 8 : la pastille d'une donnée affichée (tarif de tournée, mention d'une variété) : `{ "data-donnee": cle }` en
+ * aperçu, rien sinon. Un clic dessus ne choisit aucun texte : l'app dit « C'est une donnée, pas un texte ».
+ */
+export function repereDonnee(cle: string): Attributs {
+  return APERCU ? { "data-donnee": cle } : {};
+}
+
 /* ── Les règles d'un champ, lues dans le schéma ─────────────────── */
 
 type Zod = z.ZodType & { def?: { type?: string }; unwrap?: () => Zod; shape?: Record<string, Zod>; element?: Zod };

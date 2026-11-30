@@ -47,6 +47,10 @@
  *       - hors HTML : tout est identique, feuille de style comprise (aucune règle ajoutée) ; seule exception (pas 5) :
  *         --images <nom de base>[,…] admet en plus les fichiers de _astro/ nés de ces images (« univers-chef-3fa9c21b. »),
  *         et --anciennes <nom de base>[,…] la disparition de ceux de l'image remplacée, que plus rien n'affiche.
+ *     Pas 8 : --remplacer "4,20€=>4,30€[;…]" (une donnée affichée qui change, le tarif de tournée) : dans chaque page
+ *     du témoin, l'ancien texte est d'abord remplacé par le neuf (et « 4,20 € » par « 4,30 € », la forme des CGV),
+ *     jamais au milieu d'un nombre ; puis la page doit égaler celle du contrôle, comme une page hors périmètre.
+ *     --blocs peut alors être vide : aucun bloc n'a le droit de bouger, seul le chiffre change, CGV comprises.
  *
  *   --json : le rapport en JSON sur la sortie (pour l'atelier), au lieu du texte.
  */
@@ -177,7 +181,7 @@ function comparerCss(a, b) {
 const sansDate = (xml) => xml.replace(/<lastmod>[^<]*<\/lastmod>/g, "<lastmod/>");
 
 /* ── Mode --apercu : ce qu'on ignore côté aperçu, et rien d'autre ─── */
-const REPERES = new Set(["data-champ", "data-bloc", "data-repere"]);
+const REPERES = new Set(["data-champ", "data-bloc", "data-repere", "data-donnee"]);
 const attr = (n, nom) => n.attrs?.find((a) => a.name === nom)?.value;
 const estScriptEdition = (n) => n.tagName === "script" && attr(n, "data-edition") !== undefined;
 
@@ -301,7 +305,7 @@ function comparerPerimetre(htmlTemoin, htmlControle, htmlCarte, blocs) {
 /* ── Programme ────────────────────────────────────────────────────── */
 function lireArguments() {
   const args = process.argv.slice(2);
-  const o = { positions: [], apercu: false, perimetre: false, json: false, detail: false, base: "/site/apercu/", carte: null, blocs: [], images: [], anciennes: [] };
+  const o = { positions: [], apercu: false, perimetre: false, json: false, detail: false, base: "/site/apercu/", carte: null, blocs: [], images: [], anciennes: [], remplacer: [] };
   for (let i = 0; i < args.length; i++) {
     const a = args[i];
     if (a === "--apercu") o.apercu = true;
@@ -313,11 +317,14 @@ function lireArguments() {
     else if (a === "--blocs") o.blocs = (args[++i] ?? "").split(",").filter(Boolean);
     else if (a === "--images") o.images = (args[++i] ?? "").split(",").filter(Boolean);
     else if (a === "--anciennes") o.anciennes = (args[++i] ?? "").split(",").filter(Boolean);
+    else if (a === "--remplacer") o.remplacer = (args[++i] ?? "").split(";").filter(Boolean).map((x) => x.split("=>"));
     else o.positions.push(a);
   }
   if (!o.base?.startsWith("/") || !o.base.endsWith("/") || o.base === "/") o.erreur = "--base doit ressembler à /site/apercu/";
   if (o.apercu && o.perimetre) o.erreur = "--apercu et --perimetre ne vont pas ensemble";
-  if (o.perimetre && (!o.carte || !existsSync(o.carte) || !o.blocs.length)) o.erreur = "--perimetre demande --carte <dossier> et --blocs <noms>";
+  if (o.perimetre && (!o.carte || !existsSync(o.carte) || (!o.blocs.length && !o.remplacer.length))) o.erreur = "--perimetre demande --carte <dossier> et --blocs <noms> (ou --remplacer)";
+  if (o.remplacer.length && !o.perimetre) o.erreur = "--remplacer va avec --perimetre";
+  if (o.remplacer.some((p) => p.length !== 2 || !/^[0-9]+,[0-9]{2}€$/.test(p[0]) || !/^[0-9]+,[0-9]{2}€$/.test(p[1]))) o.erreur = "--remplacer : des prix « 4,20€=>4,30€ »";
   if ((o.images.length || o.anciennes.length) && !o.perimetre) o.erreur = "--images et --anciennes vont avec --perimetre";
   if ([...o.images, ...o.anciennes].some((b) => !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(b))) o.erreur = "--images, --anciennes : des noms de base (univers-chef-3fa9c21b)";
   return o;
@@ -384,10 +391,21 @@ function main() {
   let css = null;
   const perimetre = { attendues: [], changees: [], blocs: new Set() };
   const blocs = new Set(o.blocs);
+  // Pas 8 : les remplacements d'une donnée affichée, chacun sous ses deux formes (« 4,20€ », et « 4,20 € » des CGV).
+  const remplacements = o.remplacer.flatMap(([a, b]) => [[a, b], [a.replace(/€$/, " €"), b.replace(/€$/, " €")]])
+    .map(([a, b]) => [new RegExp(`(?<![0-9])${a}`, "g"), b]); // des chiffres, une virgule, « € » : rien à échapper
+  const remplacer = (buf) => {
+    if (!remplacements.length) return buf;
+    let t = buf.toString("utf8");
+    // Tous en une passe par paire, de l'ancien au neuf : un neuf déjà présent n'est pas touché.
+    const marques = remplacements.map(([re], i) => { t = t.replace(re, `\u0000${i}\u0000`); return i; });
+    for (const i of marques) t = t.split(`\u0000${i}\u0000`).join(remplacements[i][1]);
+    return Buffer.from(t, "utf8");
+  };
   for (const f of fa) {
     const g = renoms.get(f) ?? f;
     if (!lb.has(g)) continue;
-    const A = readFileSync(join(avant, f));
+    const A = EST_HTML(f) && mode === "perimetre" ? remplacer(readFileSync(join(avant, f))) : readFileSync(join(avant, f));
     const B = readFileSync(join(apres, g));
     if (EST_HTML(f)) {
       pages++;

@@ -20,6 +20,8 @@
  *   bloc      (pas 6) un clic dans un bloc réglable, hors d'un texte et d'un lien : message « bloc » au module (son état :
  *             forme, listes, masque ; « seulement ici » et accent de la page). Le module peut aussi le demander
  *             (« decrire », un bloc masqué ne se clique pas). L'app d'avant le pas 6 ignore ce type de message.
+ *   donnee    (pas 8) un clic sur une donnée affichée (data-donnee : tarif de tournée, mention d'une variété) : message
+ *             « donnee » au module, rien ne devient modifiable. L'app d'avant le pas 8 ignore ce type de message.
  * Les messages : postMessage seulement, même origine, venant du parent, schéma fermé. Il ne parle jamais à
  * l'atelier ni aux routes de l'app : il parle au module.
  */
@@ -108,6 +110,9 @@ function editeur() {
   var style = document.createElement("style");
   style.textContent =
     "[data-champ]{cursor:text;transition:outline-color .12s}" +
+    // Pas 8 : une donnée affichée (tarif, mention) : un pointillé d'une autre couleur ; un clic le dit à l'app.
+    "[data-donnee]{cursor:help}" +
+    "[data-donnee]:hover{outline:2px dotted #c06a1c;outline-offset:4px}" +
     "[data-champ]:hover{outline:2px dashed #8644be;outline-offset:4px}" +
     "[data-champ][contenteditable=true]{outline:2px solid #8644be;outline-offset:4px;background:rgba(211,191,255,.25)}" +
     "[data-champ] a[data-cible]{cursor:default}" +
@@ -344,6 +349,14 @@ function editeur() {
   document.addEventListener(
     "click",
     function (e) {
+      var donnee = e.target && e.target.closest ? e.target.closest("[data-donnee]") : null;
+      if (donnee) {
+        // Pas 8 : une donnée n'est pas un texte. L'app ouvre « C'est une donnée, pas un texte. Elle se change ici ».
+        e.preventDefault();
+        sortir();
+        envoyer("donnee", { cle: donnee.getAttribute("data-donnee"), page: pageIci() });
+        return;
+      }
       var el = e.target && e.target.closest ? e.target.closest("[data-champ]") : null;
       if (!el) {
         if (actif && !(e.target && e.target.closest && e.target.closest(".editeur-site-voile"))) sortir();
