@@ -33,8 +33,8 @@ Conception : dépôt `claude_code`, `projets/08_editeur_site/rendu/` (07 = migra
 - Tailwind ne lit pas `src/contenu/apercu/` (`@source not`). Banc (Chromium, Beelink) : `scripts/banc-edition/`.
 
 ## Devis de substrat : interrupteur et exception R92 (Florestan, 29/11/2026)
-- Gabarit du calculateur : `partages/devis.json` (L6), sans fiche tant qu'il est éteint. Restent en dur : les messages
-  construits dans le navigateur (`devis-substrat.ts`), et les blocs `DEVIS_ACTIF` de substrat-pleurote-pro (lot L8).
+- Mots du calculateur : `partages/devis.json` (L6) ; ses phrases du navigateur dans `messages` (pas 9, variables : `devis.ts`,
+  `verifier`). Sans fiche tant qu'il est éteint. Restent en dur : les blocs `DEVIS_ACTIF` de substrat-pleurote-pro (L8).
 - `src/config/devis.ts` : éteint sur main (alias `@devis-substrat` → `DevisEteint.astro`) ; toute préversion le montre.
 - Un lot qui migre ces pages migre les DEUX branches de `{DEVIS_ACTIF ? … : …}` ; preuve éteint, et allumé (`DEVIS_APERCU=1`).
 

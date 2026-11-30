@@ -12,6 +12,7 @@ import { z } from "astro/zod";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { analyserTexte, type Noeud, type Regles } from "./texte.ts";
+import { VARIABLES_DEVIS, MAX_MESSAGE, verifierMessagesDevis } from "./devis.ts";
 import { TAILLE_TITRE, TAILLE_SCRIPT, TAILLE_TEXTE, ALIGNEMENT, ALIGN_BOUTONS, LARGEUR, ESPACEMENT,
          COULEUR_TITRE, POLICE, CASSE, ACCENT } from "./formes.ts";
 
@@ -302,6 +303,16 @@ export const PageAgriculteurs = z.object({ schema: z.literal(1), type: z.literal
 }).strict();
 
 /**
+ * Pas 9 (brief rendu/19 § 4.1) : les phrases que le navigateur écrit, clés fermées (devis.ts), variables contrôlées
+ * (R20), aucune donnée (R18). Texte simple : le script les pose par textContent.
+ */
+const MessagesDevis = z.object(Object.fromEntries(Object.entries(VARIABLES_DEVIS).map(([section, cles]) =>
+  [section, z.object(Object.fromEntries(Object.keys(cles).map((c) => [c, z.string().min(1).max(MAX_MESSAGE)]))).strict()],
+))).strict().superRefine((m, ctx) => {
+  for (const e of verifierMessagesDevis(m)) ctx.addIssue({ code: "custom", message: e });
+});
+
+/**
  * contenu/site/partages/devis.json — les mots du gabarit du calculateur (éteint) : sans fiche d'édition tant qu'il
  * est éteint (rien ne s'y constaterait en ligne). Ses lignes de fiche arrivent avec son ouverture.
  */
@@ -313,6 +324,7 @@ export const Devis = z.object({ schema: z.literal(1), type: z.literal("devis"), 
     telephone: Libelle, aideTelephone: Phrase, message: Libelle, envoyer: Libelle }).strict(),
   code: z.object({ titre: Libelle, libelle: Libelle, confirmer: Libelle, pasRecu: Phrase, renvoyer: Libelle,
     dernier: Phrase, corriger: Libelle }).strict(),
+  messages: MessagesDevis,
 }).strict();
 
 /* ── 9. Le lot L7 : l'en-tête et le pied, sur les 15 pages ────────── */

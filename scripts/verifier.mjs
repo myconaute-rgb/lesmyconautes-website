@@ -70,7 +70,7 @@ const COMPOSANTS_MIGRES = [
     "Une erreur est survenue. Réessayez, ou écrivez directement à myconautes &#x40; pm.me .",
   ] },
   // Le calculateur (éteint) : valeurs envoyées, placeholder, consentement (R4) et la phrase du code (deux valeurs
-  // posées par le script) restent ici. Ses messages construits dans le navigateur : exception R92 (devis-substrat.ts).
+  // posées par le script) restent ici. Ses phrases du navigateur : devis.json, « messages » (pas 9, contrôle plus bas).
   { fichier: "src/components/DevisSubstrat.astro", verrouilles: [
     "expedition", "retrait", "Type de production, calendrier, contraintes…",
     "Vos coordonnées et votre demande servent à vous envoyer votre estimation et à vous rappeler pour la préciser.",
@@ -551,6 +551,44 @@ await controle("Données affichées (donnees.ts, geste donnees)", async () => {
     const r = jouer(apres, fichier);
     const vu = r.etat === "refuse" ? r.regle : r.etat;
     if (vu !== attendu || (test && !test(r))) erreurs.push(`geste donnees, ${nom} : attendu ${attendu}, vu ${JSON.stringify(r).slice(0, 300)}`);
+  }
+  return erreurs;
+});
+
+/* ── Pas 9 : les phrases du calculateur de devis vivent dans contenu/ (brief rendu/19 § 4.1, § 4.2) ── */
+await controle("Calculateur de devis : aucune phrase dans son script, variables justes (R92, R20, R18)", async () => {
+  const erreurs = [];
+  // 1. Le script : ses chaînes ne sont que des classes, des sélecteurs, des noms techniques. Une chaîne qui a un
+  //    mot français de liaison, une lettre accentuée ou une fin de phrase est une phrase : refusée.
+  const source = readFileSync(join(RACINE, "src/scripts/devis-substrat.ts"), "utf8")
+    .replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "").replace(/\s\/\/ .*$/gm, "");
+  const PHRASE = /[À-ÿ]|\b(le|la|les|de|des|du|un|une|vous|nous|votre|vos|est|pas|pour|au|aux|ce|cette|en)\b|[.:!?]\s*$/i;
+  const TECHNIQUE = /^(https:\/\/|\[data-|#dv-|input\[|POST$|GET$|Content-Type$|application\/json$|fr-FR$|EUR$|currency$)/;
+  const permises = new Set(["0 €", "?"]); // ZERO_EURO et « ? » (valeur illisible) : des valeurs, pas des phrases (R98)
+  for (const m of source.matchAll(/"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\]|\\.)*)`/g)) {
+    const brut = (m[1] ?? m[2] ?? "").replace(/\$\{[^}]*\}/g, " ");
+    if (!brut.trim() || TECHNIQUE.test(brut) || permises.has(brut)) continue;
+    if (/^[a-z0-9_ :/\[\]().=>%!-]*$/i.test(brut) && !PHRASE.test(brut)) continue; // classes, sélecteurs, codes
+    if (PHRASE.test(brut)) erreurs.push(`src/scripts/devis-substrat.ts : phrase en dur « ${brut.trim().slice(0, 60)} » (R92 : dans contenu/site/partages/devis.json, « messages »)`);
+  }
+  // 2. Les messages d'aujourd'hui sont justes, et chaque faute connue est refusée (mutations).
+  const { verifierMessagesDevis } = await import(join(RACINE, "src/contenu/devis.ts"));
+  const messages = JSON.parse(readFileSync(join(RACINE, "contenu/site/partages/devis.json"), "utf8")).messages;
+  for (const e of verifierMessagesDevis(messages)) erreurs.push(`devis.json : ${e}`);
+  const avec = (f) => { const c = structuredClone(messages); f(c); return c; };
+  const cas = [
+    ["variable obligatoire effacée", avec((c) => { c.regles.validite = "Estimation valable quinze jours."; }), "manque"],
+    ["variable inconnue", avec((c) => { c.code.fauxUn = "Encore {essais} essai, {nom}."; }), "inconnue"],
+    ["variable d'une autre phrase", avec((c) => { c.choix.total = "Total : {kg} kg pour {minimum_kg}."; }), "inconnue"],
+    ["un prix écrit", avec((c) => { c.estimation.retrait = "Retrait à Rive-de-Gier : 0 €"; }), "R18"],
+    ["un délai écrit", avec((c) => { c.regles.confirmation = "Confirmée sous 3 jours."; }), "R18"],
+    ["le lien des CGV perdu", avec((c) => { c.regles.cgvSansVersion = "Voir nos conditions."; }), "crochets"],
+    ["un lien ailleurs", avec((c) => { c.choix.bientot = "[Bientôt]"; }), "pas de lien"],
+    ["une phrase absente", avec((c) => { delete c.envoi.erreur; }), "absente"],
+  ];
+  for (const [nom, m, attendu] of cas) {
+    const e = verifierMessagesDevis(m);
+    if (!e.some((x) => x.includes(attendu))) erreurs.push(`messages du devis, ${nom} : refus « ${attendu} » attendu, vu ${JSON.stringify(e)}`);
   }
   return erreurs;
 });
