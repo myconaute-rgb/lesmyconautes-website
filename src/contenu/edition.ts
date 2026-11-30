@@ -464,6 +464,23 @@ export const FICHES: Record<string, FicheEdition> = {
     },
   },
 
+  // Lot L8 (pas 11) : la 404. Son titre et sa description pour Google restent sans fiche (noindex). Les adresses des
+  // boutons et des cartes ne changent pas ici.
+  "page-404": {
+    fichier: "site/pages/404.json",
+    type: "page-404",
+    nom: "Page introuvable",
+    blocs: { "404-haut": "Page introuvable" },
+    champs: {
+      "haut.etiquette": { libelle: "Petit mot au-dessus du titre", confort: 20 },
+      "haut.titre": { libelle: "Grand titre", confort: 50 },
+      "haut.phrase": { libelle: "Phrase sous le titre", confort: 160 },
+      "haut.boutons[].texte": { libelle: "Bouton", aide: BOUTON, confort: 26 },
+      "haut.cartes[].etiquette": { libelle: "Nom de la carte", aide: "Le lien de la carte ne change pas ici.", confort: 20 },
+      "haut.cartes[].texte": { libelle: "Texte de la carte", confort: 40 },
+    },
+  },
+
   // Lot L7 : l'en-tête et le pied, sur les 15 pages (l'app ne liste que les 6 pages de la charte). Les liens, les
   // textes pour lecteur d'écran, les liens vers les pages légales et « © … SCEA … » ne s'éditent pas ici.
   entete: {

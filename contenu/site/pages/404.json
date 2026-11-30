@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "type": "page-404",
+  "page": "/404",
+  "nom": "Page introuvable",
+  "meta": {
+    "titre": "Page introuvable — Les Myconautes",
+    "description": "Cette page n'existe pas. Retour à l'accueil ou navigation par profil (particuliers, restaurateurs, agriculteurs)."
+  },
+  "haut": {
+    "etiquette": "404",
+    "titre": "Cette page n'existe pas (ou plus)",
+    "phrase": "Le lien est peut-être ancien, mal recopié, ou la page a déménagé. On peut te renvoyer où tu allais.",
+    "boutons": [
+      {
+        "id": "accueil",
+        "texte": "Retour à l'accueil"
+      },
+      {
+        "id": "ecrire",
+        "texte": "Nous écrire"
+      }
+    ],
+    "cartes": [
+      {
+        "id": "particuliers",
+        "etiquette": "Particuliers",
+        "texte": "Champignons frais à la commande"
+      },
+      {
+        "id": "pros",
+        "etiquette": "Pros",
+        "texte": "Approvisionnement filière courte"
+      },
+      {
+        "id": "agriculteurs",
+        "etiquette": "Agriculteurs",
+        "texte": "Substrats prêts à fructifier"
+      }
+    ]
+  }
+}

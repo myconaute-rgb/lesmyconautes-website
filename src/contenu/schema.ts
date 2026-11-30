@@ -353,6 +353,22 @@ export const Pied = z.object({ schema: z.literal(1), type: z.literal("pied"), no
   legal: z.array(LienMenu).length(4),
 }).strict();
 
+/* ── 10. Le lot L8 (pas 11) : la 404 et les pages substrat ─────────── */
+
+/** Un bouton dont l'adresse reste dans le code, rangée par id (404 : avec la barre finale d'aujourd'hui). */
+const BoutonTexte = z.object({ id: Id, texte: Libelle }).strict();
+
+/**
+ * contenu/site/pages/404.json — la page introuvable. Son titre et sa description pour Google sont ici sans fiche
+ * (`noindex` : personne ne la trouve dans Google). Les adresses des boutons et des cartes restent dans la page.
+ */
+export const Page404 = z.object({ schema: z.literal(1), type: z.literal("page-404"), page: z.literal("/404"), nom: Libelle,
+  meta: Meta,
+  haut: z.object({ etiquette: Libelle, titre: Titre, phrase: Phrase,
+    boutons: z.array(BoutonTexte).length(2),
+    cartes: z.array(z.object({ id: Id, etiquette: Libelle, texte: Libelle }).strict()).length(3) }).strict(),
+}).strict();
+
 /** Les mentions permises sur une carte de gamme : une liste fermée, la même qu'en base (pas 8). */
 export const MENTIONS_FRAIS = ["Bientôt de retour !"] as const;
 /**
@@ -383,6 +399,7 @@ export type PageAgriculteurs = z.infer<typeof PageAgriculteurs>;
 export type Devis = z.infer<typeof Devis>;
 export type Entete = z.infer<typeof Entete>;
 export type Pied = z.infer<typeof Pied>;
+export type Page404 = z.infer<typeof Page404>;
 
 /** Chaque fichier de contenu/ et son schéma. Un fichier absent de cette liste est refusé. */
 export const FICHIERS = {
@@ -402,6 +419,7 @@ export const FICHIERS = {
   "site/partages/devis.json": Devis,
   "site/partages/entete.json": Entete,
   "site/partages/pied.json": Pied,
+  "site/pages/404.json": Page404,
   "donnees/publiques.json": Publiques,
 } as const;
 

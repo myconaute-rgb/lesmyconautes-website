@@ -12,7 +12,7 @@ import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import type { z } from "astro/zod";
 import { FICHIERS, enFrancais, type Appel, type Faq, type Gamme, type GrilleLivraison, type Liens, type Livraison,
-         type PageAccueil, type Publiques, type Contact, type PageContact, type PageParticuliers, type PagePros, type PageMyconautes, type PageAgriculteurs, type Devis, type Entete, type Pied } from "./schema.ts";
+         type PageAccueil, type Publiques, type Contact, type PageContact, type PageParticuliers, type PagePros, type PageMyconautes, type PageAgriculteurs, type Devis, type Entete, type Pied, type Page404 } from "./schema.ts";
 import type { Contexte } from "./texte.ts";
 import { ancresDansLeCode, fautesDeForme } from "./regles-forme.ts";
 
@@ -114,14 +114,15 @@ export function chargerPartage(nom: keyof typeof PARTAGES) {
   return lireFichier(PARTAGES[nom]);
 }
 
-/** Le fichier d'une page migrée (L2 : l'accueil ; L3 : contact ; L4 : particuliers ; L5 : pros, myconautes ; L6 : agriculteurs). */
+/** Le fichier d'une page migrée (L2 : l'accueil ; L3 : contact ; L4 : particuliers ; L5 : pros, myconautes ; L6 : agriculteurs ; L8 : 404). */
 export function chargerPage(nom: "accueil"): PageAccueil;
 export function chargerPage(nom: "contact"): PageContact;
 export function chargerPage(nom: "particuliers"): PageParticuliers;
 export function chargerPage(nom: "pros"): PagePros;
 export function chargerPage(nom: "myconautes"): PageMyconautes;
 export function chargerPage(nom: "agriculteurs"): PageAgriculteurs;
-export function chargerPage(nom: "accueil" | "contact" | "particuliers" | "pros" | "myconautes" | "agriculteurs") {
+export function chargerPage(nom: "404"): Page404;
+export function chargerPage(nom: "accueil" | "contact" | "particuliers" | "pros" | "myconautes" | "agriculteurs" | "404") {
   return lireFichier(`site/pages/${nom}.json`);
 }
 
