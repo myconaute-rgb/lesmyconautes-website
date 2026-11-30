@@ -1,0 +1,45 @@
+---
+/**
+ * L'appel du bas d'une page longue (pages substrat) — éditeur du site, lot L8 (pas 11). Même HTML que CTASection.astro
+ * (variante v1), ses mots lus dans le fichier de la page (bloc `<page>-appel`, R92). Les adresses viennent de la page.
+ */
+import { contexteTexte } from "../../contenu/charger.ts";
+import { REGLES } from "../../contenu/schema.ts";
+import { rendreTexte } from "../../contenu/texte.ts";
+import { repere, repereBloc } from "../../contenu/apercu.ts";
+
+interface Props {
+  page: string;
+  fichier: string;
+  appel: { titre: string; description: string; boutons: { id: string; texte: string }[] };
+  adresses: Record<string, string>;
+}
+const { page, fichier, appel, adresses } = Astro.props;
+const ctx = contexteTexte();
+const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendreTexte(s, regles, ctx);
+const [premier, second] = appel.boutons;
+const sortant = (href: string) => (href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {});
+---
+
+<section class="bg-brun text-ivoire px-6 py-20" {...repereBloc(`${page}-appel`, fichier)}>
+  <div class="max-w-3xl mx-auto text-center">
+    <h2 class="text-3xl md:text-4xl text-ivoire" {...repere("/appel/titre")} set:html={html(appel.titre, REGLES.titreLong)} />
+    <p class="mt-4 text-ivoire/70 leading-relaxed" {...repere("/appel/description")} set:html={html(appel.description, REGLES.phrase)} />
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <a
+        href={adresses[premier.id]}
+        {...sortant(adresses[premier.id])}
+        class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-terracotta text-ivoire font-semibold hover:brightness-110 transition shadow-sm"
+        {...repere(`/appel/boutons/@${premier.id}/texte`)}
+      >
+        <Fragment set:html={html(premier.texte, REGLES.libelle)} /> <span aria-hidden="true">→</span>
+      </a>
+      <a
+        href={adresses[second.id]}
+        class="inline-flex items-center gap-2 px-6 py-3 rounded-full border-2 border-ivoire/40 text-ivoire font-semibold hover:bg-ivoire/10 transition"
+        {...repere(`/appel/boutons/@${second.id}/texte`)}
+        set:html={html(second.texte, REGLES.libelle)}
+      />
+    </div>
+  </div>
+</section>

@@ -1,0 +1,444 @@
+{
+  "schema": 1,
+  "type": "page-substrat-pleurote",
+  "page": "/substrat-pleurote-pro",
+  "nom": "Substrat pleurote pro",
+  "meta": {
+    "titre": "Substrat pleurote professionnel bio — Ballots phase IV pour producteurs",
+    "description": "Substrat pleurote bio phase IV — ballots stérilisés en autoclave, fabriqués à la commande dans la Loire, certifiés AB FR-BIO-01. Producteur français, transport frigorifique. Grille tarifaire pro à venir.",
+    "descriptionDevis": "Substrat pleurote bio phase IV — ballots stérilisés en autoclave, fabriqués à la commande dans la Loire, certifiés AB FR-BIO-01. Producteur français, transport frigorifique. Prix calculé en ligne, transport compris."
+  },
+  "haut": {
+    "etiquette": "Substrat pro · Vague 1",
+    "titre": "Substrat pleurote professionnel — Fabriqué à la commande, *prix au sac connu d'avance*",
+    "description": "Producteur français en circuit court. Ballots stérilisés en phase IV active, densité d'inoculation 2 % maîtrisée, premiers primordia en 7 à 12 jours dans nos salles. Certifié AB FR-BIO-01.",
+    "boutons": [
+      {
+        "id": "grille",
+        "texte": "Recevoir notre grille tarifaire pro",
+        "texteDevis": "Calculer mon prix"
+      },
+      {
+        "id": "devis",
+        "texte": "Demander un devis palette"
+      }
+    ]
+  },
+  "ballot": {
+    "etiquette": "Le ballot",
+    "titre": "Notre substrat pleurote — *ce qu'il y a dans le ballot*",
+    "paragraphes": [
+      {
+        "id": "ballot",
+        "texte": "Notre **substrat pleurote professionnel** est un ballot à base de sciure de bois et de céréales, **stérilisé en autoclave** puis ensemencé avec du mycélium de *Pleurotus ostreatus*. Nos sacs sont remplis au volume : leur poids varie d'un lot à l'autre, entre 1,5 et 2,8 kg, et on vous l'annonce environ trois semaines avant le départ. On l'incube chez nous 2 à 3 semaines selon la souche, puis on le livre en **phase IV active** — autrement dit ballot incubé prêt à fructifier dès la mise en culture."
+      },
+      {
+        "id": "souches",
+        "texte": "On parle ici de *pleurote en huître*, *pleurote grise*, des souches sans spore (Karabella et Purati), et d'un hybride eryngii × ostreatus. Pas de pleurote rose ni de pleurote jaune au catalogue — c'est une perspective, pas une dispo aujourd'hui. C'est notre format de référence pour le **bloc substrat pleurote grise** en production professionnelle. Un ballot mycélium phase 4, calibré, fabriqué et incubé chez nous."
+      }
+    ]
+  },
+  "positionnement": {
+    "etiquette": "Notre positionnement",
+    "titre": "Substrat stérilisé, cycle court, *autre technologie*",
+    "citation": "Notre substrat pleurote est produit en France, certifié AB FR-BIO-01, livré en phase IV active. Ce trio, on y tient.",
+    "paragraphes": [
+      {
+        "id": "grandes-unites",
+        "texte": "Les grandes unités de production travaillent en blocs de 15 kg de substrat pasteurisé, pour des cycles de culture longs en grandes salles. C'est un autre métier, qui répond très bien à ses cibles — ce n'est simplement pas le nôtre. Nous, on propose un produit différent : ballot stérilisé en petit format, cycle court de 7 à 12 jours après mise en culture, planning précis, rotation rythmée."
+      }
+    ]
+  },
+  "process": {
+    "etiquette": "Notre process",
+    "titre": "Densité d'inoculation 2 % — *notre seuil maîtrisé*",
+    "paragraphes": [
+      {
+        "id": "densite",
+        "texte": "On tourne autour de **2 % d'inoculation** en référence — c'est le maximum qu'on se permet sur la formule pleurote. En conditions optimales, on peut chercher à descendre pour économiser sur le mycélium grain, sans sacrifier le rendement. Notre seuil bas testé est **0,5 %** — au-dessous, on perd le contrôle, le démarrage devient erratique, le rendement décroche."
+      },
+      {
+        "id": "sous-le-meme-toit",
+        "texte": "Ce réglage, on le tient parce que la **fabrication, l'incubation et le suivi de fructification se font sous le même toit** — chez nous. Les ajustements de densité, on les fait sur nos propres lots, avec retour direct du terrain."
+      }
+    ],
+    "encadre": {
+      "titre": "Stabilité du process",
+      "paragraphes": [
+        {
+          "id": "controle",
+          "texte": "On contrôle l'incubation tout au long du cycle, à notre contrôle de départ, on écarte les sacs qui montrent une contamination. Chaque écart est tracé, analysé, pris en compte sur le lot suivant."
+        },
+        {
+          "id": "exemple",
+          "accroche": "Un exemple concret —",
+          "texte": "il nous est arrivé de surincuber un lot de 2,5 semaines au-delà de la date prévue de mise en fructification. On l'avait considéré comme mort. Mis en culture, il a mis 3,5 semaines à se réveiller (au lieu des 7 à 12 jours en cycle normal). **Et ça a poussé.** Notre formule n'est pas calibrée pour ce genre d'écart, on ne le recommande pas — mais ça nous a appris la robustesse du mycélium en bonne santé. C'est le genre d'écart qui nourrit notre process."
+        },
+        {
+          "id": "continu",
+          "texte": "Vous recevez des sacs issus d'un process qu'on corrige en continu."
+        }
+      ]
+    }
+  },
+  "phase": {
+    "etiquette": "Phase IV",
+    "titre": "Phase IV — *ce que ça veut dire concrètement*",
+    "citation": "Le substrat est choqué en sortie d'incubation par le froid et fructifie directement après. Travailler avec des temps d'attente au frais plus longs n'a jamais montré de signes de rendement meilleur, au contraire : dégradation du substrat par le mycélium petit à petit.",
+    "paragraphes": [
+      {
+        "id": "phase-iv",
+        "texte": "La phase IV active, c'est un substrat entièrement colonisé, sorti d'incubation, choqué par le froid du transport — il « comprend » que c'est le moment de fructifier. À l'arrivée, mettez les sacs au froid (entre 2 et 4 °C) et en culture dans les 72 heures — le plus tôt est le mieux. Dans nos salles, les premiers primordia apparaissent en 7 à 12 jours, et la première récolte suit 3 à 5 jours plus tard."
+      },
+      {
+        "id": "page-tampon",
+        "texte": "Pour un panorama plus pédagogique de la différence phase III / phase IV, on a ouvert une page tampon dédiée : [substrat incubé prêt à fructifier](page:/substrat-incube-pret-fructifier)."
+      }
+    ],
+    "citationFin": "En quelques jours de cycle de vie, un jour peut être long pour un champignon."
+  },
+  "rendement": {
+    "etiquette": "Rendement",
+    "titre": "Rendement et *nombre de volées*",
+    "paragraphes": [
+      {
+        "id": "rendement",
+        "texte": "Dans nos salles, en cycles courts, on récolte **autour de 20 % du poids du sac à la mise en culture**, sur 2 à 3 volées. C'est notre ordre de grandeur, pas une promesse : chez vous, le résultat dépendra de votre salle et de votre conduite de culture — température, humidité, renouvellement d'air. On pourrait garder les blocs plus longtemps pour gratter du poids, mais on bascule alors sur des champignons surcalibrés ou déformés, difficiles à vendre. Nous, on vise la qualité régulière, pas le record."
+      }
+    ],
+    "tableau": {
+      "entetes": {
+        "nom": "Paramètre fructification pleurote",
+        "valeur": "Nos repères, dans nos salles"
+      },
+      "lignes": [
+        {
+          "id": "temperature",
+          "nom": "Température fructification",
+          "valeur": "12–20 °C selon souche"
+        },
+        {
+          "id": "hygrometrie-primordia",
+          "nom": "Hygrométrie phase primordia",
+          "valeur": "95 %"
+        },
+        {
+          "id": "hygrometrie-fructification",
+          "nom": "Hygrométrie phase fructification",
+          "valeur": "70–90 %"
+        },
+        {
+          "id": "co2",
+          "nom": "CO_{2} max",
+          "valeur": "< 700 ppm"
+        },
+        {
+          "id": "brassage",
+          "nom": "Brassage d'air",
+          "valeur": "Continu, obligatoire"
+        },
+        {
+          "id": "primordia",
+          "nom": "Délai mise en culture → primordia",
+          "valeur": "7–12 jours"
+        },
+        {
+          "id": "recolte",
+          "nom": "Délai primordia → récolte",
+          "valeur": "3–5 jours"
+        },
+        {
+          "id": "volees",
+          "nom": "Volées par ballot",
+          "valeur": "2 à 3"
+        },
+        {
+          "id": "duree",
+          "nom": "Durée de culture d'un ballot",
+          "valeur": "7–8 semaines"
+        }
+      ]
+    }
+  },
+  "varietes": {
+    "etiquette": "Notre gamme",
+    "titre": "Variétés disponibles — *pleurote gris et hybride eryngii × ostreatus*",
+    "gris": {
+      "titre": "Pleurote gris, en souches sans spore",
+      "paragraphes": [
+        {
+          "id": "souches",
+          "texte": "On travaille principalement deux souches : **Karabella** (avec K) et **Purati**. Sélectionnées pour la production agricole et la vente, on les apprécie pour leur productivité, la régularité des champignons et leur bonne tenue après récolte."
+        },
+        {
+          "id": "sans-spore",
+          "texte": "Le choix de souches sans spore répond à une exigence d'hygiène en salle (réduction des allergies, propreté de l'environnement de culture)."
+        }
+      ]
+    },
+    "hybride": {
+      "titre": "Notre hybride eryngii × ostreatus — une variété à part",
+      "texte": "Croisement entre le pleurote du panicaut (eryngii) et un pleurote en huître. Rendement plus faible que le pleurote gris classique, mais morphologie et texture singulières — un produit d'attrait pour la cible gastro. Si vous travaillez l'eryngii pur en parallèle, voir aussi notre [page substrat eryngii](page:/substrat-eryngii-panicaut)."
+    },
+    "encadre": {
+      "etiquette": "Variétés non encore au catalogue",
+      "texte": "Pleurote rose, pleurote jaune. Une introduction est envisagée à terme. Notre orientation actuelle privilégie la profondeur sur le pleurote gris — plusieurs souches travaillées, optimisées pour des productrices et producteurs qui doivent vivre de leur production."
+    },
+    "hericium": "Pour la culture du **hericium en pro** (production saisonnière), voir notre [substrat hericium pro](page:/substrat-hericium-pro) — méthode propriétaire d'entaille latérale, paramètres calibrés à 95/90/80–85 %."
+  },
+  "profils": {
+    "etiquette": "Pour qui",
+    "titre": "3 profils, *3 raisons de commander chez nous*",
+    "cartes": [
+      {
+        "id": "diversification",
+        "etiquette": "Profil 1",
+        "titre": "Productrice ou producteur établi en diversification",
+        "texte": "Vous fournissez déjà des marchés en légumes ou autres productions, et vous voulez compléter par quelques caisses de pleurote pour étoffer votre étal — particulièrement en période creuse des autres cultures. Volume régulier, sur un programme calé sur votre rythme de vente."
+      },
+      {
+        "id": "projet",
+        "etiquette": "Profil 2",
+        "titre": "Porteuse ou porteur de projet champignonnière",
+        "texte": "Vous voulez monter une champignonnière de zéro. Vous avez besoin de tester avant d'investir, de démarcher vos futurs clients avec un produit fini en main, de valider une idée. Une première commande d'essai pour démarrer, un programme régulier ensuite, quand le marché est validé.",
+        "conseil": {
+          "titre": "Notre conseil concret avant de se lancer :",
+          "citation": "Je fais surtout une bonne étude de marché autour de chez moi. Quand on n'a pas envie de le faire et qu'on ne le fait pas, on avance quand même, mais ça ne se finit pas terriblement."
+        }
+      },
+      {
+        "id": "agriculture",
+        "etiquette": "Profil 3",
+        "titre": "Agricultrice ou agriculteur en diversification",
+        "texte": "Vous voulez tester un nouveau produit dans vos canaux de vente existants — AMAP, maraîchage, vente directe à la ferme. Volume calé sur votre saisonnalité, à partir de 100 sacs par commande."
+      }
+    ]
+  },
+  "circuit": {
+    "etiquette": "Producteur français",
+    "titre": "Circuit court : *de notre atelier à votre salle*",
+    "paragraphes": [
+      {
+        "id": "atelier",
+        "texte": "On fabrique le substrat dans notre atelier de Rive-de-Gier (Loire), avec des matières premières sourcées en local. Le transport se fait en frigorifique, en général en **1 à 3 jours** selon votre département. Ce froid fait partie du process : il donne au mycélium le signal de la fructification."
+      },
+      {
+        "id": "direct",
+        "texte": "Notre choix : producteur direct, sans intermédiaire. On fabrique vos sacs à la commande — il faut environ trois semaines, alors passez commande **au moins 4 semaines avant la semaine de départ souhaitée**. Vos sacs sortent d'incubation, partent au froid, et arrivent chez vous prêts à fructifier. Peu de kilomètres, peu d'étapes, et au bout du fil des gens qui connaissent votre lot."
+      }
+    ]
+  },
+  "cycle": {
+    "etiquette": "Cycle court",
+    "titre": "Pourquoi le cycle court *protège votre culture*",
+    "paragraphes": [
+      {
+        "id": "hygiene",
+        "texte": "Le cycle court n'est pas qu'une question de planning : c'est aussi un avantage hygiénique structurel. Pendant la phase d'incubation chez nous, le ballot stérilisé reste fermé — le mycélium se développe à l'abri des contaminants ambiants pendant sa période la plus sensible. Une fois en fructification chez vous, la durée courte (7 à 8 semaines chez nous) limite naturellement la fenêtre pendant laquelle acariens, moucherons ou moisissures pourraient s'installer durablement dans votre salle."
+      },
+      {
+        "id": "demarrer",
+        "texte": "Concrètement : c'est un atout quand on **démarre un projet** dans un local pas encore optimisé. Le ballot fermé pendant l'incubation isole le mycélium, et la rotation rapide en salle laisse moins de temps aux nuisibles pour s'installer — deux protections qui se cumulent. Ça ne remplace pas l'hygiène de votre salle, mais ça vous laisse de la marge pour la mettre au point."
+      }
+    ]
+  },
+  "commande": {
+    "etiquette": "Commande",
+    "titre": "Conditionnement, *palette, livraison*",
+    "chiffres": [
+      {
+        "id": "essai",
+        "etiquette": "Commande d'essai",
+        "valeur": "Dès 100 sacs",
+        "texte": "Pour tester nos sacs dans vos installations."
+      },
+      {
+        "id": "programme",
+        "etiquette": "Programme",
+        "valeur": "3 commandes / 3 mois",
+        "texte": "Notre façon de travailler : un calendrier convenu ensemble."
+      },
+      {
+        "id": "long-cours",
+        "etiquette": "Au long cours",
+        "valeur": "Tarif négocié",
+        "texte": "Quand le programme se prolonge au-delà de trois mois."
+      }
+    ],
+    "paragraphes": [
+      {
+        "id": "transport",
+        "texte": "Transport frigorifique organisé par nos soins avec un transporteur partenaire (les frais de transport et d'emballage figurent sur la confirmation de commande), ou enlèvement à Rive-de-Gier. Le substrat se paie avant le départ : vous connaissez le poids de votre lot et le prix exact environ trois semaines avant, et vous pouvez modifier ou annuler sans frais jusqu'à 21 jours avant le départ. Une **page explicative** simple et opérationnelle accompagne chaque commande, pour qu'elle soit transmissible aux nouvelles générations qu'on aimerait voir s'intéresser à la culture du champignon."
+      }
+    ],
+    "gros": {
+      "texte": "**Acheter du substrat pleurote bio en gros** ? On vend au sac : le prix du sac suit le poids annoncé de votre lot, et notre grille donne le prix pour chaque poids. Vous savez ce que vous achetez avant de payer. La grille tarifaire pro est envoyée sur demande — fiche en cours d'actualisation.",
+      "texteDevis": "**Acheter du substrat pleurote bio en gros** ? On vend au sac : le prix du sac suit le poids annoncé de votre lot, et notre grille donne le prix pour chaque poids. Vous savez ce que vous achetez avant de payer. Calculez votre prix juste en dessous : l'estimation s'affiche tout de suite, transport et emballage compris."
+    },
+    "cgv": "Le substrat sert uniquement à produire des champignons frais. Il ne se consomme pas. Le détail est dans nos [conditions générales de vente du substrat](page:/cgv-substrat-pro)."
+  },
+  "grille": {
+    "etiquette": "Grille tarifaire",
+    "titre": "Grille tarifaire pro — *prix au sac, connu d'avance*",
+    "paragraphes": [
+      {
+        "id": "finalisation",
+        "texte": "Notre grille tarifaire pro est en finalisation. Elle donne le **prix du sac selon le poids annoncé du lot**, par variété, avec les conditions de commande (à partir de 100 sacs) et de transport en France métropolitaine."
+      },
+      {
+        "id": "recevoir",
+        "texte": "Recevez-la directement quand elle sera publiée. Laissez-nous votre nom, votre email, la variété qui vous intéresse et un volume estimé — on vous l'envoie dès qu'elle est prête, et on prend en compte votre profil pour la version qu'on vous transmet."
+      }
+    ],
+    "formulaire": {
+      "nom": "Nom",
+      "email": "Email",
+      "varietes": "Variété(s) d'intérêt",
+      "volume": "Volume estimé",
+      "codePostal": "Code postal",
+      "aideCodePostal": "Sert à estimer les frais de transport (facultatif)."
+    }
+  },
+  "grilleDevis": {
+    "etiquette": "Votre prix",
+    "titre": "Votre prix pro — *calculé tout de suite*",
+    "texte": "Choisissez vos variétés et vos quantités. Vous recevez un code par mail : tapez-le, et votre estimation s'affiche, **substrat, emballage et transport compris**. Nous allons ensuite vous rappeler pour l'ajuster et répondre à vos questions techniques."
+  },
+  "certification": {
+    "etiquette": "Certification",
+    "titre": "Certification AB FR-BIO-01 — *produits transmissibles en AB à vos clients*",
+    "citation": "Toute notre matière première est tracée dans les audits BIO avec le cahier des charges BIO. On peut vendre avec un certificat BIO. Et comme ça, les produits qui découlent de notre produit peuvent être vendus en AB par nos clients.",
+    "paragraphes": [
+      {
+        "id": "intrant",
+        "texte": "Concrètement, **substrat pleurote AB certifié** = un intrant certifié, certificat à l'appui, pour votre propre production en AB. Notre certificat (Ecocert, n° FR-BIO-01.250-0043443.2026.003) couvre la totalité de notre cycle, de la matière première à l'expédition. La certification de vos champignons, elle, se fait avec votre organisme certificateur."
+      }
+    ]
+  },
+  "faq": {
+    "etiquette": "FAQ",
+    "titre": "Questions *fréquentes pros*",
+    "questions": [
+      {
+        "id": "rendement",
+        "question": "Quel rendement attendre par ballot de pleurote ?",
+        "paragraphes": [
+          {
+            "id": "reponse",
+            "texte": "Dans nos salles, en cycles courts, on récolte **autour de 20 % du poids du sac à la mise en culture**, sur 2 à 3 volées. C'est un ordre de grandeur, pas un engagement : chez vous, tout dépendra de votre conduite de culture. Si un chiffre est décisif pour votre projet, commencez par une commande d'essai et mesurez chez vous."
+          }
+        ]
+      },
+      {
+        "id": "phases",
+        "question": "Différence entre phase III et phase IV ?",
+        "paragraphes": [
+          {
+            "id": "reponse",
+            "texte": "La **phase III** correspond à l'inoculation et au début de colonisation du substrat par le mycélium. La **phase IV** correspond au substrat entièrement colonisé, prêt à fructifier — c'est ce que nous livrons. Voir le détail pédagogique sur [notre page dédiée](page:/substrat-incube-pret-fructifier)."
+          }
+        ]
+      },
+      {
+        "id": "volees",
+        "question": "Combien de volées sur un ballot ?",
+        "paragraphes": [
+          {
+            "id": "reponse",
+            "texte": "Chez nous, **2 à 3 volées**. Les premiers primordia arrivent 7 à 12 jours après la mise en culture, la récolte 3 à 5 jours plus tard, et un ballot reste en culture 7 à 8 semaines. Ce sont nos repères de salle."
+          }
+        ]
+      },
+      {
+        "id": "livraison",
+        "question": "Comment se passe la livraison ?",
+        "paragraphes": [
+          {
+            "id": "reponse",
+            "texte": "On fabrique à la commande : passez commande **au moins 4 semaines avant la semaine de départ souhaitée**. Le **transport frigorifique** se fait avec notre transporteur partenaire, partout en France métropolitaine — ou vous enlevez votre commande à Rive-de-Gier. À réception : au froid entre 2 et 4 °C, et en culture dans les 72 heures."
+          }
+        ]
+      },
+      {
+        "id": "poids",
+        "question": "Quel poids un ballot et un sac ?",
+        "paragraphes": [
+          {
+            "id": "reponse",
+            "texte": "Nos sacs sont remplis au volume : leur poids varie d'un lot à l'autre, **entre 1,5 et 2,8 kg**, selon les matières premières et leur humidité. Le poids de votre lot vous est annoncé environ trois semaines avant le départ, et le prix du sac en tient compte. Le jour du départ, on pèse votre commande : s'il manque du poids par rapport à ce que vous avez payé, on ajoute des sacs."
+          }
+        ]
+      },
+      {
+        "id": "minimum",
+        "question": "Quelle quantité minimale de commande ?",
+        "paragraphes": [
+          {
+            "id": "reponse",
+            "texte": "**100 sacs par commande.** On travaille sur programme : au moins trois commandes sur trois mois, après une première commande d'essai si vous le souhaitez."
+          }
+        ]
+      },
+      {
+        "id": "bio",
+        "question": "Êtes-vous certifiés bio ?",
+        "paragraphes": [
+          {
+            "id": "reponse",
+            "texte": "Oui — **certifié AB FR-BIO-01** par Ecocert (n° FR-BIO-01.250-0043443.2026.003). Vos champignons issus de nos ballots peuvent être vendus en AB, dès lors que votre propre production est certifiée."
+          }
+        ]
+      },
+      {
+        "id": "chapeaux",
+        "question": "Pourquoi mes pleurotes ont des chapeaux retournés et de longues tiges ?",
+        "paragraphes": [
+          {
+            "id": "reponse",
+            "texte": "C'est un signe typique de **sous-ventilation** : trop de CO₂, pas assez d'oxygène. Un pleurote en bonne forme pousse en grappes serrées (forme d'huître), avec chapeaux enroulés à l'horizontale — pas de tiges verticales. Solution : ventilation continue, brassage d'air, CO₂ maintenu sous 700 ppm."
+          }
+        ]
+      },
+      {
+        "id": "essai",
+        "question": "Peut-on tester avant de s'engager ?",
+        "paragraphes": [
+          {
+            "id": "reponse",
+            "texte": "Oui. Une première commande d'essai, à partir de 100 sacs, vous permet de tester nos sacs dans vos installations avant de convenir d'un programme. Vous cultivez pour le plaisir, à la maison ? C'est sur notre [page particuliers](page:/particuliers)."
+          }
+        ]
+      }
+    ]
+  },
+  "devis": {
+    "etiquette": "Devis substrat pleurote pro",
+    "titre": "Demandez un *devis palette*",
+    "texte": "Indiquez votre volume cible, votre fréquence, et votre profil (production en cours, projet, diversification). Réponse rapide, devis adapté, grille tarifaire transmise.",
+    "texteDevis": "Indiquez votre volume cible, votre fréquence, et votre profil (production en cours, projet, diversification). Votre estimation s'affiche tout de suite, et nous allons vous rappeler pour l'ajuster.",
+    "boutons": [
+      {
+        "id": "devis",
+        "texte": "Demander un devis palette"
+      },
+      {
+        "id": "ecrire",
+        "texte": "Nous écrire"
+      }
+    ]
+  },
+  "appel": {
+    "titre": "Une question avant d'engager une palette ?",
+    "description": "On répond directement — par mail, téléphone, ou de visu sur place à Rive-de-Gier.",
+    "boutons": [
+      {
+        "id": "ecrire",
+        "texte": "Nous écrire"
+      },
+      {
+        "id": "substrats",
+        "texte": "Voir tous nos substrats"
+      }
+    ]
+  }
+}

@@ -19,27 +19,9 @@ export interface FaqLdItem {
   answer: string;
 }
 
-/**
- * Strip basique du HTML pour générer la version plain text destinée au JSON-LD.
- * - Conserve le texte des balises inline (<strong>, <em>, <sup>, <a>)
- * - Conserve le texte des blocs (<p>, <blockquote>) en les séparant par un espace
- * - Décode &nbsp; → espace normal
- * - Collapse les espaces multiples
- */
-export function stripHtml(html: string): string {
-  return html
-    .replace(/<\/(p|blockquote|div)>\s*<(p|blockquote|div)[^>]*>/g, " ")
-    .replace(/<[^>]+>/g, "")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#x27;/g, "'")
-    .replace(/&#39;/g, "'")
-    .replace(/\s+/g, " ")
-    .trim();
-}
+/** Le texte nu d'un HTML : une seule fonction, partagée avec les pages migrées (src/contenu/longues.ts, R62). */
+import { stripHtml } from "../../contenu/longues.ts";
+export { stripHtml };
 
 export function toLdItems(items: readonly FaqItem[]): FaqLdItem[] {
   return items.map((it) => ({

@@ -81,6 +81,22 @@ const COMPOSANTS_MIGRES = [
   { fichier: "src/components/Footer.astro", verrouilles: ["© Les Myconautes - SCEA GRANGE CHAMPIGNONS"] },
   // Lot L8 (pas 11) : contenu/site/pages/404.json.
   { fichier: "src/pages/404.astro", verrouilles: [] },
+  // Lot L8 (pas 11) : les pages substrat, contenu/site/pages/substrat-*.json (brief rendu/21).
+  // Verrouillés (R63) : le nom, la description et le nom latin des données structurées de produit.
+  { fichier: "src/pages/substrat-pleurote-pro.astro", verrouilles: [
+    "Substrat de pleurote professionnel bio", "Pleurotus ostreatus (pleurote en huître)",
+    "Ballot de substrat colonisé en phase IV active pour culture professionnelle de pleurote (Pleurotus ostreatus). Stérilisé en autoclave, densité d'inoculation 2 % maîtrisée, souches sans spore Karabella et Purati, hybride eryngii × ostreatus. Certifié FR-BIO-01.",
+  ] },
+  { fichier: "src/components/longues/HautLong.astro", verrouilles: [] },
+  { fichier: "src/components/longues/AppelLong.astro", verrouilles: [] },
+  // Le formulaire de la grille (R4) : variétés et volumes proposés (valeurs envoyées), message d'erreur. Le bouton, le
+  // consentement et la réussite (deux états) sont aussi verrouillés, dans une expression que ce contrôle ne lit pas.
+  { fichier: "src/components/longues/FormulaireGrille.astro", verrouilles: [
+    "pleurote_gris", "hybride", "eryngii", "hericium", "essai_100_sacs", "100_300_sacs", "plus_300_sacs", "ne_sait_pas",
+    "Pleurote gris (Karabella, Purati)", "Hybride eryngii × ostreatus", "Eryngii (pleurote du panicaut)", "Hericium (saisonnier)",
+    "— Sélectionnez —", "Commande d'essai (100 sacs)", "100 à 300 sacs par commande", "Plus de 300 sacs par commande",
+    "Je ne sais pas encore", "Une erreur est survenue. Réessayez, ou écrivez directement à myconautes &#x40; pm.me .",
+  ] },
   { fichier: "src/pages/myconautes.astro", verrouilles: [   // données structurées (R6, R63)
     "À propos — Champignonnière artisanale FR-BIO-01",
     "Champignonnière artisanale fondée en 2015 à Rive-de-Gier (Loire). Producteur direct certifié FR-BIO-01, variétés exotiques bio.",
@@ -577,6 +593,12 @@ await controle("Données affichées (donnees.ts, geste donnees)", async () => {
 });
 
 /* ── Pas 9 : les phrases du calculateur de devis vivent dans contenu/ (brief rendu/19 § 4.1, § 4.2) ── */
+await controle("Périmètre : la FAQ pour Google suit la FAQ de la page (R62, pas 11)", async () => {
+  const { spawnSync } = await import("node:child_process");
+  const r = spawnSync("node", [join(RACINE, "scripts/perimetre-faq-essai.mjs")], { encoding: "utf8" });
+  return r.status === 0 ? [] : r.stdout.split("\n").filter((l) => l.startsWith("✗"));
+});
+
 await controle("Calculateur de devis : aucune phrase dans son script, variables justes (R92, R20, R18)", async () => {
   const erreurs = [];
   // 1. Le script : ses chaînes ne sont que des classes, des sélecteurs, des noms techniques. Une chaîne qui a un

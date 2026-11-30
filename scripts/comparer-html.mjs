@@ -44,6 +44,9 @@
  *       - l'en-tête (<head>), les données structurées et le plan du site sont identiques ; seule exception (lot T) :
  *         si la carte pose un bloc touché sur le <head> (« <page>-meta »), le texte du <title> et le content de
  *         meta description, og:title et og:description peuvent changer, et rien d'autre du <head> ;
+ *         seconde exception (pas 11, R62) : si la carte montre un bloc touché « <page>-faq », le JSON-LD FAQPage peut
+ *         changer, et seulement ses questions et réponses (name, text) ; chacune doit alors égaler, en texte nu, la
+ *         question et la réponse montrées dans ce bloc, dans le même ordre ; les autres scripts restent identiques ;
  *       - hors HTML : tout est identique, feuille de style comprise (aucune règle ajoutée) ; seule exception (pas 5) :
  *         --images <nom de base>[,…] admet en plus les fichiers de _astro/ nés de ces images (« univers-chef-3fa9c21b. »),
  *         et --anciennes <nom de base>[,…] la disparition de ceux de l'image remplacée, que plus rien n'affiche.
@@ -56,7 +59,7 @@
  */
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join, relative, sep, basename } from "node:path";
-import { parse } from "parse5";
+import { parse, serialize } from "parse5";
 import postcss from "postcss";
 
 const ADMIS = new Set(["version.json"]);
@@ -248,6 +251,35 @@ function serialiserTete(head) {
 }
 
 /**
+ * Pas 11 (R62) : la FAQ d'une page longue. Le JSON-LD FAQPage, ses textes (name, text) masqués ; le reste comparé tel quel.
+ * `texteNu` : la même fonction que stripHtml (src/contenu/longues.ts), qui écrit ces textes à la construction.
+ */
+const texteNu = (html) => html
+  .replace(/<\/(p|blockquote|div)>\s*<(p|blockquote|div)[^>]*>/g, " ")
+  .replace(/<[^>]+>/g, "")
+  .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+  .replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&#39;/g, "'")
+  .replace(/\s+/g, " ").trim();
+const texteLd = (n) => enfants(n).map((x) => x.value ?? "").join("");
+const lireLd = (n) => { try { return JSON.parse(texteLd(n)); } catch { return null; } };
+const EST_LD = (n) => n.tagName === "script" && attr(n, "type") === "application/ld+json";
+const EST_FAQ_LD = (n) => EST_LD(n) && lireLd(n)?.["@type"] === "FAQPage";
+function serialiserFaqLd(n) {
+  const d = lireLd(n);
+  const masque = { ...d, mainEntity: (d.mainEntity ?? []).map((q) => ({ ...q, name: "(question éditable)",
+    acceptedAnswer: { ...q.acceptedAnswer, text: "(réponse éditable)" } })) };
+  return `${signature(n)}\n${JSON.stringify(masque)}`;
+}
+/** Les questions et réponses montrées sous un nœud (FAQItem : <details>, <summary><span>question</span>, puis la réponse). */
+function faqMontree(racine) {
+  return trouver(racine, (n) => n.tagName === "details").map((d) => {
+    const elems = enfants(d).filter((x) => x.tagName);
+    const span = enfants(elems[0]).find((x) => x.tagName === "span");
+    return { question: texteNu(serialize(span)), reponse: texteNu(serialize(elems[1])) };
+  });
+}
+
+/**
  * Témoin et contrôle marchent ensemble ; la carte suit le contrôle (même arbre, E1), script d'édition ôté.
  * Sous un élément de la carte qui porte un data-bloc touché, tout écart est permis. Ailleurs, aucun.
  */
@@ -259,8 +291,10 @@ function comparerPerimetre(htmlTemoin, htmlControle, htmlCarte, blocs) {
     const bloc = c?.tagName ? attr(c, "data-bloc") : undefined;
     if (bloc && blocs.has(bloc)) {
       if (serialiser(a) !== serialiser(b)) blocsChanges.add(bloc);
+      if (bloc.endsWith("-faq")) faqsLibres.push(b);
       return;
     }
+    if (faqLibre && EST_FAQ_LD(b)) return;   // contrôlé plus bas, avec la FAQ montrée
     if (signature(a) !== signature(b)) {
       ecarts.push(`${chemin} : hors des blocs touchés\n      témoin   : ${court(signature(a))}\n      contrôle : ${court(signature(b))}`);
       return;
@@ -274,6 +308,8 @@ function comparerPerimetre(htmlTemoin, htmlControle, htmlCarte, blocs) {
     for (let i = 0; i < kb.length; i++) marcher(ka[i], kb[i], c ? kc[i] : null, `${chemin} › ${kb[i].tagName ?? kb[i].nodeName}[${i}]`);
   };
   const [ta, tb, tc] = [parse(htmlTemoin), parse(htmlControle), parse(htmlCarte)];
+  const faqLibre = trouver(tc, (n) => blocs.has(attr(n, "data-bloc")) && attr(n, "data-bloc").endsWith("-faq")).length > 0;
+  const faqsLibres = [];
   marcher(ta, tb, tc, "");
   // Ceinture et bretelles : formulaires, en-tête et données structurées identiques, même dans un bloc touché.
   // R4 (pas 7, lot L3) : dans un formulaire, seul le texte d'un libellé éditable (data-champ dans la carte) peut
@@ -286,11 +322,27 @@ function comparerPerimetre(htmlTemoin, htmlControle, htmlCarte, blocs) {
   const teteLibre = trouver(tc, (n) => n.tagName === "head").some((h) => blocs.has(attr(h, "data-bloc")));
   const zones = [
     ["en-tête", (n) => n.tagName === "head", teteLibre ? serialiserTete : serialiser],
-    ["données structurées", (n) => n.tagName === "script" && attr(n, "type") === "application/ld+json", serialiser],
+    ["données structurées", EST_LD, (n) => (faqLibre && EST_FAQ_LD(n) ? serialiserFaqLd(n) : serialiser(n))],
   ];
   for (const [nom, test, ecrire] of zones) {
     const za = trouver(ta, test).map(ecrire), zb = trouver(tb, test).map(ecrire);
     if (za.length !== zb.length || za.some((z, i) => z !== zb[i])) ecarts.push(`${nom} : différent entre le témoin et le contrôle`);
+  }
+  // Pas 11 (R62) : la FAQ libre, chaque question et réponse du JSON-LD égale celle montrée, dans le même ordre.
+  if (faqLibre) {
+    const montree = faqsLibres.flatMap(faqMontree);
+    const lds = trouver(tb, EST_FAQ_LD).map(lireLd);
+    if (lds.length !== 1) ecarts.push(`données structurées : ${lds.length} FAQPage dans le contrôle (une attendue avec la FAQ touchée)`);
+    else {
+      const ld = (lds[0].mainEntity ?? []).map((q) => ({ question: q.name, reponse: q.acceptedAnswer?.text }));
+      if (ld.length !== montree.length) ecarts.push(`données structurées : ${ld.length} questions pour Google, ${montree.length} sur la page`);
+      ld.forEach((q, i) => {
+        const m = montree[i];
+        if (!m) return;
+        if (q.question !== m.question) ecarts.push(`données structurées : la question ${i + 1} pour Google n'est pas celle de la page\n      Google : ${court(q.question)}\n      page   : ${court(m.question)}`);
+        if (q.reponse !== m.reponse) ecarts.push(`données structurées : la réponse ${i + 1} pour Google n'est pas celle de la page\n      Google : ${court(q.reponse ?? "")}\n      page   : ${court(m.reponse)}`);
+      });
+    }
   }
   if (teteLibre) for (const h of trouver(tb, (n) => n.tagName === "head")) {
     const t = trouver(h, (n) => n.tagName === "title")[0];

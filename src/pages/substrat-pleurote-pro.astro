@@ -1,34 +1,61 @@
 ---
+/**
+ * /substrat-pleurote-pro — éditeur du site, lot L8 (pas 11, brief rendu/21). Chaque mot vient de
+ * contenu/site/pages/substrat-pleurote-pro.json (R92), un bloc par section (`substrat-pleurote-pro-<clé>`).
+ *
+ * Restent ici, verrouillés : le balisage et ses classes, les adresses des boutons et des liens d'ancre, les données
+ * structurées de produit et le fil d'Ariane (R63). La FAQ visible et son JSON-LD lisent le même texte (R62, longues.ts).
+ * Les deux branches du calculateur de devis (`DEVIS_ACTIF`) sont au contenu ; l'état allumé n'a pas de fiche.
+ */
 import BaseLayout from "../layouts/BaseLayout.astro";
-import PageHero from "../components/PageHero.astro";
-import CTASection from "../components/CTASection.astro";
+import HautLong from "../components/longues/HautLong.astro";
+import AppelLong from "../components/longues/AppelLong.astro";
+import FormulaireGrille from "../components/longues/FormulaireGrille.astro";
 import FAQItem from "../components/FAQItem.astro";
-import HoneypotField from "../components/HoneypotField.astro";
-import Turnstile from "../components/Turnstile.astro";
 import DevisSubstrat from "@devis-substrat";
 import { DEVIS_ACTIF } from "../config/devis";
 import ProductLd from "../components/seo/ProductLd.astro";
 import FaqLd from "../components/seo/FaqLd.astro";
 import BreadcrumbLd from "../components/seo/BreadcrumbLd.astro";
-import { FAQ_PLEUROTE } from "../data/faqs/substrat-pleurote-pro";
-import { toLdItems } from "../data/faqs/_utils";
 import agriPleurotePic from "../assets/photos/agri-pleurote.jpg";
+import { chargerPage, contexteTexte } from "../contenu/charger.ts";
+import { REGLES } from "../contenu/schema.ts";
+import { rendreTexte } from "../contenu/texte.ts";
+import { repere, repereBloc } from "../contenu/apercu.ts";
+import { classeParagraphe, faqLd, htmlQuestion } from "../contenu/longues.ts";
+
+const PAGE = "substrat-pleurote-pro";
+const FICHIER = "site/pages/substrat-pleurote-pro.json";
+const c = chargerPage("substrat-pleurote-pro");
+/* Les titres : leur italique en terracotta. Les textes : l'italique nu, les liens soulignés. */
+const ctxTitre = contexteTexte({ classeItalique: "italic text-terracotta" });
+const ctx = contexteTexte({ classeItalique: "", classeLien: "underline hover:text-violet-profond" });
+const titre = (s: string) => rendreTexte(s, REGLES.titreLong, ctxTitre);
+const long = (s: string) => rendreTexte(s, REGLES.long, ctx);
+const cellule = (s: string) => rendreTexte(s, REGLES.cellule, ctx);
+const libelle = (s: string) => rendreTexte(s, REGLES.libelle, ctx);
+const bloc = (cle: string) => repereBloc(`${PAGE}-${cle}`, FICHIER);
+const CITATION_FAQ = "";
+const ETIQUETTE = "text-xs font-semibold tracking-widest uppercase text-terracotta";
+const TITRE = "mt-2 text-3xl md:text-4xl text-brun";
+const CITATION = "mt-6 border-l-4 border-terracotta pl-5 py-3 italic text-brun font-display leading-relaxed";
+const { ballot, positionnement, process, phase, rendement, varietes, profils, circuit, cycle, commande, grille, grilleDevis,
+  certification, faq, devis } = c;
+const derniereLigne = rendement.tableau.lignes.length - 1;
 ---
 
 <BaseLayout
-  title="Substrat pleurote professionnel bio — Ballots phase IV pour producteurs"
-  description={DEVIS_ACTIF
-    ? "Substrat pleurote bio phase IV — ballots stérilisés en autoclave, fabriqués à la commande dans la Loire, certifiés AB FR-BIO-01. Producteur français, transport frigorifique. Prix calculé en ligne, transport compris."
-    : "Substrat pleurote bio phase IV — ballots stérilisés en autoclave, fabriqués à la commande dans la Loire, certifiés AB FR-BIO-01. Producteur français, transport frigorifique. Grille tarifaire pro à venir."}
+  title={c.meta.titre}
+  description={DEVIS_ACTIF && c.meta.descriptionDevis ? c.meta.descriptionDevis : c.meta.description}
+  google="substrat-pleurote-pro"
 >
-  <PageHero
+  <HautLong
     theme="terracotta"
-    label="Substrat pro · Vague 1"
-    title="Substrat pleurote professionnel — Fabriqué à la commande, prix au sac connu d'avance"
-    highlight="prix au sac connu d'avance"
-    description="Producteur français en circuit court. Ballots stérilisés en phase IV active, densité d'inoculation 2 % maîtrisée, premiers primordia en 7 à 12 jours dans nos salles. Certifié AB FR-BIO-01."
-    primaryCta={{ href: "#grille-pleurote", label: DEVIS_ACTIF ? "Calculer mon prix" : "Recevoir notre grille tarifaire pro" }}
-    secondaryCta={{ href: "#devis-pleurote", label: "Demander un devis palette" }}
+    page={PAGE}
+    fichier={FICHIER}
+    haut={c.haut}
+    adresses={{ grille: "#grille-pleurote", devis: "#devis-pleurote" }}
+    devisActif={DEVIS_ACTIF}
   />
 
   <ProductLd
@@ -50,7 +77,7 @@ import agriPleurotePic from "../assets/photos/agri-pleurote.jpg";
       { name: "Transport", value: "Frigorifique, France métropolitaine" },
     ]}
   />
-  <FaqLd slug="substrat-pleurote-pro" items={toLdItems(FAQ_PLEUROTE)} />
+  <FaqLd slug="substrat-pleurote-pro" items={faqLd(faq.questions, ctx, CITATION_FAQ)} />
   <BreadcrumbLd items={[
     { name: "Accueil", url: "/" },
     { name: "Agriculteurs", url: "/agriculteurs" },
@@ -59,151 +86,94 @@ import agriPleurotePic from "../assets/photos/agri-pleurote.jpg";
 
   <article class="bg-ivoire">
     <!-- H2 1 — Notre substrat pleurote — ce qu'il y a dans le ballot -->
-    <section class="px-6 py-16">
+    <section class="px-6 py-16" {...bloc("ballot")}>
       <div class="max-w-3xl mx-auto">
-        <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">Le ballot</span>
-        <h2 class="mt-2 text-3xl md:text-4xl text-brun">Notre substrat pleurote — <em class="italic text-terracotta">ce qu'il y a dans le ballot</em></h2>
+        <span class={ETIQUETTE} {...repere("/ballot/etiquette")} set:html={libelle(ballot.etiquette)} />
+        <h2 class={TITRE} {...repere("/ballot/titre")} set:html={titre(ballot.titre)} />
 
         <div class="mt-6 space-y-4 text-brun-clair leading-relaxed">
-          <p>
-            Notre <strong>substrat pleurote professionnel</strong> est un ballot à base de sciure de bois et de céréales, <strong>stérilisé en autoclave</strong> puis ensemencé avec du mycélium de <em>Pleurotus ostreatus</em>. Nos sacs sont remplis au volume&nbsp;: leur poids varie d'un lot à l'autre, entre 1,5 et 2,8 kg, et on vous l'annonce environ trois semaines avant le départ. On l'incube chez nous 2 à 3 semaines selon la souche, puis on le livre en <strong>phase IV active</strong> — autrement dit ballot incubé prêt à fructifier dès la mise en culture.
-          </p>
-          <p>
-            On parle ici de <em>pleurote en huître</em>, <em>pleurote grise</em>, des souches sans spore (Karabella et Purati), et d'un hybride eryngii × ostreatus. Pas de pleurote rose ni de pleurote jaune au catalogue — c'est une perspective, pas une dispo aujourd'hui. C'est notre format de référence pour le <strong>bloc substrat pleurote grise</strong> en production professionnelle. Un ballot mycélium phase 4, calibré, fabriqué et incubé chez nous.
-          </p>
+          {ballot.paragraphes.map((p) => <p {...repere(`/ballot/paragraphes/@${p.id}/texte`)} set:html={long(p.texte)} />)}
         </div>
       </div>
     </section>
 
     <!-- H2 2 — Notre positionnement : substrat stérilisé, cycle court, autre technologie -->
-    <section class="bg-creme px-6 py-16">
+    <section class="bg-creme px-6 py-16" {...bloc("positionnement")}>
       <div class="max-w-3xl mx-auto">
-        <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">Notre positionnement</span>
-        <h2 class="mt-2 text-3xl md:text-4xl text-brun">Substrat stérilisé, cycle court, <em class="italic text-terracotta">autre technologie</em></h2>
+        <span class={ETIQUETTE} {...repere("/positionnement/etiquette")} set:html={libelle(positionnement.etiquette)} />
+        <h2 class={TITRE} {...repere("/positionnement/titre")} set:html={titre(positionnement.titre)} />
 
-        <blockquote class="mt-6 border-l-4 border-terracotta pl-5 py-3 italic text-brun font-display leading-relaxed">
-          Notre substrat pleurote est produit en France, certifié AB FR-BIO-01, livré en phase IV active. Ce trio, on y tient.
-        </blockquote>
+        <blockquote class={CITATION} {...repere("/positionnement/citation")} set:html={long(positionnement.citation)} />
 
         <div class="mt-5 space-y-4 text-brun-clair leading-relaxed">
-          <p>
-            Les grandes unités de production travaillent en blocs de 15 kg de substrat pasteurisé, pour des cycles de culture longs en grandes salles. C'est un autre métier, qui répond très bien à ses cibles — ce n'est simplement pas le nôtre. Nous, on propose un produit différent&nbsp;: ballot stérilisé en petit format, cycle court de 7 à 12 jours après mise en culture, planning précis, rotation rythmée.
-          </p>
+          {positionnement.paragraphes.map((p) => <p {...repere(`/positionnement/paragraphes/@${p.id}/texte`)} set:html={long(p.texte)} />)}
         </div>
       </div>
     </section>
 
     <!-- H2 3 — Notre process : densité d'inoculation 2 % maîtrisée -->
-    <section id="process" class="px-6 py-16">
+    <section id="process" class="px-6 py-16" {...bloc("process")}>
       <div class="max-w-3xl mx-auto">
-        <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">Notre process</span>
-        <h2 class="mt-2 text-3xl md:text-4xl text-brun">Densité d'inoculation 2 % — <em class="italic text-terracotta">notre seuil maîtrisé</em></h2>
+        <span class={ETIQUETTE} {...repere("/process/etiquette")} set:html={libelle(process.etiquette)} />
+        <h2 class={TITRE} {...repere("/process/titre")} set:html={titre(process.titre)} />
 
         <div class="mt-6 space-y-4 text-brun-clair leading-relaxed">
-          <p>
-            On tourne autour de <strong>2 % d'inoculation</strong> en référence — c'est le maximum qu'on se permet sur la formule pleurote. En conditions optimales, on peut chercher à descendre pour économiser sur le mycélium grain, sans sacrifier le rendement. Notre seuil bas testé est <strong>0,5 %</strong> — au-dessous, on perd le contrôle, le démarrage devient erratique, le rendement décroche.
-          </p>
-          <p>
-            Ce réglage, on le tient parce que la <strong>fabrication, l'incubation et le suivi de fructification se font sous le même toit</strong> — chez nous. Les ajustements de densité, on les fait sur nos propres lots, avec retour direct du terrain.
-          </p>
+          {process.paragraphes.map((p) => <p {...repere(`/process/paragraphes/@${p.id}/texte`)} set:html={long(p.texte)} />)}
         </div>
 
         <div class="mt-8 bg-creme rounded-2xl p-6 ring-1 ring-brun/5 space-y-3">
-          <h3 class="text-base font-display text-brun">Stabilité du process</h3>
-          <p class="text-sm text-brun-clair leading-relaxed">
-            On contrôle l'incubation tout au long du cycle, à notre contrôle de départ, on écarte les sacs qui montrent une contamination. Chaque écart est tracé, analysé, pris en compte sur le lot suivant.
-          </p>
-          <p class="text-sm text-brun-clair leading-relaxed">
-            <span class="font-semibold text-brun">Un exemple concret —</span> il nous est arrivé de surincuber un lot de 2,5 semaines au-delà de la date prévue de mise en fructification. On l'avait considéré comme mort. Mis en culture, il a mis 3,5 semaines à se réveiller (au lieu des 7 à 12 jours en cycle normal). <strong>Et ça a poussé.</strong> Notre formule n'est pas calibrée pour ce genre d'écart, on ne le recommande pas — mais ça nous a appris la robustesse du mycélium en bonne santé. C'est le genre d'écart qui nourrit notre process.
-          </p>
-          <p class="text-sm text-brun-clair leading-relaxed">
-            Vous recevez des sacs issus d'un process qu'on corrige en continu.
-          </p>
+          <h3 class="text-base font-display text-brun" {...repere("/process/encadre/titre")} set:html={titre(process.encadre.titre)} />
+          {process.encadre.paragraphes.map((p) => p.accroche ? (
+            <p class="text-sm text-brun-clair leading-relaxed" {...repere(`/process/encadre/paragraphes/@${p.id}/texte`)}>
+              <span class="font-semibold text-brun" {...repere(`/process/encadre/paragraphes/@${p.id}/accroche`)} set:html={cellule(p.accroche)} /> <Fragment set:html={long(p.texte)} />
+            </p>
+          ) : (
+            <p class="text-sm text-brun-clair leading-relaxed" {...repere(`/process/encadre/paragraphes/@${p.id}/texte`)} set:html={long(p.texte)} />
+          ))}
         </div>
       </div>
     </section>
 
     <!-- H2 4 — Phase IV active -->
-    <section class="bg-creme px-6 py-16">
+    <section class="bg-creme px-6 py-16" {...bloc("phase")}>
       <div class="max-w-3xl mx-auto">
-        <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">Phase IV</span>
-        <h2 class="mt-2 text-3xl md:text-4xl text-brun">Phase IV — <em class="italic text-terracotta">ce que ça veut dire concrètement</em></h2>
+        <span class={ETIQUETTE} {...repere("/phase/etiquette")} set:html={libelle(phase.etiquette)} />
+        <h2 class={TITRE} {...repere("/phase/titre")} set:html={titre(phase.titre)} />
 
-        <blockquote class="mt-6 border-l-4 border-terracotta pl-5 py-3 italic text-brun font-display leading-relaxed">
-          Le substrat est choqué en sortie d'incubation par le froid et fructifie directement après. Travailler avec des temps d'attente au frais plus longs n'a jamais montré de signes de rendement meilleur, au contraire : dégradation du substrat par le mycélium petit à petit.
-        </blockquote>
+        <blockquote class={CITATION} {...repere("/phase/citation")} set:html={long(phase.citation)} />
 
         <div class="mt-5 space-y-4 text-brun-clair leading-relaxed">
-          <p>
-            La phase IV active, c'est un substrat entièrement colonisé, sorti d'incubation, choqué par le froid du transport — il « comprend » que c'est le moment de fructifier. À l'arrivée, mettez les sacs au froid (entre 2 et 4 °C) et en culture dans les 72 heures — le plus tôt est le mieux. Dans nos salles, les premiers primordia apparaissent en 7 à 12 jours, et la première récolte suit 3 à 5 jours plus tard.
-          </p>
-          <p>
-            Pour un panorama plus pédagogique de la différence phase III / phase IV, on a ouvert une page tampon dédiée&nbsp;: <a href="/substrat-incube-pret-fructifier" class="underline hover:text-violet-profond">substrat incubé prêt à fructifier</a>.
-          </p>
-          <blockquote class="border-l-4 border-lavande pl-4 py-1 italic font-display text-brun leading-relaxed">
-            En quelques jours de cycle de vie, un jour peut être long pour un champignon.
-          </blockquote>
+          {phase.paragraphes.map((p) => <p {...repere(`/phase/paragraphes/@${p.id}/texte`)} set:html={long(p.texte)} />)}
+          <blockquote class="border-l-4 border-lavande pl-4 py-1 italic font-display text-brun leading-relaxed" {...repere("/phase/citationFin")} set:html={long(phase.citationFin)} />
         </div>
       </div>
     </section>
 
     <!-- H2 5 — Rendement et nombre de volées -->
-    <section class="px-6 py-16">
+    <section class="px-6 py-16" {...bloc("rendement")}>
       <div class="max-w-3xl mx-auto">
-        <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">Rendement</span>
-        <h2 class="mt-2 text-3xl md:text-4xl text-brun">Rendement et <em class="italic text-terracotta">nombre de volées</em></h2>
+        <span class={ETIQUETTE} {...repere("/rendement/etiquette")} set:html={libelle(rendement.etiquette)} />
+        <h2 class={TITRE} {...repere("/rendement/titre")} set:html={titre(rendement.titre)} />
 
         <div class="mt-6 space-y-4 text-brun-clair leading-relaxed">
-          <p>
-            Dans nos salles, en cycles courts, on récolte <strong>autour de 20 % du poids du sac à la mise en culture</strong>, sur 2 à 3 volées. C'est notre ordre de grandeur, pas une promesse&nbsp;: chez vous, le résultat dépendra de votre salle et de votre conduite de culture — température, humidité, renouvellement d'air. On pourrait garder les blocs plus longtemps pour gratter du poids, mais on bascule alors sur des champignons surcalibrés ou déformés, difficiles à vendre. Nous, on vise la qualité régulière, pas le record.
-          </p>
+          {rendement.paragraphes.map((p) => <p {...repere(`/rendement/paragraphes/@${p.id}/texte`)} set:html={long(p.texte)} />)}
         </div>
 
         <div class="mt-8 overflow-x-auto">
           <table class="w-full text-sm">
             <thead>
               <tr class="border-b-2 border-brun/10 text-left">
-                <th class="py-3 pr-4 font-semibold text-brun">Paramètre fructification pleurote</th>
-                <th class="py-3 font-semibold text-brun">Nos repères, dans nos salles</th>
+                <th class="py-3 pr-4 font-semibold text-brun" {...repere("/rendement/tableau/entetes/nom")} set:html={cellule(rendement.tableau.entetes.nom)} />
+                <th class="py-3 font-semibold text-brun" {...repere("/rendement/tableau/entetes/valeur")} set:html={cellule(rendement.tableau.entetes.valeur)} />
               </tr>
             </thead>
             <tbody class="text-brun-clair">
-              <tr class="border-b border-brun/5">
-                <td class="py-3 pr-4">Température fructification</td>
-                <td class="py-3 font-display text-brun">12–20 °C selon souche</td>
-              </tr>
-              <tr class="border-b border-brun/5">
-                <td class="py-3 pr-4">Hygrométrie phase primordia</td>
-                <td class="py-3 font-display text-brun">95 %</td>
-              </tr>
-              <tr class="border-b border-brun/5">
-                <td class="py-3 pr-4">Hygrométrie phase fructification</td>
-                <td class="py-3 font-display text-brun">70–90 %</td>
-              </tr>
-              <tr class="border-b border-brun/5">
-                <td class="py-3 pr-4">CO<sub>2</sub> max</td>
-                <td class="py-3 font-display text-brun">&lt; 700 ppm</td>
-              </tr>
-              <tr class="border-b border-brun/5">
-                <td class="py-3 pr-4">Brassage d'air</td>
-                <td class="py-3 font-display text-brun">Continu, obligatoire</td>
-              </tr>
-              <tr class="border-b border-brun/5">
-                <td class="py-3 pr-4">Délai mise en culture → primordia</td>
-                <td class="py-3 font-display text-brun">7–12 jours</td>
-              </tr>
-              <tr class="border-b border-brun/5">
-                <td class="py-3 pr-4">Délai primordia → récolte</td>
-                <td class="py-3 font-display text-brun">3–5 jours</td>
-              </tr>
-              <tr class="border-b border-brun/5">
-                <td class="py-3 pr-4">Volées par ballot</td>
-                <td class="py-3 font-display text-brun">2 à 3</td>
-              </tr>
-              <tr>
-                <td class="py-3 pr-4">Durée de culture d'un ballot</td>
-                <td class="py-3 font-display text-brun">7–8 semaines</td>
-              </tr>
+              {rendement.tableau.lignes.map((l, i) => (
+                <tr class={i < derniereLigne ? "border-b border-brun/5" : undefined}>
+                  <td class="py-3 pr-4" {...repere(`/rendement/tableau/lignes/@${l.id}/nom`)} set:html={cellule(l.nom)} />
+                  <td class="py-3 font-display text-brun" {...repere(`/rendement/tableau/lignes/@${l.id}/valeur`)} set:html={cellule(l.valeur)} />
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
@@ -211,152 +181,99 @@ import agriPleurotePic from "../assets/photos/agri-pleurote.jpg";
     </section>
 
     <!-- H2 6 — Variétés disponibles -->
-    <section class="bg-creme px-6 py-16">
+    <section class="bg-creme px-6 py-16" {...bloc("varietes")}>
       <div class="max-w-3xl mx-auto">
-        <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">Notre gamme</span>
-        <h2 class="mt-2 text-3xl md:text-4xl text-brun">Variétés disponibles — <em class="italic text-terracotta">pleurote gris et hybride eryngii × ostreatus</em></h2>
+        <span class={ETIQUETTE} {...repere("/varietes/etiquette")} set:html={libelle(varietes.etiquette)} />
+        <h2 class={TITRE} {...repere("/varietes/titre")} set:html={titre(varietes.titre)} />
 
-        <h3 class="mt-6 text-lg font-display text-brun">Pleurote gris, en souches sans spore</h3>
+        <h3 class="mt-6 text-lg font-display text-brun" {...repere("/varietes/gris/titre")} set:html={titre(varietes.gris.titre)} />
         <div class="mt-3 space-y-4 text-brun-clair leading-relaxed">
-          <p>
-            On travaille principalement deux souches&nbsp;: <strong>Karabella</strong> (avec K) et <strong>Purati</strong>. Sélectionnées pour la production agricole et la vente, on les apprécie pour leur productivité, la régularité des champignons et leur bonne tenue après récolte.
-          </p>
-          <p>
-            Le choix de souches sans spore répond à une exigence d'hygiène en salle (réduction des allergies, propreté de l'environnement de culture).
-          </p>
+          {varietes.gris.paragraphes.map((p) => <p {...repere(`/varietes/gris/paragraphes/@${p.id}/texte`)} set:html={long(p.texte)} />)}
         </div>
 
-        <h3 class="mt-8 text-lg font-display text-brun">Notre hybride eryngii × ostreatus — une variété à part</h3>
-        <p class="mt-3 text-sm text-brun-clair leading-relaxed">
-          Croisement entre le pleurote du panicaut (eryngii) et un pleurote en huître. Rendement plus faible que le pleurote gris classique, mais morphologie et texture singulières — un produit d'attrait pour la cible gastro. Si vous travaillez l'eryngii pur en parallèle, voir aussi notre <a href="/substrat-eryngii-panicaut" class="underline hover:text-violet-profond">page substrat eryngii</a>.
-        </p>
+        <h3 class="mt-8 text-lg font-display text-brun" {...repere("/varietes/hybride/titre")} set:html={titre(varietes.hybride.titre)} />
+        <p class="mt-3 text-sm text-brun-clair leading-relaxed" {...repere("/varietes/hybride/texte")} set:html={long(varietes.hybride.texte)} />
 
         <div class="mt-6 bg-ivoire rounded-2xl p-5 ring-1 ring-brun/5">
-          <p class="text-xs uppercase tracking-wider text-brun-clair/70">Variétés non encore au catalogue</p>
-          <p class="mt-2 text-sm text-brun-clair leading-relaxed">
-            Pleurote rose, pleurote jaune. Une introduction est envisagée à terme. Notre orientation actuelle privilégie la profondeur sur le pleurote gris — plusieurs souches travaillées, optimisées pour des productrices et producteurs qui doivent vivre de leur production.
-          </p>
+          <p class="text-xs uppercase tracking-wider text-brun-clair/70" {...repere("/varietes/encadre/etiquette")} set:html={libelle(varietes.encadre.etiquette)} />
+          <p class="mt-2 text-sm text-brun-clair leading-relaxed" {...repere("/varietes/encadre/texte")} set:html={long(varietes.encadre.texte)} />
         </div>
 
-        <p class="mt-6 text-sm text-brun-clair leading-relaxed">
-          Pour la culture du <strong>hericium en pro</strong> (production saisonnière), voir notre <a href="/substrat-hericium-pro" class="underline hover:text-violet-profond">substrat hericium pro</a> — méthode propriétaire d'entaille latérale, paramètres calibrés à 95/90/80–85 %.
-        </p>
+        <p class="mt-6 text-sm text-brun-clair leading-relaxed" {...repere("/varietes/hericium")} set:html={long(varietes.hericium)} />
       </div>
     </section>
 
     <!-- H2 7 — Pour qui — 3 profils, 3 raisons de commander chez nous -->
-    <section class="px-6 py-16">
+    <section class="px-6 py-16" {...bloc("profils")}>
       <div class="max-w-3xl mx-auto">
-        <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">Pour qui</span>
-        <h2 class="mt-2 text-3xl md:text-4xl text-brun">3 profils, <em class="italic text-terracotta">3 raisons de commander chez nous</em></h2>
+        <span class={ETIQUETTE} {...repere("/profils/etiquette")} set:html={libelle(profils.etiquette)} />
+        <h2 class={TITRE} {...repere("/profils/titre")} set:html={titre(profils.titre)} />
 
         <div class="mt-6 grid md:grid-cols-3 gap-5">
-          <div class="bg-creme rounded-2xl p-6 ring-1 ring-brun/5">
-            <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">Profil 1</span>
-            <h3 class="mt-2 text-base font-display text-brun">Productrice ou producteur établi en diversification</h3>
-            <p class="mt-3 text-sm text-brun-clair leading-relaxed">
-              Vous fournissez déjà des marchés en légumes ou autres productions, et vous voulez compléter par quelques caisses de pleurote pour étoffer votre étal — particulièrement en période creuse des autres cultures. Volume régulier, sur un programme calé sur votre rythme de vente.
-            </p>
-          </div>
-
-          <div class="bg-creme rounded-2xl p-6 ring-1 ring-brun/5">
-            <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">Profil 2</span>
-            <h3 class="mt-2 text-base font-display text-brun">Porteuse ou porteur de projet champignonnière</h3>
-            <p class="mt-3 text-sm text-brun-clair leading-relaxed">
-              Vous voulez monter une champignonnière de zéro. Vous avez besoin de tester avant d'investir, de démarcher vos futurs clients avec un produit fini en main, de valider une idée. Une première commande d'essai pour démarrer, un programme régulier ensuite, quand le marché est validé.
-            </p>
-            <p class="mt-4 text-sm text-brun font-semibold">Notre conseil concret avant de se lancer&nbsp;:</p>
-            <blockquote class="mt-2 border-l-4 border-terracotta pl-4 py-1 italic font-display text-brun text-sm leading-relaxed">
-              Je fais surtout une bonne étude de marché autour de chez moi. Quand on n'a pas envie de le faire et qu'on ne le fait pas, on avance quand même, mais ça ne se finit pas terriblement.
-            </blockquote>
-          </div>
-
-          <div class="bg-creme rounded-2xl p-6 ring-1 ring-brun/5">
-            <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">Profil 3</span>
-            <h3 class="mt-2 text-base font-display text-brun">Agricultrice ou agriculteur en diversification</h3>
-            <p class="mt-3 text-sm text-brun-clair leading-relaxed">
-              Vous voulez tester un nouveau produit dans vos canaux de vente existants — AMAP, maraîchage, vente directe à la ferme. Volume calé sur votre saisonnalité, à partir de 100 sacs par commande.
-            </p>
-          </div>
+          {profils.cartes.map((carte) => (
+            <div class="bg-creme rounded-2xl p-6 ring-1 ring-brun/5">
+              <span class={ETIQUETTE} {...repere(`/profils/cartes/@${carte.id}/etiquette`)} set:html={libelle(carte.etiquette)} />
+              <h3 class="mt-2 text-base font-display text-brun" {...repere(`/profils/cartes/@${carte.id}/titre`)} set:html={titre(carte.titre)} />
+              <p class="mt-3 text-sm text-brun-clair leading-relaxed" {...repere(`/profils/cartes/@${carte.id}/texte`)} set:html={long(carte.texte)} />
+              {carte.conseil && (
+                <p class="mt-4 text-sm text-brun font-semibold" {...repere(`/profils/cartes/@${carte.id}/conseil/titre`)} set:html={cellule(carte.conseil.titre)} />
+                <blockquote class="mt-2 border-l-4 border-terracotta pl-4 py-1 italic font-display text-brun text-sm leading-relaxed" {...repere(`/profils/cartes/@${carte.id}/conseil/citation`)} set:html={long(carte.conseil.citation)} />
+              )}
+            </div>
+          ))}
         </div>
       </div>
     </section>
 
     <!-- H2 8 — Producteur français — circuit court -->
-    <section class="bg-creme px-6 py-16">
+    <section class="bg-creme px-6 py-16" {...bloc("circuit")}>
       <div class="max-w-3xl mx-auto">
-        <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">Producteur français</span>
-        <h2 class="mt-2 text-3xl md:text-4xl text-brun">Circuit court&nbsp;: <em class="italic text-terracotta">de notre atelier à votre salle</em></h2>
+        <span class={ETIQUETTE} {...repere("/circuit/etiquette")} set:html={libelle(circuit.etiquette)} />
+        <h2 class={TITRE} {...repere("/circuit/titre")} set:html={titre(circuit.titre)} />
 
         <div class="mt-6 space-y-4 text-brun-clair leading-relaxed">
-          <p>
-            On fabrique le substrat dans notre atelier de Rive-de-Gier (Loire), avec des matières premières sourcées en local. Le transport se fait en frigorifique, en général en <strong>1 à 3 jours</strong> selon votre département. Ce froid fait partie du process&nbsp;: il donne au mycélium le signal de la fructification.
-          </p>
-          <p>
-            Notre choix&nbsp;: producteur direct, sans intermédiaire. On fabrique vos sacs à la commande — il faut environ trois semaines, alors passez commande <strong>au moins 4 semaines avant la semaine de départ souhaitée</strong>. Vos sacs sortent d'incubation, partent au froid, et arrivent chez vous prêts à fructifier. Peu de kilomètres, peu d'étapes, et au bout du fil des gens qui connaissent votre lot.
-          </p>
+          {circuit.paragraphes.map((p) => <p {...repere(`/circuit/paragraphes/@${p.id}/texte`)} set:html={long(p.texte)} />)}
         </div>
       </div>
     </section>
 
     <!-- H2 9 — Pourquoi le cycle court protège votre culture -->
-    <section class="px-6 py-16">
+    <section class="px-6 py-16" {...bloc("cycle")}>
       <div class="max-w-3xl mx-auto">
-        <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">Cycle court</span>
-        <h2 class="mt-2 text-3xl md:text-4xl text-brun">Pourquoi le cycle court <em class="italic text-terracotta">protège votre culture</em></h2>
+        <span class={ETIQUETTE} {...repere("/cycle/etiquette")} set:html={libelle(cycle.etiquette)} />
+        <h2 class={TITRE} {...repere("/cycle/titre")} set:html={titre(cycle.titre)} />
 
         <div class="mt-6 space-y-4 text-brun-clair leading-relaxed">
-          <p>
-            Le cycle court n'est pas qu'une question de planning&nbsp;: c'est aussi un avantage hygiénique structurel. Pendant la phase d'incubation chez nous, le ballot stérilisé reste fermé — le mycélium se développe à l'abri des contaminants ambiants pendant sa période la plus sensible. Une fois en fructification chez vous, la durée courte (7 à 8 semaines chez nous) limite naturellement la fenêtre pendant laquelle acariens, moucherons ou moisissures pourraient s'installer durablement dans votre salle.
-          </p>
-          <p>
-            Concrètement&nbsp;: c'est un atout quand on <strong>démarre un projet</strong> dans un local pas encore optimisé. Le ballot fermé pendant l'incubation isole le mycélium, et la rotation rapide en salle laisse moins de temps aux nuisibles pour s'installer — deux protections qui se cumulent. Ça ne remplace pas l'hygiène de votre salle, mais ça vous laisse de la marge pour la mettre au point.
-          </p>
+          {cycle.paragraphes.map((p) => <p {...repere(`/cycle/paragraphes/@${p.id}/texte`)} set:html={long(p.texte)} />)}
         </div>
       </div>
     </section>
 
     <!-- H2 10 — Conditionnement, palette, livraison -->
-    <section class="bg-creme px-6 py-16">
+    <section class="bg-creme px-6 py-16" {...bloc("commande")}>
       <div class="max-w-3xl mx-auto">
-        <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">Commande</span>
-        <h2 class="mt-2 text-3xl md:text-4xl text-brun">Conditionnement, <em class="italic text-terracotta">palette, livraison</em></h2>
+        <span class={ETIQUETTE} {...repere("/commande/etiquette")} set:html={libelle(commande.etiquette)} />
+        <h2 class={TITRE} {...repere("/commande/titre")} set:html={titre(commande.titre)} />
 
         <div class="mt-6 grid sm:grid-cols-3 gap-4">
-          <div class="bg-ivoire rounded-2xl p-5 ring-1 ring-brun/5 text-center">
-            <div class="text-xs uppercase tracking-wider text-brun-clair/70">Commande d'essai</div>
-            <div class="font-display text-2xl text-brun mt-1">Dès 100 sacs</div>
-            <p class="text-xs text-brun-clair mt-2">Pour tester nos sacs dans vos installations.</p>
-          </div>
-          <div class="bg-ivoire rounded-2xl p-5 ring-1 ring-brun/5 text-center">
-            <div class="text-xs uppercase tracking-wider text-brun-clair/70">Programme</div>
-            <div class="font-display text-2xl text-brun mt-1">3 commandes / 3 mois</div>
-            <p class="text-xs text-brun-clair mt-2">Notre façon de travailler&nbsp;: un calendrier convenu ensemble.</p>
-          </div>
-          <div class="bg-ivoire rounded-2xl p-5 ring-1 ring-brun/5 text-center">
-            <div class="text-xs uppercase tracking-wider text-brun-clair/70">Au long cours</div>
-            <div class="font-display text-2xl text-brun mt-1">Tarif négocié</div>
-            <p class="text-xs text-brun-clair mt-2">Quand le programme se prolonge au-delà de trois mois.</p>
-          </div>
+          {commande.chiffres.map((ch) => (
+            <div class="bg-ivoire rounded-2xl p-5 ring-1 ring-brun/5 text-center">
+              <div class="text-xs uppercase tracking-wider text-brun-clair/70" {...repere(`/commande/chiffres/@${ch.id}/etiquette`)} set:html={libelle(ch.etiquette)} />
+              <div class="font-display text-2xl text-brun mt-1" {...repere(`/commande/chiffres/@${ch.id}/valeur`)} set:html={libelle(ch.valeur)} />
+              <p class="text-xs text-brun-clair mt-2" {...repere(`/commande/chiffres/@${ch.id}/texte`)} set:html={cellule(ch.texte)} />
+            </div>
+          ))}
         </div>
 
         <div class="mt-6 space-y-4 text-brun-clair leading-relaxed">
-          <p>
-            Transport frigorifique organisé par nos soins avec un transporteur partenaire (les frais de transport et d'emballage figurent sur la confirmation de commande), ou enlèvement à Rive-de-Gier. Le substrat se paie avant le départ&nbsp;: vous connaissez le poids de votre lot et le prix exact environ trois semaines avant, et vous pouvez modifier ou annuler sans frais jusqu'à 21 jours avant le départ. Une <strong>page explicative</strong> simple et opérationnelle accompagne chaque commande, pour qu'elle soit transmissible aux nouvelles générations qu'on aimerait voir s'intéresser à la culture du champignon.
-          </p>
+          {commande.paragraphes.map((p) => <p {...repere(`/commande/paragraphes/@${p.id}/texte`)} set:html={long(p.texte)} />)}
           {DEVIS_ACTIF ? (
-          <p>
-            <strong>Acheter du substrat pleurote bio en gros</strong>&nbsp;? On vend au sac&nbsp;: le prix du sac suit le poids annoncé de votre lot, et notre grille donne le prix pour chaque poids. Vous savez ce que vous achetez avant de payer. Calculez votre prix juste en dessous&nbsp;: l'estimation s'affiche tout de suite, transport et emballage compris.
-          </p>
+          <p set:html={long(commande.gros.texteDevis)} />
           ) : (
-          <p>
-            <strong>Acheter du substrat pleurote bio en gros</strong>&nbsp;? On vend au sac&nbsp;: le prix du sac suit le poids annoncé de votre lot, et notre grille donne le prix pour chaque poids. Vous savez ce que vous achetez avant de payer. La grille tarifaire pro est envoyée sur demande — fiche en cours d'actualisation.
-          </p>
+          <p {...repere("/commande/gros/texte")} set:html={long(commande.gros.texte)} />
           )}
         </div>
-        <p class="mt-6 text-sm text-brun-clair leading-relaxed">
-          Le substrat sert uniquement à produire des champignons frais. Il ne se consomme pas. Le détail est dans nos <a href="/cgv-substrat-pro" class="underline hover:text-violet-profond">conditions générales de vente du substrat</a>.
-        </p>
+        <p class="mt-6 text-sm text-brun-clair leading-relaxed" {...repere("/commande/cgv")} set:html={long(commande.cgv)} />
       </div>
     </section>
 
@@ -365,196 +282,63 @@ import agriPleurotePic from "../assets/photos/agri-pleurote.jpg";
       <Fragment>
     <section id="grille-pleurote" class="px-6 py-16">
       <div class="max-w-3xl mx-auto">
-        <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">Votre prix</span>
-        <h2 class="mt-2 text-3xl md:text-4xl text-brun">Votre prix pro — <em class="italic text-terracotta">calculé tout de suite</em></h2>
+        <span class={ETIQUETTE} set:html={libelle(grilleDevis.etiquette)} />
+        <h2 class={TITRE} set:html={titre(grilleDevis.titre)} />
 
         <div class="mt-6 mb-8 space-y-4 text-brun-clair leading-relaxed">
-          <p>
-            Choisissez vos variétés et vos quantités. Vous recevez un code par mail&nbsp;: tapez-le, et votre estimation s'affiche, <strong>substrat, emballage et transport compris</strong>. Nous allons ensuite vous rappeler pour l'ajuster et répondre à vos questions techniques.
-          </p>
+          <p set:html={long(grilleDevis.texte)} />
         </div>
 
         <DevisSubstrat />
 
         <div class="hidden" data-devis-repli>
-          <form class="grid gap-4 bg-creme rounded-2xl p-8 ring-1 ring-brun/5" data-grille-form>
-            <p class="text-sm text-brun-clair">Le calcul en ligne est indisponible pour l'instant. Laissez-nous votre demande : nous allons vous rappeler avec votre prix.</p>
-            <HoneypotField />
-            <div class="grid sm:grid-cols-2 gap-4">
-              <div>
-                <label for="gp-name" class="block text-xs font-semibold uppercase tracking-wider text-brun-clair mb-1">Nom *</label>
-                <input id="gp-name" name="name" type="text" required class="w-full px-4 py-3 rounded-xl bg-ivoire border-2 border-brun/10 focus:border-terracotta focus:outline-none text-sm" />
-              </div>
-              <div>
-                <label for="gp-email" class="block text-xs font-semibold uppercase tracking-wider text-brun-clair mb-1">Email *</label>
-                <input id="gp-email" name="email" type="email" required class="w-full px-4 py-3 rounded-xl bg-ivoire border-2 border-brun/10 focus:border-terracotta focus:outline-none text-sm" />
-              </div>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-brun-clair mb-2">Variété(s) d'intérêt *</label>
-              <div class="grid sm:grid-cols-2 gap-2">
-                <label class="flex items-center gap-2 text-sm text-brun-clair px-3 py-2 rounded-xl bg-ivoire border-2 border-brun/10 hover:border-terracotta cursor-pointer">
-                  <input type="checkbox" name="varietes" value="pleurote_gris" class="accent-terracotta" />
-                  <span>Pleurote gris (Karabella, Purati)</span>
-                </label>
-                <label class="flex items-center gap-2 text-sm text-brun-clair px-3 py-2 rounded-xl bg-ivoire border-2 border-brun/10 hover:border-terracotta cursor-pointer">
-                  <input type="checkbox" name="varietes" value="hybride" class="accent-terracotta" />
-                  <span>Hybride eryngii × ostreatus</span>
-                </label>
-                <label class="flex items-center gap-2 text-sm text-brun-clair px-3 py-2 rounded-xl bg-ivoire border-2 border-brun/10 hover:border-terracotta cursor-pointer">
-                  <input type="checkbox" name="varietes" value="eryngii" class="accent-terracotta" />
-                  <span>Eryngii (pleurote du panicaut)</span>
-                </label>
-                <label class="flex items-center gap-2 text-sm text-brun-clair px-3 py-2 rounded-xl bg-ivoire border-2 border-brun/10 hover:border-terracotta cursor-pointer">
-                  <input type="checkbox" name="varietes" value="hericium" class="accent-terracotta" />
-                  <span>Hericium (saisonnier)</span>
-                </label>
-              </div>
-            </div>
-            <div>
-              <label for="gp-volume" class="block text-xs font-semibold uppercase tracking-wider text-brun-clair mb-1">Volume estimé</label>
-              <select id="gp-volume" name="volume" class="w-full px-4 py-3 rounded-xl bg-ivoire border-2 border-brun/10 focus:border-terracotta focus:outline-none text-sm">
-                <option value="">— Sélectionnez —</option>
-                <option value="essai_100_sacs">Commande d'essai (100 sacs)</option>
-                <option value="100_300_sacs">100 à 300 sacs par commande</option>
-                <option value="plus_300_sacs">Plus de 300 sacs par commande</option>
-                <option value="ne_sait_pas">Je ne sais pas encore</option>
-              </select>
-            </div>
-            <div>
-              <label for="gp-postal" class="block text-xs font-semibold uppercase tracking-wider text-brun-clair mb-1">Code postal</label>
-              <input id="gp-postal" name="postal_code" type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" placeholder="42800" class="w-full px-4 py-3 rounded-xl bg-ivoire border-2 border-brun/10 focus:border-terracotta focus:outline-none text-sm" />
-              <p class="text-xs text-brun-clair/70 mt-1">Sert à estimer les frais de transport (facultatif).</p>
-            </div>
-            <Turnstile />
-            <button type="submit" class="justify-self-start inline-flex items-center gap-2 px-6 py-3 rounded-full bg-brun text-ivoire font-semibold hover:brightness-110 transition shadow-sm">
-              Envoyer ma demande →
-            </button>
-            <p class="text-xs text-brun-clair/70 leading-relaxed">
-              En envoyant ce formulaire, vous acceptez que vos données (nom, email, variété, volume, code postal) soient utilisées pour vous répondre avec un prix et un éventuel suivi commercial. <a href="/mentions-legales" class="underline hover:text-violet-profond">Plus d'infos</a>.
-            </p>
-            <p class="hidden text-sm text-turquoise font-semibold" data-form-success>
-              Merci, votre demande est partie. Nous allons vous rappeler avec votre prix.
-            </p>
-            <p class="hidden text-sm text-terracotta font-semibold" data-form-error>
-              Une erreur est survenue. Réessayez, ou écrivez directement à <span class="underline">myconautes &#x40; pm.me</span>.
-            </p>
-          </form>
+          <FormulaireGrille repli />
         </div>
       </div>
     </section>
       </Fragment>
     ) : (
       <Fragment>
-    <section id="grille-pleurote" class="px-6 py-16">
+    <section id="grille-pleurote" class="px-6 py-16" {...bloc("grille")}>
       <div class="max-w-3xl mx-auto">
-        <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">Grille tarifaire</span>
-        <h2 class="mt-2 text-3xl md:text-4xl text-brun">Grille tarifaire pro — <em class="italic text-terracotta">prix au sac, connu d'avance</em></h2>
+        <span class={ETIQUETTE} {...repere("/grille/etiquette")} set:html={libelle(grille.etiquette)} />
+        <h2 class={TITRE} {...repere("/grille/titre")} set:html={titre(grille.titre)} />
 
         <div class="mt-6 space-y-4 text-brun-clair leading-relaxed">
-          <p>
-            Notre grille tarifaire pro est en finalisation. Elle donne le <strong>prix du sac selon le poids annoncé du lot</strong>, par variété, avec les conditions de commande (à partir de 100 sacs) et de transport en France métropolitaine.
-          </p>
-          <p>
-            Recevez-la directement quand elle sera publiée. Laissez-nous votre nom, votre email, la variété qui vous intéresse et un volume estimé — on vous l'envoie dès qu'elle est prête, et on prend en compte votre profil pour la version qu'on vous transmet.
-          </p>
+          {grille.paragraphes.map((p) => <p {...repere(`/grille/paragraphes/@${p.id}/texte`)} set:html={long(p.texte)} />)}
         </div>
 
-        <form class="mt-8 grid gap-4 bg-creme rounded-2xl p-8 ring-1 ring-brun/5" data-grille-form>
-          <HoneypotField />
-          <div class="grid sm:grid-cols-2 gap-4">
-            <div>
-              <label for="gp-name" class="block text-xs font-semibold uppercase tracking-wider text-brun-clair mb-1">Nom *</label>
-              <input id="gp-name" name="name" type="text" required class="w-full px-4 py-3 rounded-xl bg-ivoire border-2 border-brun/10 focus:border-terracotta focus:outline-none text-sm" />
-            </div>
-            <div>
-              <label for="gp-email" class="block text-xs font-semibold uppercase tracking-wider text-brun-clair mb-1">Email *</label>
-              <input id="gp-email" name="email" type="email" required class="w-full px-4 py-3 rounded-xl bg-ivoire border-2 border-brun/10 focus:border-terracotta focus:outline-none text-sm" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-brun-clair mb-2">Variété(s) d'intérêt *</label>
-            <div class="grid sm:grid-cols-2 gap-2">
-              <label class="flex items-center gap-2 text-sm text-brun-clair px-3 py-2 rounded-xl bg-ivoire border-2 border-brun/10 hover:border-terracotta cursor-pointer">
-                <input type="checkbox" name="varietes" value="pleurote_gris" class="accent-terracotta" />
-                <span>Pleurote gris (Karabella, Purati)</span>
-              </label>
-              <label class="flex items-center gap-2 text-sm text-brun-clair px-3 py-2 rounded-xl bg-ivoire border-2 border-brun/10 hover:border-terracotta cursor-pointer">
-                <input type="checkbox" name="varietes" value="hybride" class="accent-terracotta" />
-                <span>Hybride eryngii × ostreatus</span>
-              </label>
-              <label class="flex items-center gap-2 text-sm text-brun-clair px-3 py-2 rounded-xl bg-ivoire border-2 border-brun/10 hover:border-terracotta cursor-pointer">
-                <input type="checkbox" name="varietes" value="eryngii" class="accent-terracotta" />
-                <span>Eryngii (pleurote du panicaut)</span>
-              </label>
-              <label class="flex items-center gap-2 text-sm text-brun-clair px-3 py-2 rounded-xl bg-ivoire border-2 border-brun/10 hover:border-terracotta cursor-pointer">
-                <input type="checkbox" name="varietes" value="hericium" class="accent-terracotta" />
-                <span>Hericium (saisonnier)</span>
-              </label>
-            </div>
-          </div>
-          <div>
-            <label for="gp-volume" class="block text-xs font-semibold uppercase tracking-wider text-brun-clair mb-1">Volume estimé</label>
-            <select id="gp-volume" name="volume" class="w-full px-4 py-3 rounded-xl bg-ivoire border-2 border-brun/10 focus:border-terracotta focus:outline-none text-sm">
-              <option value="">— Sélectionnez —</option>
-              <option value="essai_100_sacs">Commande d'essai (100 sacs)</option>
-              <option value="100_300_sacs">100 à 300 sacs par commande</option>
-              <option value="plus_300_sacs">Plus de 300 sacs par commande</option>
-              <option value="ne_sait_pas">Je ne sais pas encore</option>
-            </select>
-          </div>
-          <div>
-            <label for="gp-postal" class="block text-xs font-semibold uppercase tracking-wider text-brun-clair mb-1">Code postal</label>
-            <input id="gp-postal" name="postal_code" type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" placeholder="42800" class="w-full px-4 py-3 rounded-xl bg-ivoire border-2 border-brun/10 focus:border-terracotta focus:outline-none text-sm" />
-            <p class="text-xs text-brun-clair/70 mt-1">Sert à estimer les frais de transport (facultatif).</p>
-          </div>
-          <Turnstile />
-          <button type="submit" class="justify-self-start inline-flex items-center gap-2 px-6 py-3 rounded-full bg-brun text-ivoire font-semibold hover:brightness-110 transition shadow-sm">
-            Recevoir la grille dès publication →
-          </button>
-          <p class="text-xs text-brun-clair/70 leading-relaxed">
-            En envoyant ce formulaire, vous acceptez que vos données (nom, email, variété, volume, code postal) soient utilisées pour vous transmettre la grille tarifaire et un éventuel suivi commercial. <a href="/mentions-legales" class="underline hover:text-violet-profond">Plus d'infos</a>.
-          </p>
-          <p class="hidden text-sm text-turquoise font-semibold" data-form-success>
-            Merci, votre demande est partie. On vous envoie la grille dès qu'elle est prête.
-          </p>
-          <p class="hidden text-sm text-terracotta font-semibold" data-form-error>
-            Une erreur est survenue. Réessayez, ou écrivez directement à <span class="underline">myconautes &#x40; pm.me</span>.
-          </p>
-        </form>
+        <FormulaireGrille />
       </div>
     </section>
       </Fragment>
     )}
 
     <!-- H2 11 — Certification AB FR-BIO-01 — produits transmissibles en AB à vos clients -->
-    <section class="px-6 py-16">
+    <section class="px-6 py-16" {...bloc("certification")}>
       <div class="max-w-3xl mx-auto">
-        <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">Certification</span>
-        <h2 class="mt-2 text-3xl md:text-4xl text-brun">Certification AB FR-BIO-01 — <em class="italic text-terracotta">produits transmissibles en AB à vos clients</em></h2>
+        <span class={ETIQUETTE} {...repere("/certification/etiquette")} set:html={libelle(certification.etiquette)} />
+        <h2 class={TITRE} {...repere("/certification/titre")} set:html={titre(certification.titre)} />
 
-        <blockquote class="mt-6 border-l-4 border-terracotta pl-5 py-3 italic text-brun font-display leading-relaxed">
-          Toute notre matière première est tracée dans les audits BIO avec le cahier des charges BIO. On peut vendre avec un certificat BIO. Et comme ça, les produits qui découlent de notre produit peuvent être vendus en AB par nos clients.
-        </blockquote>
+        <blockquote class={CITATION} {...repere("/certification/citation")} set:html={long(certification.citation)} />
 
         <div class="mt-5 space-y-4 text-brun-clair leading-relaxed">
-          <p>
-            Concrètement, <strong>substrat pleurote AB certifié</strong> = un intrant certifié, certificat à l'appui, pour votre propre production en AB. Notre certificat (Ecocert, n° FR-BIO-01.250-0043443.2026.003) couvre la totalité de notre cycle, de la matière première à l'expédition. La certification de vos champignons, elle, se fait avec votre organisme certificateur.
-          </p>
+          {certification.paragraphes.map((p) => <p {...repere(`/certification/paragraphes/@${p.id}/texte`)} set:html={long(p.texte)} />)}
         </div>
       </div>
     </section>
 
     <!-- H2 13 — FAQ pros -->
-    <section class="bg-creme px-6 py-16">
+    <section class="bg-creme px-6 py-16" {...bloc("faq")}>
       <div class="max-w-3xl mx-auto">
-        <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">FAQ</span>
-        <h2 class="mt-2 text-3xl md:text-4xl text-brun">Questions <em class="italic text-terracotta">fréquentes pros</em></h2>
+        <span class={ETIQUETTE} {...repere("/faq/etiquette")} set:html={libelle(faq.etiquette)} />
+        <h2 class={TITRE} {...repere("/faq/titre")} set:html={titre(faq.titre)} />
 
         <div class="mt-6">
-          {FAQ_PLEUROTE.map((item) => (
-            <FAQItem question={item.question}>
-              <Fragment set:html={item.answerHtml} />
+          {faq.questions.map((q) => (
+            <FAQItem question={q.question} questionHtml={htmlQuestion(q, ctx)} repereQuestion={repere(`/faq/questions/@${q.id}/question`)}>
+              {q.citation && <blockquote class={CITATION_FAQ} {...repere(`/faq/questions/@${q.id}/citation`)} set:html={long(q.citation)} />}
+              {q.paragraphes.map((p, i) => <p class={classeParagraphe(q, i)} {...repere(`/faq/questions/@${q.id}/paragraphes/@${p.id}/texte`)} set:html={long(p.texte)} />)}
             </FAQItem>
           ))}
         </div>
@@ -562,43 +346,35 @@ import agriPleurotePic from "../assets/photos/agri-pleurote.jpg";
     </section>
 
     <!-- Section devis -->
-    <section id="devis-pleurote" class="bg-ivoire px-6 py-16">
+    <section id="devis-pleurote" class="bg-ivoire px-6 py-16" {...bloc("devis")}>
       <div class="max-w-3xl mx-auto text-center">
-        <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">Devis substrat pleurote pro</span>
-        <h2 class="mt-2 text-3xl md:text-4xl text-brun">Demandez un <em class="italic text-terracotta">devis palette</em></h2>
+        <span class={ETIQUETTE} {...repere("/devis/etiquette")} set:html={libelle(devis.etiquette)} />
+        <h2 class={TITRE} {...repere("/devis/titre")} set:html={titre(devis.titre)} />
         {DEVIS_ACTIF ? (
-        <p class="mt-4 text-brun-clair leading-relaxed max-w-xl mx-auto">
-          Indiquez votre volume cible, votre fréquence, et votre profil (production en cours, projet, diversification). Votre estimation s'affiche tout de suite, et nous allons vous rappeler pour l'ajuster.
-        </p>
+        <p class="mt-4 text-brun-clair leading-relaxed max-w-xl mx-auto" set:html={long(devis.texteDevis)} />
         ) : (
-        <p class="mt-4 text-brun-clair leading-relaxed max-w-xl mx-auto">
-          Indiquez votre volume cible, votre fréquence, et votre profil (production en cours, projet, diversification). Réponse rapide, devis adapté, grille tarifaire transmise.
-        </p>
+        <p class="mt-4 text-brun-clair leading-relaxed max-w-xl mx-auto" {...repere("/devis/texte")} set:html={long(devis.texte)} />
         )}
         <div class="mt-8 flex flex-wrap justify-center gap-3">
           <a
             href={DEVIS_ACTIF ? "#grille-pleurote" : "/agriculteurs#contact-agri"}
             class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-brun text-ivoire font-semibold hover:brightness-110 transition shadow-sm"
+            {...repere(`/devis/boutons/@${devis.boutons[0].id}/texte`)}
           >
-            Demander un devis palette <span aria-hidden="true">→</span>
+            <Fragment set:html={libelle(devis.boutons[0].texte)} /> <span aria-hidden="true">→</span>
           </a>
           <a
             href="/contact"
             class="inline-flex items-center gap-2 px-6 py-3 rounded-full border-2 border-brun/30 text-brun font-semibold hover:bg-brun/5 transition"
-          >
-            Nous écrire
-          </a>
+            {...repere(`/devis/boutons/@${devis.boutons[1].id}/texte`)}
+            set:html={libelle(devis.boutons[1].texte)}
+          />
         </div>
       </div>
     </section>
   </article>
 
-  <CTASection
-    title="Une question avant d'engager une palette ?"
-    description="On répond directement — par mail, téléphone, ou de visu sur place à Rive-de-Gier."
-    primaryCta={{ href: "/contact", label: "Nous écrire" }}
-    secondaryCta={{ href: "/agriculteurs", label: "Voir tous nos substrats" }}
-  />
+  <AppelLong page={PAGE} fichier={FICHIER} appel={c.appel} adresses={{ ecrire: "/contact", substrats: "/agriculteurs" }} />
 </BaseLayout>
 
 <script>

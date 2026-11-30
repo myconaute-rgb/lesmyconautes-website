@@ -124,6 +124,20 @@ const DETOURE = "Exporté sur l'aplat du site (crème #fffaf1 ou anis #87b800) :
 // Lot T : le titre et la description que Google montre. Ils ne se voient pas dans la page (panneau « Pour Google »).
 const META_TITRE = "Le titre bleu dans Google et le nom de l'onglet. Google en montre environ 60 signes.";
 const META_DESCRIPTION = "Les deux lignes sous le titre, dans Google. Google en montre environ 155 signes.";
+/* Pas 11 (lot L8) : les pages substrat, longues. */
+const TITRE_LONG = "L'italique se met en valeur en couleur.";
+const CITATION = "Une parole de Florestan, mise en avant : à garder telle qu'il l'a dite.";
+const CHIFFRE = "Un chiffre de culture ou de rendement ne se change pas ici : demande à Florestan.";
+const FAQ_GOOGLE = "Google lit aussi cette réponse, mot pour mot : elle change en même temps sur la page et pour Google.";
+/** L'étiquette et le titre d'une section longue. */
+const enteteLong = (cle: string): Record<string, ChampEdition> => ({
+  [`${cle}.etiquette`]: { libelle: "Petit mot au-dessus du titre", confort: 24 },
+  [`${cle}.titre`]: { libelle: "Titre de la section", aide: TITRE_LONG, confort: 80 },
+});
+/** Les paragraphes à id d'une section longue. */
+const parasLongs = (cle: string): Record<string, ChampEdition> => ({
+  [`${cle}.paragraphes[].texte`]: { libelle: "Texte", confort: 700 },
+});
 
 // Limites de confort : au-dessus des textes d'aujourd'hui (titre 33 signes, question 48,
 // réponse 315), bien en dessous des limites du schéma (120, 120, 900).
@@ -478,6 +492,87 @@ export const FICHES: Record<string, FicheEdition> = {
       "haut.boutons[].texte": { libelle: "Bouton", aide: BOUTON, confort: 26 },
       "haut.cartes[].etiquette": { libelle: "Nom de la carte", aide: "Le lien de la carte ne change pas ici.", confort: 20 },
       "haut.cartes[].texte": { libelle: "Texte de la carte", confort: 40 },
+    },
+  },
+
+  // Lot L8 (pas 11) : la page substrat pleurote. Les mots de l'état « calculateur allumé » (`…Devis`, `grilleDevis`) sont
+  // sans fiche tant qu'il est éteint. Un chiffre de culture (pourcentage) ne se change pas ici (R26, ecriture.ts).
+  "page-substrat-pleurote": {
+    fichier: "site/pages/substrat-pleurote-pro.json",
+    type: "page-substrat-pleurote",
+    nom: "Substrat pleurote pro",
+    blocs: { "substrat-pleurote-pro-meta": "Pour Google", "substrat-pleurote-pro-haut": "Haut de la page",
+      "substrat-pleurote-pro-ballot": "Le ballot", "substrat-pleurote-pro-positionnement": "Notre positionnement",
+      "substrat-pleurote-pro-process": "Notre process", "substrat-pleurote-pro-phase": "Phase IV",
+      "substrat-pleurote-pro-rendement": "Rendement", "substrat-pleurote-pro-varietes": "Notre gamme",
+      "substrat-pleurote-pro-profils": "Pour qui", "substrat-pleurote-pro-circuit": "Producteur français",
+      "substrat-pleurote-pro-cycle": "Cycle court", "substrat-pleurote-pro-commande": "Commande",
+      "substrat-pleurote-pro-grille": "Grille tarifaire : texte et formulaire", "substrat-pleurote-pro-certification": "Certification",
+      "substrat-pleurote-pro-faq": "Questions fréquentes", "substrat-pleurote-pro-devis": "Devis palette",
+      "substrat-pleurote-pro-appel": "Une question ?" },
+    champs: {
+      "meta.titre": { libelle: "Titre pour Google", aide: META_TITRE, confort: 80 },
+      "meta.description": { libelle: "Description pour Google", aide: META_DESCRIPTION, confort: 240 },
+      "haut.etiquette": { libelle: "Petit mot au-dessus du titre", confort: 30 },
+      "haut.titre": { libelle: "Grand titre", aide: TITRE_LONG, confort: 90 },
+      "haut.description": { libelle: "Texte sous le titre", confort: 220 },
+      "haut.boutons[].texte": { libelle: "Bouton", aide: BOUTON, confort: 36 },
+      ...enteteLong("ballot"), ...parasLongs("ballot"),
+      ...enteteLong("positionnement"), "positionnement.citation": { libelle: "Citation", aide: CITATION, confort: 200 },
+      ...parasLongs("positionnement"),
+      ...enteteLong("process"), ...parasLongs("process"),
+      "process.encadre.titre": { libelle: "Titre de l'encadré", confort: 40 },
+      "process.encadre.paragraphes[].accroche": { libelle: "Début en gras", confort: 30 },
+      "process.encadre.paragraphes[].texte": { libelle: "Texte de l'encadré", confort: 500 },
+      ...enteteLong("phase"), "phase.citation": { libelle: "Citation", aide: CITATION, confort: 260 },
+      ...parasLongs("phase"), "phase.citationFin": { libelle: "Citation de fin", aide: CITATION, confort: 120 },
+      ...enteteLong("rendement"), ...parasLongs("rendement"),
+      "rendement.tableau.entetes.nom": { libelle: "Tableau : en-tête de gauche", confort: 40 },
+      "rendement.tableau.entetes.valeur": { libelle: "Tableau : en-tête de droite", confort: 40 },
+      "rendement.tableau.lignes[].nom": { libelle: "Tableau : paramètre", confort: 40 },
+      "rendement.tableau.lignes[].valeur": { libelle: "Tableau : valeur", aide: CHIFFRE, confort: 30 },
+      ...enteteLong("varietes"),
+      "varietes.gris.titre": { libelle: "Sous-titre", confort: 50 },
+      "varietes.gris.paragraphes[].texte": { libelle: "Texte", confort: 400 },
+      "varietes.hybride.titre": { libelle: "Sous-titre", confort: 60 },
+      "varietes.hybride.texte": { libelle: "Texte", confort: 400 },
+      "varietes.encadre.etiquette": { libelle: "Titre de l'encadré", confort: 40 },
+      "varietes.encadre.texte": { libelle: "Texte de l'encadré", confort: 300 },
+      "varietes.hericium": { libelle: "Phrase vers l'hericium", confort: 260 },
+      ...enteteLong("profils"),
+      "profils.cartes[].etiquette": { libelle: "Petit mot de la carte", confort: 20 },
+      "profils.cartes[].titre": { libelle: "Titre de la carte", confort: 60 },
+      "profils.cartes[].texte": { libelle: "Texte de la carte", confort: 320 },
+      "profils.cartes[].conseil.titre": { libelle: "Titre du conseil", confort: 50 },
+      "profils.cartes[].conseil.citation": { libelle: "Citation du conseil", aide: CITATION, confort: 200 },
+      ...enteteLong("circuit"), ...parasLongs("circuit"),
+      ...enteteLong("cycle"), ...parasLongs("cycle"),
+      ...enteteLong("commande"),
+      "commande.chiffres[].etiquette": { libelle: "Petit mot du chiffre", confort: 20 },
+      "commande.chiffres[].valeur": { libelle: "Chiffre", aide: CHIFFRE, confort: 24 },
+      "commande.chiffres[].texte": { libelle: "Ligne sous le chiffre", confort: 70 },
+      ...parasLongs("commande"),
+      "commande.gros.texte": { libelle: "Texte « en gros »", confort: 400 },
+      "commande.cgv": { libelle: "Phrase des conditions de vente", aide: "Le lien vers les conditions de vente se garde.", confort: 200 },
+      ...enteteLong("grille"), ...parasLongs("grille"),
+      "grille.formulaire.nom": { libelle: "Libellé « Nom »", aide: LIBELLE, confort: 24 },
+      "grille.formulaire.email": { libelle: "Libellé « Email »", aide: LIBELLE, confort: 24 },
+      "grille.formulaire.varietes": { libelle: "Libellé « Variétés »", aide: LIBELLE, confort: 30 },
+      "grille.formulaire.volume": { libelle: "Libellé « Volume »", aide: LIBELLE, confort: 24 },
+      "grille.formulaire.codePostal": { libelle: "Libellé « Code postal »", aide: LIBELLE, confort: 24 },
+      "grille.formulaire.aideCodePostal": { libelle: "Aide sous le code postal", confort: 70 },
+      ...enteteLong("certification"), "certification.citation": { libelle: "Citation", aide: CITATION, confort: 260 },
+      ...parasLongs("certification"),
+      ...enteteLong("faq"),
+      "faq.questions[].question": { libelle: "Question", aide: FAQ_GOOGLE, confort: 90 },
+      "faq.questions[].citation": { libelle: "Citation de la réponse", aide: FAQ_GOOGLE, confort: 260 },
+      "faq.questions[].paragraphes[].texte": { libelle: "Réponse", aide: FAQ_GOOGLE, confort: 500 },
+      ...enteteLong("devis"),
+      "devis.texte": { libelle: "Texte", confort: 200 },
+      "devis.boutons[].texte": { libelle: "Bouton", aide: BOUTON, confort: 30 },
+      "appel.titre": { libelle: "Titre", confort: 50 },
+      "appel.description": { libelle: "Texte", confort: 120 },
+      "appel.boutons[].texte": { libelle: "Bouton", aide: BOUTON, confort: 26 },
     },
   },
 
