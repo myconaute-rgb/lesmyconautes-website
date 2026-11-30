@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "verrou": "code",
+  "verrou": "base",
   "tournee": {
     "particuliers": "4,20€",
     "pros": "3,50€"

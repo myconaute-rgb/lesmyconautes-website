@@ -276,7 +276,7 @@ await controle("Construction publique sans repères ni script d'édition", async
   if (process.env.APERCU_BASE) return ["APERCU_BASE est posée : ce n'est pas une construction publique"];
   const { parse } = await import("parse5");
   const erreurs = [];
-  const interdits = ["data-champ", "data-bloc", "data-repere", "data-edition"];
+  const interdits = ["data-champ", "data-bloc", "data-repere", "data-edition", "data-donnee"];
   const dist = join(RACINE, "dist");
   if (!existsSync(dist)) return ["dist/ absent : lance npm run build (ou retire --sans-construction)"];
   let pages = 0;
@@ -483,6 +483,74 @@ await controle("Gestes de forme et de structure (champ.mjs)", async () => {
     const r = jouer(fichier, geste, idsVus);
     const vu = r.etat === "refuse" ? r.regle : r.etat;
     if (vu !== attendu || (test && !test(r))) erreurs.push(`${nom} : attendu ${attendu}, vu ${JSON.stringify(r).slice(0, 300)}`);
+  }
+  return erreurs;
+});
+
+/* ── Les données affichées (pas 8, src/contenu/donnees.ts, scripts/champ-donnees.mjs) ── */
+await controle("Données affichées (donnees.ts, geste donnees)", async () => {
+  const erreurs = [];
+  const { parse } = await import("parse5");
+  const { DONNEES, prixEnTexte } = await import(join(RACINE, "src/contenu/donnees.ts"));
+  const copie = JSON.parse(readFileSync(join(RACINE, "contenu/donnees/publiques.json"), "utf8"));
+  const dist = join(RACINE, "dist");
+  if (!existsSync(dist)) return ["dist/ absent : lance npm run build (ou retire --sans-construction)"];
+  // Le texte visible de chaque page construite, blancs ramenés à une espace.
+  const textes = new Map();
+  for (const e of readdirSync(dist, { recursive: true })) {
+    const f = String(e);
+    if (!f.endsWith(".html")) continue;
+    let t = "";
+    const voir = (n) => {
+      if (n.nodeName === "#text") t += n.value;
+      if (n.nodeName === "script" || n.nodeName === "style") return;
+      for (const c of (n.content ?? n).childNodes ?? []) voir(c);
+    };
+    voir(parse(readFileSync(join(dist, f), "utf8")));
+    const chemin = "/" + f.split("\\").join("/").replace(/(^|\/)index\.html$/, "").replace(/\.html$/, "");
+    textes.set(chemin, t.replace(/\s+/g, " "));
+  }
+  const montre = (chemin, v) => {
+    const t = textes.get(chemin) ?? "";
+    return t.includes(v) || t.includes(prixEnTexte(v));
+  };
+  for (const [cle, d] of Object.entries(DONNEES)) {
+    const valeur = cle.split(".").reduce((o, k) => o?.[k], copie);
+    for (const p of d.pages) if (!textes.has(p)) erreurs.push(`${cle} : la page ${p} n'existe pas dans la construction`);
+    if (valeur === undefined) continue; // une variété sans mention : rien à montrer
+    for (const p of d.pages) if (textes.has(p) && !montre(p, valeur)) erreurs.push(`${cle} : la page ${p} ne montre pas « ${valeur} »`);
+  }
+  // Un tarif ne paraît que sur ses pages (quand les deux tarifs diffèrent : sinon on ne sait pas lequel on lit).
+  const { particuliers, pros } = copie.tournee;
+  if (particuliers !== pros) {
+    for (const [cle, v] of [["tournee.particuliers", particuliers], ["tournee.pros", pros]]) {
+      for (const [p] of textes) if (!DONNEES[cle].pages.includes(p) && montre(p, v)) erreurs.push(`${cle} : « ${v} » paraît aussi sur ${p}, hors de donnees.ts`);
+    }
+  }
+  // Le geste « donnees » (champ.mjs) : une copie juste, et chaque refus.
+  const { spawnSync } = await import("node:child_process");
+  const jouer = (apres, fichier = "donnees/publiques.json") => {
+    const r = spawnSync("node", [join(RACINE, "scripts/champ.mjs")], { input: JSON.stringify({ geste: { geste: "donnees", fichier, apres }, arbre: copie }), encoding: "utf8" });
+    try { return JSON.parse(r.stdout); } catch { return { etat: "illisible", sortie: r.stdout + r.stderr }; }
+  };
+  const avec = (f) => { const c = structuredClone(copie); f(c); return c; };
+  const autre = (p) => (p === "9,99€" ? "9,98€" : "9,99€");
+  const cas = [
+    ["un tarif", avec((c) => { c.tournee.particuliers = autre(particuliers); }), "ok",
+      (r) => r.cles.join() === "tournee.particuliers" && r.pages.includes("/cgv") && r.remplacer[0] === `${particuliers}=>${autre(particuliers)}` && !r.blocs.length],
+    ["une mention posée", avec((c) => { c.mentions.frais = { pleurote: "Bientôt de retour !", ...c.mentions.frais }; }), copie.mentions.frais.pleurote ? "rien" : "ok",
+      (r) => r.etat !== "ok" || (r.blocs.includes("gamme") && Object.keys(r.apres.mentions.frais)[0] === "pleurote")],
+    ["rien ne change", copie, "rien"],
+    ["un prix sans « € »", avec((c) => { c.tournee.pros = "3,50"; }), "schema"],
+    ["une mention hors liste", avec((c) => { c.mentions.frais.eryngii = "Nouveau !"; }), "schema"],
+    ["une variété inconnue", avec((c) => { c.mentions.frais.shiitake = "Bientôt de retour !"; }), "schema"],
+    ["le verrou du code", avec((c) => { c.verrou = "code"; }), "schema"],
+    ["un autre fichier", copie, "fichier", null, "site/partages/faq.json"],
+  ];
+  for (const [nom, apres, attendu, test, fichier] of cas) {
+    const r = jouer(apres, fichier);
+    const vu = r.etat === "refuse" ? r.regle : r.etat;
+    if (vu !== attendu || (test && !test(r))) erreurs.push(`geste donnees, ${nom} : attendu ${attendu}, vu ${JSON.stringify(r).slice(0, 300)}`);
   }
   return erreurs;
 });

@@ -341,11 +341,16 @@ export const Pied = z.object({ schema: z.literal(1), type: z.literal("pied"), no
   legal: z.array(LienMenu).length(4),
 }).strict();
 
-/** contenu/donnees/publiques.json — copie de données métier (R98). Verrouillé : hors de l'éditeur jusqu'au pas 8. */
+/** Les mentions permises sur une carte de gamme : une liste fermée, la même qu'en base (pas 8). */
+export const MENTIONS_FRAIS = ["Bientôt de retour !"] as const;
+/**
+ * contenu/donnees/publiques.json — copie de la base (R98, pas 8) : le tarif de tournée et les mentions des variétés
+ * vivent en base ; seule la publication de la copie par l'atelier écrit ce fichier (`verrou: "base"`).
+ */
 const Prix = z.string().regex(/^[0-9]+,[0-9]{2}€$/);
-export const Publiques = z.object({ schema: z.literal(1), verrou: z.literal("code"),
+export const Publiques = z.object({ schema: z.literal(1), verrou: z.literal("base"),
   tournee: z.object({ particuliers: Prix, pros: Prix }).strict(),
-  mentions: z.object({ frais: z.partialRecord(z.enum(VARIETES), Libelle) }).strict(),
+  mentions: z.object({ frais: z.partialRecord(z.enum(VARIETES), z.enum(MENTIONS_FRAIS)) }).strict(),
 }).strict();
 
 export type Liens = z.infer<typeof Liens>;

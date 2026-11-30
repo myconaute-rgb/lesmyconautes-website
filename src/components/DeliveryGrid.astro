@@ -6,12 +6,13 @@ interface Props {
   background?: "creme" | "ivoire";
   /** "editorial" = DA refonte accueil 07/2026 (maquette 6). Défaut : rendu historique. */
   variant?: "v1" | "editorial";
-  /** Tarif de la tournée Lyon / Saint-Étienne. Arbitrage du 29/07 : 3,50 € sur /pros,
-   *  4,20 € sur l'accueil et /particuliers (défaut). */
-  deliveryPrice?: string;
+  /** Tarif de la tournée : la copie de la base (contenu/donnees/publiques.json), jamais écrit ici (pas 8, R98). */
+  deliveryPrice: string;
 }
 
-const { minOrder, background = "creme", variant = "v1", deliveryPrice = "4,20€" } = Astro.props;
+// Code mort depuis le lot L2 (GrilleLivraison.astro) : aucune page ne l'importe. Il partira dans un lot de ménage, à
+// part (sa suppression retire une règle de la feuille, .mb-3). Éditeur du site, pas 8 : plus de tarif par défaut.
+const { minOrder, background = "creme", variant = "v1", deliveryPrice } = Astro.props;
 const editorial = variant === "editorial";
 const sectionBg = background === "creme" ? "bg-creme" : "bg-ivoire";
 const cardBg = background === "creme" ? "bg-ivoire" : "bg-creme";

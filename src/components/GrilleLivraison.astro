@@ -10,7 +10,7 @@
 import { chargerDonnees, chargerPartage, contexteTexte } from "../contenu/charger.ts";
 import { REGLES } from "../contenu/schema.ts";
 import { rendreTexte } from "../contenu/texte.ts";
-import { repere, repereBloc } from "../contenu/apercu.ts";
+import { repere, repereBloc, repereDonnee } from "../contenu/apercu.ts";
 import { adresse, sortant } from "../contenu/liens.ts";
 
 interface Props {
@@ -44,7 +44,7 @@ const hrefTarifs = adresse(g.france.pied.lien);
         <p class="text-sm text-brun leading-relaxed" {...repere(`/tournee/villes/@${v.id}/texte`)} set:html={html(v.texte, REGLES.adresse)} />
       </>
     ))}
-    <div class="mt-auto pt-8 font-title text-lg text-cacao">{prix}</div>
+    <div class="mt-auto pt-8 font-title text-lg text-cacao" {...repereDonnee(`tournee.${tarif}`)}>{prix}</div>
   </div>
 
   <div class="bg-lilas p-8 flex flex-col">

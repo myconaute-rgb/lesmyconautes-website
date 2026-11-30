@@ -14,7 +14,7 @@ interface Props {
   subHtml: string;
   textHtml: string;
   /** Repères d'édition (aperçu seulement, src/contenu/apercu.ts) : vides dans la construction publique. */
-  reperes?: { titre?: Record<string, string>; sous?: Record<string, string>; texte?: Record<string, string>; image?: Record<string, string> };
+  reperes?: { titre?: Record<string, string>; sous?: Record<string, string>; texte?: Record<string, string>; image?: Record<string, string>; badge?: Record<string, string> };
   image: ImageMetadata;
   imageAlt: string;
   tone: "mauve" | "jaune" | "bleu" | "sable" | "orange" | "anis";
@@ -49,7 +49,7 @@ const toneClass = {
       class="w-full h-full object-cover"
     />
     {badge && (
-      <span class="absolute top-4 right-0 px-4 py-2 bg-lilas text-brun text-xs font-medium">
+      <span class="absolute top-4 right-0 px-4 py-2 bg-lilas text-brun text-xs font-medium" {...reperes.badge}>
         •&nbsp;&nbsp;{badge}
       </span>
     )}
