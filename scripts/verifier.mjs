@@ -87,6 +87,10 @@ const COMPOSANTS_MIGRES = [
     "Substrat de pleurote professionnel bio", "Pleurotus ostreatus (pleurote en huître)",
     "Ballot de substrat colonisé en phase IV active pour culture professionnelle de pleurote (Pleurotus ostreatus). Stérilisé en autoclave, densité d'inoculation 2 % maîtrisée, souches sans spore Karabella et Purati, hybride eryngii × ostreatus. Certifié FR-BIO-01.",
   ] },
+  { fichier: "src/pages/substrat-eryngii-panicaut.astro", verrouilles: [
+    "Substrat de pleurote du panicaut professionnel bio", "Pleurotus eryngii (pleurote du panicaut)",
+    "Ballot de substrat colonisé en phase IV active pour culture professionnelle de pleurote du panicaut (Pleurotus eryngii). Stérilisé en autoclave, première volée massive, certifié FR-BIO-01.",
+  ] },
   { fichier: "src/components/longues/HautLong.astro", verrouilles: [] },
   { fichier: "src/components/longues/AppelLong.astro", verrouilles: [] },
   // Le formulaire de la grille (R4) : variétés et volumes proposés (valeurs envoyées), message d'erreur. Le bouton, le
