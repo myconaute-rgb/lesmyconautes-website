@@ -10,10 +10,18 @@
  *   - la demande est gardée côté serveur AVANT le code : quoi qu'il arrive, la page dit « nous allons vous rappeler » ;
  *   - tout texte venu du serveur passe par textContent (jamais innerHTML).
  * Variables introuvables (panne) : on montre le formulaire de demande d'avant (repli), jamais moins bien qu'avant.
+ * Les phrases vivent dans contenu/ (devis.json, « messages ») ; leurs variables, dans src/contenu/devis.ts.
  */
 import { afficherRepli, lienMailRepli, reportBlocked } from "./contact-form";
+import { demande, messages } from "../../contenu/site/partages/devis.json";
+import { remplir as t, couperLien, type MessagesDevis } from "../contenu/devis";
+
+// Les phrases : contenu/site/partages/devis.json, section « messages » (pas 9 de l'éditeur, R92). Aucune ici.
+const M = messages as MessagesDevis;
 
 const API = "https://api.lesmyconautes.fr/webhook";
+/** Le transport d'un retrait : une valeur, pas une phrase (R98 : aucun prix dans contenu/). */
+const ZERO_EURO = "0 €";
 
 type Item = { catalogue_id: number; nom: string; disponibilite: string; mentions: string[] };
 type Variables = {
@@ -74,7 +82,7 @@ function dateHeure(iso: unknown): string {
   const d = new Date(String(iso));
   return Number.isNaN(d.getTime())
     ? ""
-    : `${d.toLocaleDateString("fr-FR", { day: "numeric", month: "long" })} à ${heure(iso)}`;
+    : t(M.estimation.dateHeure, { date: d.toLocaleDateString("fr-FR", { day: "numeric", month: "long" }), heure: heure(iso) });
 }
 
 async function appeler(chemin: string, corps?: unknown): Promise<Reponse> {
@@ -96,11 +104,11 @@ async function appeler(chemin: string, corps?: unknown): Promise<Reponse> {
 function motif(e: Estimation): string | null {
   const codes = (e.motifs ?? []).map((m) => String(m?.code));
   for (const c of codes) {
-    if (c === "sous_minimum") return `la quantité est sous le minimum de commande (${nb(e.minimum_kg)} kg)`;
-    if (c === "bientot_disponible_seulement") return "les variétés choisies ne sont pas encore disponibles";
-    if (c === "variete_sans_prix") return "une variété choisie n'a pas encore de prix";
+    if (c === "sous_minimum") return t(M.motifs.sousMinimum, { minimum_kg: nb(e.minimum_kg) });
+    if (c === "bientot_disponible_seulement") return M.motifs.bientotSeulement;
+    if (c === "variete_sans_prix") return M.motifs.sansPrix;
   }
-  if (codes.some((c) => c.startsWith("transport_"))) return "le transport jusqu'à chez vous se chiffre au cas par cas";
+  if (codes.some((c) => c.startsWith("transport_"))) return M.motifs.transport;
   return null; // pas de raison connue : la phrase s'arrête au point
 }
 
@@ -142,9 +150,9 @@ export function wireDevisSubstrat(racine: HTMLElement, repli: HTMLElement | null
   const champsKg = new Map<number, HTMLInputElement>();
 
   function construireVarietes(vars: Variables): void {
-    aidePalette.textContent =
-      `Une palette fait ${nb(vars.palette_kg)} kg, une demi-palette ${nb(vars.demi_palette_kg)} kg. ` +
-      `Vous pouvez mélanger les variétés sur une même palette. Minimum de commande : ${nb(vars.minimum_kg)} kg.`;
+    aidePalette.textContent = t(M.choix.aidePalette, {
+      palette_kg: nb(vars.palette_kg), demi_palette_kg: nb(vars.demi_palette_kg), minimum_kg: nb(vars.minimum_kg),
+    });
     zoneVarietes.replaceChildren();
     for (const it of vars.catalogue) {
       const bientot = it.disponibilite === "coming_soon";
@@ -153,13 +161,13 @@ export function wireDevisSubstrat(racine: HTMLElement, repli: HTMLElement | null
       const titre = el("div", "flex flex-wrap items-center gap-2");
       titre.append(el("span", "font-title text-lg text-cacao leading-tight", it.nom));
       const badges: string[] = [];
-      if (bientot) badges.push("Bientôt disponible");
-      if (it.disponibilite === "on_order") badges.push("Sur commande");
+      if (bientot) badges.push(M.choix.bientot);
+      if (it.disponibilite === "on_order") badges.push(M.choix.surCommande);
       for (const m of it.mentions ?? []) if (m) badges.push(String(m));
       for (const b of badges) titre.append(el("span", "px-2.5 py-1 bg-lilas text-brun text-xs font-medium", b));
       gauche.append(titre);
-      if (bientot) gauche.append(el("p", "text-xs text-brun/70 mt-1", "Pas encore de prix. Dites-nous combien vous en voudriez : on vous prévient dès qu'elle est prête."));
-      else if (it.disponibilite === "on_order") gauche.append(el("p", "text-xs text-brun/70 mt-1", "Délai à convenir avec nous."));
+      if (bientot) gauche.append(el("p", "text-xs text-brun/70 mt-1", M.choix.bientotAide));
+      else if (it.disponibilite === "on_order") gauche.append(el("p", "text-xs text-brun/70 mt-1", M.choix.surCommandeAide));
 
       const droite = el("div", "flex flex-wrap items-center gap-2");
       const input = el("input", "w-24 px-3 py-2.5 rounded-btn bg-ivoire border border-brun/15 focus:border-anis focus:outline-none text-sm text-right");
@@ -170,11 +178,11 @@ export function wireDevisSubstrat(racine: HTMLElement, repli: HTMLElement | null
       input.placeholder = "0";
       input.id = `dv-kg-${it.catalogue_id}`;
       input.name = `kg_${it.catalogue_id}`;
-      const lab = el("label", "sr-only", `${it.nom} : poids en kg`);
+      const lab = el("label", "sr-only", t(M.choix.poids, { variete: it.nom }));
       lab.htmlFor = input.id;
       const raccourcis: [string, number][] = [
-        ["½ palette", Number(vars.demi_palette_kg)],
-        ["1 palette", Number(vars.palette_kg)],
+        [M.choix.demiPalette, Number(vars.demi_palette_kg)],
+        [M.choix.unePalette, Number(vars.palette_kg)],
       ];
       const boutons: HTMLButtonElement[] = [];
       for (const [texte, kg] of raccourcis) {
@@ -193,7 +201,7 @@ export function wireDevisSubstrat(racine: HTMLElement, repli: HTMLElement | null
         for (const b of boutons) b.setAttribute("aria-pressed", String(input.value === b.dataset.kg));
         majTotal();
       });
-      droite.append(...boutons, lab, input, el("span", "text-sm", "kg"));
+      droite.append(...boutons, lab, input, el("span", "text-sm", M.choix.kg));
       ligne.append(gauche, droite);
       zoneVarietes.append(ligne);
       champsKg.set(it.catalogue_id, input);
@@ -218,9 +226,9 @@ export function wireDevisSubstrat(racine: HTMLElement, repli: HTMLElement | null
       total.textContent = "";
       return;
     }
-    total.textContent = `Total : ${nb(kg)} kg.` + (kg < v.minimum_kg
-      ? ` En dessous de ${nb(v.minimum_kg)} kg, pas de prix en ligne : nous allons vous rappeler pour vous faire un prix sur mesure.`
-      : "");
+    total.textContent = kg < v.minimum_kg
+      ? t(M.choix.totalSousMinimum, { kg: nb(kg), minimum_kg: nb(v.minimum_kg) })
+      : t(M.choix.total, { kg: nb(kg) });
   }
 
   const retrait = () => form.querySelector<HTMLInputElement>('input[name="livraison"]:checked')?.value === "retrait";
@@ -258,11 +266,11 @@ export function wireDevisSubstrat(racine: HTMLElement, repli: HTMLElement | null
 
   // Rien n'a pu être gardé (serveur injoignable) : la demande part par la messagerie du visiteur, déjà écrite.
   function repliMessagerie(): void {
-    const lien = el("a", "inline-flex items-center my-2 px-6 py-3 rounded-btn bg-cacao text-page text-sm font-semibold tracking-wide hover:bg-cacao/90 transition-colors", "Envoyer ma demande par mail");
+    const lien = el("a", "inline-flex items-center my-2 px-6 py-3 rounded-btn bg-cacao text-page text-sm font-semibold tracking-wide hover:bg-cacao/90 transition-colors", M.envoi.serveurBouton);
     lien.href = lienMailRepli(form);
     erreur.replaceChildren(
-      el("strong", "block", "Votre demande n'a pas pu partir."),
-      el("span", "block", "Notre serveur ne répond pas pour l'instant. Écrivez-nous directement :"),
+      el("strong", "block", M.envoi.serveurTitre),
+      el("span", "block", M.envoi.serveurTexte),
       lien,
     );
     erreur.classList.remove("hidden");
@@ -279,11 +287,11 @@ export function wireDevisSubstrat(racine: HTMLElement, repli: HTMLElement | null
   }
   function verifierSaisie(): boolean {
     if (!lignesSaisies().length) {
-      erreurChamp("lignes", "Indiquez au moins une variété et sa quantité.");
+      erreurChamp("lignes", M.envoi.lignesVides);
       return false;
     }
     if (!retrait() && !valeur("code_postal")) {
-      erreurChamp("code_postal", "Indiquez votre code postal, ou choisissez de venir chercher.");
+      erreurChamp("code_postal", M.envoi.codePostalVide);
       return false;
     }
     return true;
@@ -305,7 +313,7 @@ export function wireDevisSubstrat(racine: HTMLElement, repli: HTMLElement | null
     mode = m;
     coordonnees.classList.toggle("hidden", m === "recalcul");
     rgpd.classList.toggle("hidden", m === "recalcul");
-    envoyer.textContent = m === "recalcul" ? "Recalculer" : "Recevoir mon code";
+    envoyer.textContent = m === "recalcul" ? M.recalcul.bouton : demande.envoyer;
   }
 
   // ── Étape 1 : envoyer la demande ──
@@ -321,11 +329,11 @@ export function wireDevisSubstrat(racine: HTMLElement, repli: HTMLElement | null
       blocages += 1;
       reportBlocked("devis_substrat", blocages);
       if (blocages >= 2) afficherRepli(erreur, form);
-      else erreurGenerale("Vérification de sécurité en cours, réessayez dans une seconde.");
+      else erreurGenerale(M.envoi.antiRobot);
       return;
     }
 
-    occupe(envoyer, "Envoi…");
+    occupe(envoyer, M.envoi.envoi);
     const corps = {
       action: "demander",
       nom: valeur("nom"),
@@ -355,25 +363,25 @@ export function wireDevisSubstrat(racine: HTMLElement, repli: HTMLElement | null
         defiler(formCode);
         champCode.focus();
       } else if (d.motif === "repli") {
-        finSansCode("Votre demande est bien partie", "Le calcul en ligne est indisponible pour l'instant. Nous allons vous rappeler avec votre prix.");
+        finSansCode(M.envoi.finTitre, M.envoi.finRepli);
       } else {
-        finSansCode("Votre demande est bien partie", "Nous ne pouvons pas vous envoyer de code pour l'instant. Nous allons vous rappeler avec votre prix.");
+        finSansCode(M.envoi.finTitre, M.envoi.finSansCode);
       }
       return;
     }
     if (r.http === 400 && d.error === "invalide" && typeof d.champ === "string") {
-      return erreurChamp(d.champ, String(d.message ?? "Vérifiez ce champ."));
+      return erreurChamp(d.champ, String(d.message ?? M.envoi.champ));
     }
     if (r.http === 0 || r.http === 503 || r.http >= 500) return repliMessagerie();
-    erreurGenerale(typeof d.message === "string" ? d.message : "Une erreur est survenue. Réessayez dans un instant.");
+    erreurGenerale(typeof d.message === "string" ? d.message : M.envoi.erreur);
   });
 
   // ── Étape 2 : le code ──
   formCode.addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const code = champCode.value.replace(/\D/g, "");
-    if (code.length !== 6) return messageCode("Le code a 6 chiffres.", true);
-    occupe(confirmer, "Vérification…");
+    if (code.length !== 6) return messageCode(M.code.sixChiffres, true);
+    occupe(confirmer, M.code.verification);
     const r = await appeler("devis_substrat_code", { action: "confirmer", jeton, code });
     occupe(confirmer, null);
     const d = r.data;
@@ -386,12 +394,12 @@ export function wireDevisSubstrat(racine: HTMLElement, repli: HTMLElement | null
     }
     if (r.http === 200 && d.status === "wrong") {
       const n = Number(d.essais_restants);
-      return messageCode(`Ce code ne correspond pas. Utilisez le dernier code reçu. Encore ${nb(n)} essai${n > 1 ? "s" : ""}.`, true);
+      return messageCode(t(n > 1 ? M.code.fauxPlusieurs : M.code.fauxUn, { essais: nb(n) }), true);
     }
     if (r.http === 200 && d.status === "dead") {
-      return messageCode("Ce code n'est plus valable. Demandez un nouveau code ci-dessous.", true);
+      return messageCode(M.code.perime, true);
     }
-    messageCode(typeof d.message === "string" ? d.message : "Le service ne répond pas. Réessayez dans un instant : votre demande est enregistrée.", true);
+    messageCode(typeof d.message === "string" ? d.message : M.code.panne, true);
   });
 
   function messageCode(texte: string, alerte: boolean): void {
@@ -400,7 +408,7 @@ export function wireDevisSubstrat(racine: HTMLElement, repli: HTMLElement | null
   }
 
   renvoyer.addEventListener("click", async () => {
-    occupe(renvoyer, "Envoi…");
+    occupe(renvoyer, M.envoi.envoi);
     const r = await appeler("devis_substrat_demande", { action: "renvoyer", jeton });
     occupe(renvoyer, null);
     const d = r.data;
@@ -408,19 +416,19 @@ export function wireDevisSubstrat(racine: HTMLElement, repli: HTMLElement | null
       q<HTMLElement>("[data-devis-expire]")!.textContent = heure(d.expire_a);
       champCode.value = "";
       champCode.focus();
-      return messageCode("Un nouveau code est parti. Seul ce dernier code est valable.", false);
+      return messageCode(M.code.renvoye, false);
     }
     if (r.http === 200 && d.motif === "deja_confirmee") {
       passerEn("recalcul");
       return recalculer(renvoyer);
     }
     if (r.http === 200 && typeof d.motif === "string" && d.motif.startsWith("limite")) {
-      return messageCode("Trop de codes demandés pour l'instant. Votre demande est enregistrée : nous allons vous rappeler.", true);
+      return messageCode(M.code.limite, true);
     }
     if (r.http === 200 && d.motif === "mail") {
-      return messageCode("Le mail n'a pas pu partir. Votre demande est enregistrée : nous allons vous rappeler.", true);
+      return messageCode(M.code.mail, true);
     }
-    messageCode(typeof d.message === "string" ? d.message : "Le service ne répond pas. Réessayez dans un instant.", true);
+    messageCode(typeof d.message === "string" ? d.message : M.code.service, true);
   });
 
   q<HTMLButtonElement>("[data-devis-retour]")!.addEventListener("click", () => {
@@ -432,7 +440,7 @@ export function wireDevisSubstrat(racine: HTMLElement, repli: HTMLElement | null
 
   // ── Recalcul (adresse confirmée, sans nouveau code) ──
   async function recalculer(b: HTMLButtonElement): Promise<void> {
-    occupe(b, "Calcul…");
+    occupe(b, M.recalcul.calcul);
     const r = await appeler("devis_substrat_code", { action: "recalculer", jeton, ...corpsCalcul() });
     occupe(b, null);
     const d = r.data;
@@ -441,21 +449,21 @@ export function wireDevisSubstrat(racine: HTMLElement, repli: HTMLElement | null
     }
     montrer(form);
     if (r.http === 200 && d.status === "invalide") {
-      return erreurGenerale("Vérifiez les quantités et le code postal, puis recalculez.");
+      return erreurGenerale(M.recalcul.invalide);
     }
     if (r.http === 200 && ["expire", "limite", "non_confirmee", "dead"].includes(String(d.status))) {
       jeton = null;
       passerEn("demande");
-      return erreurGenerale("Le recalcul n'est plus possible pour cette demande. Renvoyez-la : un nouveau code vous sera envoyé.");
+      return erreurGenerale(M.recalcul.fini);
     }
-    erreurGenerale("Le service ne répond pas. Réessayez dans un instant.");
+    erreurGenerale(M.recalcul.service);
   }
 
   // ── Étape 3 : l'estimation ──
   function afficherEstimation(e: Estimation, info: { mail?: boolean; restants?: unknown; jusqua?: unknown }): void {
     const vars = v as Variables;
     const blocs: HTMLElement[] = [];
-    const titre = el("h3", "font-title text-2xl text-cacao focus:outline-none", "Votre estimation");
+    const titre = el("h3", "font-title text-2xl text-cacao focus:outline-none", M.estimation.titre);
     titre.tabIndex = -1;
     blocs.push(titre);
 
@@ -472,69 +480,75 @@ export function wireDevisSubstrat(racine: HTMLElement, repli: HTMLElement | null
     for (const l of e.lignes ?? []) {
       if (l.statut === "chiffree") {
         const detail = l.unite_vente === "sac"
-          ? `${nb(l.kg)} kg · ${nb(l.quantite)} sacs × ${eur(l.prix_unitaire_ht)} HT`
-          : `${nb(l.quantite)} kg × ${eur(l.prix_unitaire_ht)} HT le kg`;
-        rangee(l.nom, detail + (l.delai_a_convenir ? " · délai à convenir" : ""), e.chiffrable ? `${eur(l.total_ht)} HT` : "");
+          ? t(M.estimation.ligneSacs, { kg: nb(l.kg), quantite: nb(l.quantite), prix: eur(l.prix_unitaire_ht) })
+          : t(M.estimation.ligneKg, { quantite: nb(l.quantite), prix: eur(l.prix_unitaire_ht) });
+        rangee(l.nom, l.delai_a_convenir ? t(M.estimation.ligneDelai, { detail }) : detail,
+          e.chiffrable ? t(M.estimation.montant, { montant: eur(l.total_ht) }) : "");
       } else if (l.statut === "bientot_disponible") {
-        rangee(l.nom, "Bientôt disponible : on vous prévient.", "—");
+        rangee(l.nom, M.estimation.ligneBientot, M.estimation.sansMontant);
       } else {
-        rangee(l.nom, "Prix sur mesure : nous allons vous rappeler.", "—");
+        rangee(l.nom, M.estimation.ligneSurMesure, M.estimation.sansMontant);
       }
     }
 
     if (e.chiffrable) {
       if (e.emballage && e.emballage.mode !== "retrait" && Number(e.emballage.quantite) > 0) {
         const n = Number(e.emballage.quantite);
-        rangee(`Emballage`, `${nb(n)} palette${n > 1 ? "s" : ""}`, `${eur(e.emballage.total_ht)} HT`);
+        rangee(M.estimation.emballage, t(n > 1 ? M.estimation.palettesPlusieurs : M.estimation.palettesUn, { palettes: nb(n) }),
+          t(M.estimation.montant, { montant: eur(e.emballage.total_ht) }));
       }
-      if (e.retrait) rangee("Transport", "Retrait à Rive-de-Gier", "0 €");
+      if (e.retrait) rangee(M.estimation.transport, M.estimation.retrait, ZERO_EURO);
       else if (e.transport) {
         const n = Number(e.transport.palettes);
-        rangee("Transport estimé", `Jusqu'au ${e.transport.departement ?? "?"} · ${nb(n)} palette${n > 1 ? "s" : ""}`, `${eur(e.transport.total_ht)} HT`);
+        rangee(M.estimation.transportEstime,
+          t(n > 1 ? M.estimation.transportPlusieurs : M.estimation.transportUn, { departement: e.transport.departement ?? "?", palettes: nb(n) }),
+          t(M.estimation.montant, { montant: eur(e.transport.total_ht) }));
       }
       blocs.push(table);
       const tot = el("div", "flex flex-wrap items-baseline justify-between gap-2 px-4");
-      tot.append(el("span", "font-title text-xl text-cacao", "Total"));
+      tot.append(el("span", "font-title text-xl text-cacao", M.estimation.total));
       const montants = el("span", "text-right");
-      montants.append(el("span", "block font-title text-3xl text-anis", `${eur(e.total_ht)} HT`), el("span", "block text-xs text-brun/70", `soit ${eur(e.total_ttc)} TTC`));
+      montants.append(el("span", "block font-title text-3xl text-anis", t(M.estimation.montant, { montant: eur(e.total_ht) })),
+        el("span", "block text-xs text-brun/70", t(M.estimation.ttc, { montant: eur(e.total_ttc) })));
       tot.append(montants);
       blocs.push(tot);
       const p = e.programme;
       if (p && Number(p.semaines_entre_envois) > 0) {
-        blocs.push(el("p", "text-sm px-4", `Un envoi toutes les ${nb(p.semaines_entre_envois)} semaines : environ ${eur(p.budget_mois_ht)} HT par mois.`));
+        blocs.push(el("p", "text-sm px-4", t(M.estimation.programme, { semaines: nb(p.semaines_entre_envois), montant: eur(p.budget_mois_ht) })));
       }
     } else {
       const raison = motif(e);
-      blocs.push(el("p", "text-sm leading-relaxed", `Nous ne pouvons pas chiffrer cette demande tout de suite${raison ? ` : ${raison}` : ""}. Nous allons vous rappeler pour vous faire un prix sur mesure.`));
+      blocs.push(el("p", "text-sm leading-relaxed", raison ? t(M.estimation.surMesureRaison, { raison }) : M.estimation.surMesure));
       if ((e.lignes ?? []).length) blocs.push(table);
     }
 
     // Les règles qui comptent, toutes tirées des variables (rien d'écrit en dur).
     const regles = el("ul", "text-sm text-brun/90 leading-relaxed list-disc pl-5 grid gap-1");
     if (e.chiffrable) {
-      regles.append(el("li", "", `Estimation valable ${nb(e.validite_jours ?? vars.validite_jours)} jours. Aline vous appelle pour l'ajuster.`));
+      regles.append(el("li", "", t(M.regles.validite, { validite_jours: nb(e.validite_jours ?? vars.validite_jours) })));
     }
-    if (vars.delai_commande_semaines) regles.append(el("li", "", `Commandez au moins ${nb(vars.delai_commande_semaines)} semaines avant la semaine de départ souhaitée.`));
-    if (vars.delai_ferme_jours) regles.append(el("li", "", `Modifiable ou annulable sans frais jusqu'à ${nb(vars.delai_ferme_jours)} jours avant le départ.`));
-    regles.append(el("li", "", "La commande n'existe qu'à notre confirmation écrite."));
+    if (vars.delai_commande_semaines) regles.append(el("li", "", t(M.regles.commande, { semaines: nb(vars.delai_commande_semaines) })));
+    if (vars.delai_ferme_jours) regles.append(el("li", "", t(M.regles.modification, { jours: nb(vars.delai_ferme_jours) })));
+    regles.append(el("li", "", M.regles.confirmation));
     if (vars.cgv?.url) {
       const li = el("li");
-      const a = el("a", "underline hover:text-violet", "conditions générales de vente du substrat");
+      const [avant, lien, apres] = couperLien(vars.cgv.version ? t(M.regles.cgv, { version: vars.cgv.version }) : M.regles.cgvSansVersion);
+      const a = el("a", "underline hover:text-violet", lien);
       a.href = vars.cgv.url;
-      li.append("Voir nos ", a, vars.cgv.version ? ` (version du ${vars.cgv.version}).` : ".");
+      li.append(avant, a, apres);
       regles.append(li);
     }
     blocs.push(regles);
 
     if (info.mail !== undefined) {
       blocs.push(el("p", "text-sm font-semibold", info.mail
-        ? "Elle vous a aussi été envoyée par mail."
-        : "Nous n'avons pas pu vous l'envoyer par mail : Aline vous la redonne en vous rappelant."));
+        ? M.estimation.mailEnvoye
+        : M.estimation.mailPasEnvoye));
     }
 
     // Refaire le calcul sans nouveau code (24 h, quelques fois).
     const pied = el("div", "flex flex-wrap items-center gap-3 border-t border-brun/10 pt-4");
-    const modifier = el("button", "inline-flex items-center justify-center px-5 py-3 rounded-btn border-2 border-cacao text-cacao text-sm font-semibold tracking-wide hover:bg-cacao/10 transition-colors", "Modifier ma demande");
+    const modifier = el("button", "inline-flex items-center justify-center px-5 py-3 rounded-btn border-2 border-cacao text-cacao text-sm font-semibold tracking-wide hover:bg-cacao/10 transition-colors", M.estimation.modifier);
     modifier.type = "button";
     modifier.addEventListener("click", () => {
       passerEn("recalcul");
@@ -546,8 +560,8 @@ export function wireDevisSubstrat(racine: HTMLElement, repli: HTMLElement | null
     const quand = dateHeure(info.jusqua);
     const restants = Number(info.restants);
     const aide = Number.isFinite(restants)
-      ? `Vous pouvez refaire le calcul sans nouveau code, encore ${nb(restants)} fois${quand ? `, jusqu'au ${quand}` : ""}.`
-      : quand ? `Vous pouvez refaire le calcul sans nouveau code jusqu'au ${quand}.` : "";
+      ? (quand ? t(M.estimation.refaireFoisJusqua, { restants: nb(restants), quand }) : t(M.estimation.refaireFois, { restants: nb(restants) }))
+      : quand ? t(M.estimation.refaireJusqua, { quand }) : "";
     if (aide) pied.append(el("span", "text-xs text-brun/70", aide));
     blocs.push(pied);
 

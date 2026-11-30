@@ -61,5 +61,97 @@
     "renvoyer": "Recevoir un nouveau code",
     "dernier": "Seul le dernier code reçu est valable.",
     "corriger": "Corriger ma demande"
+  },
+  "messages": {
+    "choix": {
+      "aidePalette": "Une palette fait {palette_kg} kg, une demi-palette {demi_palette_kg} kg. Vous pouvez mélanger les variétés sur une même palette. Minimum de commande : {minimum_kg} kg.",
+      "bientot": "Bientôt disponible",
+      "surCommande": "Sur commande",
+      "bientotAide": "Pas encore de prix. Dites-nous combien vous en voudriez : on vous prévient dès qu'elle est prête.",
+      "surCommandeAide": "Délai à convenir avec nous.",
+      "poids": "{variete} : poids en kg",
+      "demiPalette": "½ palette",
+      "unePalette": "1 palette",
+      "kg": "kg",
+      "total": "Total : {kg} kg.",
+      "totalSousMinimum": "Total : {kg} kg. En dessous de {minimum_kg} kg, pas de prix en ligne : nous allons vous rappeler pour vous faire un prix sur mesure."
+    },
+    "envoi": {
+      "lignesVides": "Indiquez au moins une variété et sa quantité.",
+      "codePostalVide": "Indiquez votre code postal, ou choisissez de venir chercher.",
+      "antiRobot": "Vérification de sécurité en cours, réessayez dans une seconde.",
+      "envoi": "Envoi…",
+      "champ": "Vérifiez ce champ.",
+      "erreur": "Une erreur est survenue. Réessayez dans un instant.",
+      "finTitre": "Votre demande est bien partie",
+      "finRepli": "Le calcul en ligne est indisponible pour l'instant. Nous allons vous rappeler avec votre prix.",
+      "finSansCode": "Nous ne pouvons pas vous envoyer de code pour l'instant. Nous allons vous rappeler avec votre prix.",
+      "serveurTitre": "Votre demande n'a pas pu partir.",
+      "serveurTexte": "Notre serveur ne répond pas pour l'instant. Écrivez-nous directement :",
+      "serveurBouton": "Envoyer ma demande par mail"
+    },
+    "code": {
+      "sixChiffres": "Le code a 6 chiffres.",
+      "verification": "Vérification…",
+      "fauxUn": "Ce code ne correspond pas. Utilisez le dernier code reçu. Encore {essais} essai.",
+      "fauxPlusieurs": "Ce code ne correspond pas. Utilisez le dernier code reçu. Encore {essais} essais.",
+      "perime": "Ce code n'est plus valable. Demandez un nouveau code ci-dessous.",
+      "panne": "Le service ne répond pas. Réessayez dans un instant : votre demande est enregistrée.",
+      "renvoye": "Un nouveau code est parti. Seul ce dernier code est valable.",
+      "limite": "Trop de codes demandés pour l'instant. Votre demande est enregistrée : nous allons vous rappeler.",
+      "mail": "Le mail n'a pas pu partir. Votre demande est enregistrée : nous allons vous rappeler.",
+      "service": "Le service ne répond pas. Réessayez dans un instant."
+    },
+    "recalcul": {
+      "bouton": "Recalculer",
+      "calcul": "Calcul…",
+      "invalide": "Vérifiez les quantités et le code postal, puis recalculez.",
+      "fini": "Le recalcul n'est plus possible pour cette demande. Renvoyez-la : un nouveau code vous sera envoyé.",
+      "service": "Le service ne répond pas. Réessayez dans un instant."
+    },
+    "estimation": {
+      "titre": "Votre estimation",
+      "ligneSacs": "{kg} kg · {quantite} sacs × {prix} HT",
+      "ligneKg": "{quantite} kg × {prix} HT le kg",
+      "ligneDelai": "{detail} · délai à convenir",
+      "montant": "{montant} HT",
+      "ligneBientot": "Bientôt disponible : on vous prévient.",
+      "ligneSurMesure": "Prix sur mesure : nous allons vous rappeler.",
+      "sansMontant": "—",
+      "emballage": "Emballage",
+      "palettesUn": "{palettes} palette",
+      "palettesPlusieurs": "{palettes} palettes",
+      "transport": "Transport",
+      "retrait": "Retrait à Rive-de-Gier",
+      "transportEstime": "Transport estimé",
+      "transportUn": "Jusqu'au {departement} · {palettes} palette",
+      "transportPlusieurs": "Jusqu'au {departement} · {palettes} palettes",
+      "total": "Total",
+      "ttc": "soit {montant} TTC",
+      "programme": "Un envoi toutes les {semaines} semaines : environ {montant} HT par mois.",
+      "surMesure": "Nous ne pouvons pas chiffrer cette demande tout de suite. Nous allons vous rappeler pour vous faire un prix sur mesure.",
+      "surMesureRaison": "Nous ne pouvons pas chiffrer cette demande tout de suite : {raison}. Nous allons vous rappeler pour vous faire un prix sur mesure.",
+      "mailEnvoye": "Elle vous a aussi été envoyée par mail.",
+      "mailPasEnvoye": "Nous n'avons pas pu vous l'envoyer par mail : Aline vous la redonne en vous rappelant.",
+      "modifier": "Modifier ma demande",
+      "refaireFois": "Vous pouvez refaire le calcul sans nouveau code, encore {restants} fois.",
+      "refaireFoisJusqua": "Vous pouvez refaire le calcul sans nouveau code, encore {restants} fois, jusqu'au {quand}.",
+      "refaireJusqua": "Vous pouvez refaire le calcul sans nouveau code jusqu'au {quand}.",
+      "dateHeure": "{date} à {heure}"
+    },
+    "motifs": {
+      "sousMinimum": "la quantité est sous le minimum de commande ({minimum_kg} kg)",
+      "bientotSeulement": "les variétés choisies ne sont pas encore disponibles",
+      "sansPrix": "une variété choisie n'a pas encore de prix",
+      "transport": "le transport jusqu'à chez vous se chiffre au cas par cas"
+    },
+    "regles": {
+      "validite": "Estimation valable {validite_jours} jours. Aline vous appelle pour l'ajuster.",
+      "commande": "Commandez au moins {semaines} semaines avant la semaine de départ souhaitée.",
+      "modification": "Modifiable ou annulable sans frais jusqu'à {jours} jours avant le départ.",
+      "confirmation": "La commande n'existe qu'à notre confirmation écrite.",
+      "cgv": "Voir nos [conditions générales de vente du substrat] (version du {version}).",
+      "cgvSansVersion": "Voir nos [conditions générales de vente du substrat]."
+    }
   }
 }
