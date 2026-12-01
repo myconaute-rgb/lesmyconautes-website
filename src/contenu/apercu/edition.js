@@ -188,6 +188,8 @@ function editeur() {
           var i = versSource(n);
           if (t === "EM" || t === "I") o += i.trim() ? "*" + i + "*" : i;
           else if (t === "STRONG" || t === "B") o += i.trim() ? "**" + i + "**" : i;
+          else if (t === "SUP") o += i.trim() ? "^{" + i + "}" : i;   // pas 11 : exposant, indice
+          else if (t === "SUB") o += i.trim() ? "_{" + i + "}" : i;
           else if (t === "DIV" || t === "P") o += (o && o.slice(-1) !== "\n" ? "\n" : "") + i;
           else o += i;
         }

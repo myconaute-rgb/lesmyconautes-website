@@ -1,0 +1,70 @@
+---
+/**
+ * Le haut d'une page longue (pages substrat, ancienne charte) — éditeur du site, lot L8 (pas 11). Même HTML que
+ * PageHero.astro (variante v1), ses mots lus dans le fichier de la page (bloc `<page>-haut`, R92). Les adresses des
+ * boutons viennent de la page (R57), dans l'ordre des boutons du contenu.
+ */
+import { contexteTexte } from "../../contenu/charger.ts";
+import { REGLES } from "../../contenu/schema.ts";
+import { rendreTexte } from "../../contenu/texte.ts";
+import { repere, repereBloc } from "../../contenu/apercu.ts";
+
+type Bouton = { id: string; texte: string; texteDevis?: string };
+interface Props {
+  theme: "lavande" | "terracotta" | "turquoise";
+  /** Le nom de la page (« substrat-pleurote-pro ») et son fichier de contenu. */
+  page: string;
+  fichier: string;
+  haut: { etiquette: string; titre: string; description: string; boutons: Bouton[] };
+  /** L'adresse de chaque bouton, par id. */
+  adresses: Record<string, string>;
+  /** Le calculateur de devis allumé : un bouton qui a un `texteDevis` le prend. */
+  devisActif?: boolean;
+}
+const { theme, page, fichier, haut, adresses, devisActif = false } = Astro.props;
+const ctx = contexteTexte();
+const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendreTexte(s, regles, ctx);
+
+const bg = { lavande: "bg-lavande", terracotta: "bg-terracotta", turquoise: "bg-turquoise" }[theme];
+const labelText = { lavande: "text-ivoire/85", terracotta: "text-ivoire/90", turquoise: "text-brun/85" }[theme];
+const titleText = { lavande: "text-ivoire", terracotta: "text-ivoire", turquoise: "text-brun" }[theme];
+const descriptionText = { lavande: "text-ivoire/85", terracotta: "text-ivoire/90", turquoise: "text-brun-clair" }[theme];
+const isLightTheme = theme === "turquoise";
+const primaryClass = isLightTheme ? "bg-brun text-ivoire hover:brightness-110" : "bg-ivoire text-brun hover:brightness-95";
+const secondaryClass = isLightTheme ? "border-brun/30 text-brun hover:bg-brun/10" : "border-ivoire/40 text-ivoire hover:bg-ivoire/10";
+const [premier, second] = haut.boutons;
+const texteDe = (b: Bouton) => (devisActif && b.texteDevis ? b.texteDevis : b.texte);
+const cheminTexte = (b: Bouton) => `/haut/boutons/@${b.id}/${devisActif && b.texteDevis ? "texteDevis" : "texte"}`;
+---
+
+<section class={`${bg} px-6 py-14 md:py-20 relative overflow-hidden`} {...repereBloc(`${page}-haut`, fichier)}>
+  <!-- disques décoratifs -->
+  <div class="absolute -top-16 -left-16 w-64 h-64 rounded-full bg-ivoire/10 mix-blend-overlay"></div>
+  <div class="absolute -bottom-20 -right-20 w-80 h-80 rounded-full bg-brun/10 mix-blend-multiply"></div>
+
+  <div class="relative max-w-4xl mx-auto text-center">
+    <span class={`inline-block text-xs font-semibold tracking-widest uppercase ${labelText}`} {...repere("/haut/etiquette")} set:html={html(haut.etiquette, REGLES.libelle)} />
+    <h1 class={`mt-3 text-4xl md:text-5xl leading-[1.1] ${titleText}`} {...repere("/haut/titre")} set:html={html(haut.titre, REGLES.titreLong)} />
+    <p class={`mt-5 max-w-2xl mx-auto leading-relaxed ${descriptionText}`} {...repere("/haut/description")} set:html={html(haut.description, REGLES.paragraphe)} />
+
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      {premier && (
+        <a
+          href={adresses[premier.id]}
+          class={`inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold transition shadow-sm ${primaryClass}`}
+          {...repere(cheminTexte(premier))}
+        >
+          <Fragment set:html={html(texteDe(premier), REGLES.libelle)} /> <span aria-hidden="true">→</span>
+        </a>
+      )}
+      {second && (
+        <a
+          href={adresses[second.id]}
+          class={`inline-flex items-center gap-2 px-6 py-3 rounded-full border-2 font-semibold transition ${secondaryClass}`}
+          {...repere(cheminTexte(second))}
+          set:html={html(texteDe(second), REGLES.libelle)}
+        />
+      )}
+    </div>
+  </div>
+</section>

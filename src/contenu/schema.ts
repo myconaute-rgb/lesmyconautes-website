@@ -65,6 +65,10 @@ export const REGLES = {
   adresse:    { max: 160, lignes: true },                        // lignes courtes (adresse, horaires)
   titrePage:  { max: 120 },                                      // <title> : texte nu (lot T : s'ouvre à l'éditeur)
   descriptionPage: { max: 320 },                                 // <meta name="description"> : texte nu
+  // Pas 11 (lot L8) : les pages substrat, longues ; l'exposant et l'indice (texte.ts) y sont permis.
+  long:       { max: 1600, italique: true, gras: true, liens: true, exposants: true },  // paragraphe, citation
+  cellule:    { max: 160, italique: true, gras: true, exposants: true },               // tableau, chiffre, accroche
+  titreLong:  { max: 140, italique: true, exposants: true },                           // titre de section ou de carte
 } as const satisfies Record<string, Regles & { max: number }>;
 
 export const Libelle    = texte(REGLES.libelle);
@@ -369,6 +373,74 @@ export const Page404 = z.object({ schema: z.literal(1), type: z.literal("page-40
     cartes: z.array(z.object({ id: Id, etiquette: Libelle, texte: Libelle }).strict()).length(3) }).strict(),
 }).strict();
 
+/*
+ * Les types de blocs longs (brief 21 § 4.1) : des briques, réutilisées par les quatre pages substrat. Le balisage (classes,
+ * ordre) reste dans la page ; chaque mot vient d'ici, par un chemin d'id (03 § 9). Aucun réglage de forme, aucun masque,
+ * aucune liste qui bouge au pas 11 (06 § 5). Les données structurées de produit restent dans le code (R63) ; la FAQ, ici,
+ * est lue par la page ET par ses données structurées (R62).
+ */
+const Long = texte(REGLES.long);
+const Cellule = texte(REGLES.cellule);
+const TitreLong = texte(REGLES.titreLong);
+/** Un paragraphe long à id ; `accroche` : les mots en gras du début, dans leur propre balise (« Un exemple concret — »). */
+const ParaLong = z.object({ id: Id, accroche: Cellule.optional(), texte: Long }).strict();
+const parasLongs = (max = 6) => z.array(ParaLong).min(1).max(max);
+/** L'en-tête d'une section : l'étiquette en capitales, le titre (son italique se met en valeur). */
+const enteteLong = { etiquette: Libelle, titre: TitreLong };
+/** Un tableau à deux colonnes : en-têtes, lignes nom / valeur. */
+const Tableau = z.object({ entetes: z.object({ nom: Cellule, valeur: Cellule }).strict(),
+  lignes: z.array(z.object({ id: Id, nom: Cellule, valeur: Cellule }).strict()).min(1).max(16) }).strict();
+/** Un chiffre mis en avant : étiquette, valeur, une ligne. */
+const Chiffre = z.object({ id: Id, etiquette: Libelle, valeur: Libelle, texte: Cellule }).strict();
+/** Une question de la FAQ d'une page : la question, une citation facultative, les paragraphes de la réponse. */
+const QuestionPage = z.object({ id: Id, question: texte(REGLES.question), citation: Long.optional(),
+  paragraphes: parasLongs(4) }).strict();
+/** La FAQ d'une page substrat (R62 : la page et ses données structurées la lisent toutes deux). */
+const FaqPage = z.object({ ...enteteLong, questions: z.array(QuestionPage).min(1).max(12) }).strict();
+/** Le haut d'une page longue (ancienne charte) : étiquette, titre, description, deux boutons (adresses dans la page). */
+const BoutonLong = z.object({ id: Id, texte: Libelle, texteDevis: Libelle.optional() }).strict();
+const HautLong = z.object({ etiquette: Libelle, titre: TitreLong, description: Paragraphe,
+  boutons: z.array(BoutonLong).min(1).max(2) }).strict();
+/** L'appel du bas (CTASection) : titre, description, deux boutons (adresses dans la page). */
+const AppelLong = z.object({ titre: TitreLong, description: Phrase, boutons: z.array(BoutonTexte).length(2) }).strict();
+/** Le titre et la description pour Google d'une page longue ; `descriptionDevis` : celle du calculateur allumé (sans fiche). */
+const MetaLong = z.object({ titre: texte(REGLES.titrePage), description: texte(REGLES.descriptionPage),
+  descriptionDevis: texte(REGLES.descriptionPage).optional() }).strict();
+const entetePageLong = (type: string, page: string) => ({ schema: z.literal(1), type: z.literal(type), page: z.literal(page),
+  nom: Libelle, meta: MetaLong, haut: HautLong });
+
+/**
+ * contenu/site/pages/substrat-pleurote-pro.json — la page qui vend le plus (brief 21 § 2 n° 4). Les mots des deux états du
+ * calculateur (`DEVIS_ACTIF`) : ceux de l'état allumé (`…Devis`, `grilleDevis`) sont sans fiche tant qu'il est éteint.
+ */
+export const PageSubstratPleurote = z.object({ ...entetePageLong("page-substrat-pleurote", "/substrat-pleurote-pro"),
+  ballot: z.object({ ...enteteLong, paragraphes: parasLongs() }).strict(),
+  positionnement: z.object({ ...enteteLong, citation: Long, paragraphes: parasLongs() }).strict(),
+  process: z.object({ ...enteteLong, paragraphes: parasLongs(),
+    encadre: z.object({ titre: TitreLong, paragraphes: parasLongs() }).strict() }).strict(),
+  phase: z.object({ ...enteteLong, citation: Long, paragraphes: parasLongs(), citationFin: Long }).strict(),
+  rendement: z.object({ ...enteteLong, paragraphes: parasLongs(), tableau: Tableau }).strict(),
+  varietes: z.object({ ...enteteLong,
+    gris: z.object({ titre: TitreLong, paragraphes: parasLongs() }).strict(),
+    hybride: z.object({ titre: TitreLong, texte: Long }).strict(),
+    encadre: z.object({ etiquette: Libelle, texte: Long }).strict(),
+    hericium: Long }).strict(),
+  profils: z.object({ ...enteteLong, cartes: z.array(z.object({ id: Id, etiquette: Libelle, titre: TitreLong, texte: Long,
+    conseil: z.object({ titre: Cellule, citation: Long }).strict().optional() }).strict()).length(3) }).strict(),
+  circuit: z.object({ ...enteteLong, paragraphes: parasLongs() }).strict(),
+  cycle: z.object({ ...enteteLong, paragraphes: parasLongs() }).strict(),
+  commande: z.object({ ...enteteLong, chiffres: z.array(Chiffre).length(3), paragraphes: parasLongs(),
+    gros: z.object({ texte: Long, texteDevis: Long }).strict(), cgv: Long }).strict(),
+  grille: z.object({ ...enteteLong, paragraphes: parasLongs(),
+    formulaire: z.object({ nom: Libelle, email: Libelle, varietes: Libelle, volume: Libelle, codePostal: Libelle,
+      aideCodePostal: Phrase }).strict() }).strict(),
+  grilleDevis: z.object({ ...enteteLong, texte: Long }).strict(),
+  certification: z.object({ ...enteteLong, citation: Long, paragraphes: parasLongs() }).strict(),
+  faq: FaqPage,
+  devis: z.object({ ...enteteLong, texte: Long, texteDevis: Long, boutons: z.array(BoutonTexte).length(2) }).strict(),
+  appel: AppelLong,
+}).strict();
+
 /** Les mentions permises sur une carte de gamme : une liste fermée, la même qu'en base (pas 8). */
 export const MENTIONS_FRAIS = ["Bientôt de retour !"] as const;
 /**
@@ -400,6 +472,7 @@ export type Devis = z.infer<typeof Devis>;
 export type Entete = z.infer<typeof Entete>;
 export type Pied = z.infer<typeof Pied>;
 export type Page404 = z.infer<typeof Page404>;
+export type PageSubstratPleurote = z.infer<typeof PageSubstratPleurote>;
 
 /** Chaque fichier de contenu/ et son schéma. Un fichier absent de cette liste est refusé. */
 export const FICHIERS = {
@@ -420,6 +493,7 @@ export const FICHIERS = {
   "site/partages/entete.json": Entete,
   "site/partages/pied.json": Pied,
   "site/pages/404.json": Page404,
+  "site/pages/substrat-pleurote-pro.json": PageSubstratPleurote,
   "donnees/publiques.json": Publiques,
 } as const;
 

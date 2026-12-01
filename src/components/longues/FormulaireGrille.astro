@@ -1,0 +1,107 @@
+---
+/**
+ * Le formulaire de la grille tarifaire de /substrat-pleurote-pro — éditeur du site, lot L8 (pas 11). Deux places, mêmes
+ * libellés : la section « grille » quand le calculateur est éteint, son repli quand il est allumé (`repli`).
+ *
+ * Les libellés et l'aide du code postal vivent dans contenu/site/pages/substrat-pleurote-pro.json (`grille.formulaire`,
+ * R4) ; la phrase du repli, dans partages/devis.json (la même qu'agriculteurs). Restent ici, verrouillés (R3, R4) : les
+ * variétés et les volumes proposés (valeurs envoyées), le bouton, le consentement, les messages de réussite et d'erreur,
+ * l'exemple de code postal, les name, required et pattern, et l'étoile « * » des cases obligatoires (elle suit `required`).
+ */
+import HoneypotField from "../HoneypotField.astro";
+import Turnstile from "../Turnstile.astro";
+import { chargerPage, chargerPartage, contexteTexte } from "../../contenu/charger.ts";
+import { REGLES } from "../../contenu/schema.ts";
+import { rendreTexte } from "../../contenu/texte.ts";
+import { repere } from "../../contenu/apercu.ts";
+interface Props {
+  repli?: boolean;
+}
+const { repli = false } = Astro.props;
+const f = chargerPage("substrat-pleurote-pro").grille.formulaire;
+const d = chargerPartage("devis");
+const ctx = contexteTexte();
+const html = (s: string, regles: (typeof REGLES)[keyof typeof REGLES]) => rendreTexte(s, regles, ctx);
+/* Le formulaire est sous le bloc de la grille : ses repères partent de /grille/formulaire (éteint seulement : l'état
+   allumé n'a pas de fiche, rien ne s'y constaterait en ligne). */
+const ici = (cle: string) => (repli ? {} : repere(`/grille/formulaire/${cle}`));
+const libelle = "block text-xs font-semibold uppercase tracking-wider text-brun-clair mb-1";
+const caseVariete = "flex items-center gap-2 text-sm text-brun-clair px-3 py-2 rounded-xl bg-ivoire border-2 border-brun/10 hover:border-terracotta cursor-pointer";
+const champ = "w-full px-4 py-3 rounded-xl bg-ivoire border-2 border-brun/10 focus:border-terracotta focus:outline-none text-sm";
+---
+
+<form class={repli ? "grid gap-4 bg-creme rounded-2xl p-8 ring-1 ring-brun/5" : "mt-8 grid gap-4 bg-creme rounded-2xl p-8 ring-1 ring-brun/5"} data-grille-form>
+  {repli && <p class="text-sm text-brun-clair">{d.repli}</p>}
+  <HoneypotField />
+  <div class="grid sm:grid-cols-2 gap-4">
+    <div>
+      <label for="gp-name" class={libelle} {...ici("nom")}><Fragment set:html={html(f.nom, REGLES.libelle)} /> *</label>
+      <input id="gp-name" name="name" type="text" required class={champ} />
+    </div>
+    <div>
+      <label for="gp-email" class={libelle} {...ici("email")}><Fragment set:html={html(f.email, REGLES.libelle)} /> *</label>
+      <input id="gp-email" name="email" type="email" required class={champ} />
+    </div>
+  </div>
+  <div>
+    <label class="block text-xs font-semibold uppercase tracking-wider text-brun-clair mb-2" {...ici("varietes")}><Fragment set:html={html(f.varietes, REGLES.libelle)} /> *</label>
+    <div class="grid sm:grid-cols-2 gap-2">
+      <label class={caseVariete}>
+        <input type="checkbox" name="varietes" value="pleurote_gris" class="accent-terracotta" />
+        <span>Pleurote gris (Karabella, Purati)</span>
+      </label>
+      <label class={caseVariete}>
+        <input type="checkbox" name="varietes" value="hybride" class="accent-terracotta" />
+        <span>Hybride eryngii × ostreatus</span>
+      </label>
+      <label class={caseVariete}>
+        <input type="checkbox" name="varietes" value="eryngii" class="accent-terracotta" />
+        <span>Eryngii (pleurote du panicaut)</span>
+      </label>
+      <label class={caseVariete}>
+        <input type="checkbox" name="varietes" value="hericium" class="accent-terracotta" />
+        <span>Hericium (saisonnier)</span>
+      </label>
+    </div>
+  </div>
+  <div>
+    <label for="gp-volume" class={libelle} {...ici("volume")} set:html={html(f.volume, REGLES.libelle)} />
+    <select id="gp-volume" name="volume" class={champ}>
+      <option value="">— Sélectionnez —</option>
+      <option value="essai_100_sacs">Commande d'essai (100 sacs)</option>
+      <option value="100_300_sacs">100 à 300 sacs par commande</option>
+      <option value="plus_300_sacs">Plus de 300 sacs par commande</option>
+      <option value="ne_sait_pas">Je ne sais pas encore</option>
+    </select>
+  </div>
+  <div>
+    <label for="gp-postal" class={libelle} {...ici("codePostal")} set:html={html(f.codePostal, REGLES.libelle)} />
+    <input id="gp-postal" name="postal_code" type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" placeholder="42800" class={champ} />
+    <p class="text-xs text-brun-clair/70 mt-1" {...ici("aideCodePostal")} set:html={html(f.aideCodePostal, REGLES.phrase)} />
+  </div>
+  <Turnstile />
+  {repli ? (
+    <button type="submit" class="justify-self-start inline-flex items-center gap-2 px-6 py-3 rounded-full bg-brun text-ivoire font-semibold hover:brightness-110 transition shadow-sm">
+      Envoyer ma demande →
+    </button>
+    <p class="text-xs text-brun-clair/70 leading-relaxed">
+      En envoyant ce formulaire, vous acceptez que vos données (nom, email, variété, volume, code postal) soient utilisées pour vous répondre avec un prix et un éventuel suivi commercial. <a href="/mentions-legales" class="underline hover:text-violet-profond">Plus d'infos</a>.
+    </p>
+    <p class="hidden text-sm text-turquoise font-semibold" data-form-success>
+      Merci, votre demande est partie. Nous allons vous rappeler avec votre prix.
+    </p>
+  ) : (
+    <button type="submit" class="justify-self-start inline-flex items-center gap-2 px-6 py-3 rounded-full bg-brun text-ivoire font-semibold hover:brightness-110 transition shadow-sm">
+      Recevoir la grille dès publication →
+    </button>
+    <p class="text-xs text-brun-clair/70 leading-relaxed">
+      En envoyant ce formulaire, vous acceptez que vos données (nom, email, variété, volume, code postal) soient utilisées pour vous transmettre la grille tarifaire et un éventuel suivi commercial. <a href="/mentions-legales" class="underline hover:text-violet-profond">Plus d'infos</a>.
+    </p>
+    <p class="hidden text-sm text-turquoise font-semibold" data-form-success>
+      Merci, votre demande est partie. On vous envoie la grille dès qu'elle est prête.
+    </p>
+  )}
+  <p class="hidden text-sm text-terracotta font-semibold" data-form-error>
+    Une erreur est survenue. Réessayez, ou écrivez directement à <span class="underline">myconautes &#x40; pm.me</span>.
+  </p>
+</form>

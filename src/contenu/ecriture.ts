@@ -13,6 +13,8 @@
  *   R19  toute écriture « FR-BIO… » est exactement « FR-BIO-01 »             refus
  *   R23  adresse mail tapée                                                  refus
  *   R17  forme « .e », « .se » (Chef.fe)                                     signalement, pas refus
+ *   R26  pages substrat (pas 11) : un pourcentage changé ou ajouté            refus (brief 21 § 4.5)
+ *        « garanti », « promesse », « plus cher », vocabulaire de santé       signalement, avec la formule de la maison
  *
  * Les phrases sont celles du 05 quand il en donne une. Ce fichier ne lit rien sur le disque.
  */
@@ -24,7 +26,7 @@ export type Verdict =
   | { etat: "refuse"; regle: string; raison: string };
 
 /** Ce que l'atelier sait du champ : sa limite (schéma) et s'il est obligatoire. */
-export type Champ = { max: number; obligatoire: boolean };
+export type Champ = { max: number; obligatoire: boolean; substrat?: boolean };
 
 /** R27 : espaces au début, à la fin, en double ; lignes vides en trop. Les espaces insécables restent. */
 export function nettoyer(s: string): string {
@@ -59,6 +61,9 @@ export const MOTIFS = {
   R19: /FR[\s\-‐‑–]*BIO(?:[\-‐‑–][0-9A-Z]+)*/giu,
   R23: /[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}/g,
   R17: /\p{L}+\.(?:e|es|se|ses|fe|fes|ne|nes|le|les|te|tes|euse|euses|rice|rices|ère|ères)(?!\p{L})/gu,
+  // Pas 11 (R26, pages substrat) : un pourcentage, écrit « 20 % », « 20% », « 0,5 % », « 70–90 % » (chaque nombre compte).
+  R26chiffre: /\d+(?:[.,]\d+)?(?=(?:\s*[–\-/]\s*\d+(?:[.,]\d+)?)*\s*%)/gu,
+  R26mots: /(?<!\p{L})(?:garanti(?:e|s|es)?|garantie?s?|promesses?|plus\s+cher(?:e|s|es)?|sant[ée]|soign\p{L}*|gu[ée]ri\p{L}*|immunit\p{L}*|bienfaits?|m[ée]dicin\p{L}*|th[ée]rapeut\p{L}*|cholest[ée]rol|cancer\p{L}*|anti[- ]?oxydant\p{L}*|vertus?)(?!\p{L})/giu,
 } as const;
 
 export const RAISONS = {
@@ -70,7 +75,12 @@ export const RAISONS = {
   R19: "Le label s'écrit exactement « FR-BIO-01 ». Le numéro complet du certificat n'existe que comme pastille",
   R23: "Pas d'adresse mail dans un texte : le site masque ses adresses, et son dépôt est public",
   R17: (m: string) => `« ${m} » se lit mal. Préfère un mot collectif, ou les deux mots en entier`,
+  R26chiffre: "Un chiffre de rendement ou de culture ne se change pas ici : c'est un repère de nos salles. Demande à Florestan",
+  R26mots: (m: string) => `« ${m} » : attention à ce que promet la page. La formule de la maison : « C'est notre ordre de grandeur, pas une promesse : chez vous, le résultat dépendra de votre salle et de votre conduite de culture. »`,
 } as const;
+
+/** R26 : les nombres d'un pourcentage, dans l'ordre (« 70–90 % » → 70, 90). */
+const pourcentages = (s: string) => [...s.matchAll(MOTIFS.R26chiffre)].map((m) => m[0].replace(".", ",")).sort().join(" ");
 
 /** Juge un geste « changer » sur un texte. `avant` est la valeur que l'atelier connaît. */
 export function verifierEcriture(avant: string, brut: string, champ: Champ): Verdict {
@@ -84,8 +94,15 @@ export function verifierEcriture(avant: string, brut: string, champ: Champ): Ver
   if (ajoutees(MOTIFS.R18, avant, apres).length) return refus("R18", RAISONS.R18);
   if (ajoutees(MOTIFS.R19, avant, apres, (m) => m !== "FR-BIO-01").length) return refus("R19", RAISONS.R19);
   if (ajoutees(MOTIFS.R23, avant, apres).length) return refus("R23", RAISONS.R23);
+  // R26 (pages substrat) : les pourcentages d'avant, ni plus, ni moins, ni changés ; la phrase autour se change.
+  if (champ.substrat && pourcentages(avant) !== pourcentages(apres)) return refus("R26", RAISONS.R26chiffre);
 
   const signalements: Signalement[] = ajoutees(MOTIFS.R17, avant, apres)
     .map((m) => ({ regle: "R17", message: RAISONS.R17(m) }));
+  if (champ.substrat) {
+    for (const m of ajoutees(MOTIFS.R26mots, avant.toLowerCase(), apres.toLowerCase())) {
+      signalements.push({ regle: "R26", message: RAISONS.R26mots(m) });
+    }
+  }
   return { etat: "ok", apres, corrections, signalements };
 }

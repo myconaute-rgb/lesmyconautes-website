@@ -173,7 +173,9 @@ if (typeof actuel !== "string") refuser("R1", "Ce champ n'est pas un texte");
 const champ = schemaDuChamp(FICHIERS[fichier], segs);
 if (!champ || typeof champ.schema.maxLength !== "number") refuser("R1", "Ce champ n'a pas de limite connue dans le schéma");
 
-const verdict = verifierEcriture(avant, apres, { max: champ.schema.maxLength, obligatoire: !champ.facultatif });
+// Pas 11 (R26) : les fichiers des pages substrat ont leurs règles en plus.
+const verdict = verifierEcriture(avant, apres, { max: champ.schema.maxLength, obligatoire: !champ.facultatif,
+  substrat: /^site\/pages\/substrat-[a-z0-9-]+\.json$/.test(fichier) });
 if (verdict.etat === "refuse") repondre(verdict);
 
 // Dernier mot au schéma : le fichier entier, avec ce texte, doit rester valide (signes permis, liens, etc.).

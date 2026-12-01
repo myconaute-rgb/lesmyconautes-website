@@ -81,6 +81,22 @@ const COMPOSANTS_MIGRES = [
   { fichier: "src/components/Footer.astro", verrouilles: ["© Les Myconautes - SCEA GRANGE CHAMPIGNONS"] },
   // Lot L8 (pas 11) : contenu/site/pages/404.json.
   { fichier: "src/pages/404.astro", verrouilles: [] },
+  // Lot L8 (pas 11) : les pages substrat, contenu/site/pages/substrat-*.json (brief rendu/21).
+  // Verrouillés (R63) : le nom, la description et le nom latin des données structurées de produit.
+  { fichier: "src/pages/substrat-pleurote-pro.astro", verrouilles: [
+    "Substrat de pleurote professionnel bio", "Pleurotus ostreatus (pleurote en huître)",
+    "Ballot de substrat colonisé en phase IV active pour culture professionnelle de pleurote (Pleurotus ostreatus). Stérilisé en autoclave, densité d'inoculation 2 % maîtrisée, souches sans spore Karabella et Purati, hybride eryngii × ostreatus. Certifié FR-BIO-01.",
+  ] },
+  { fichier: "src/components/longues/HautLong.astro", verrouilles: [] },
+  { fichier: "src/components/longues/AppelLong.astro", verrouilles: [] },
+  // Le formulaire de la grille (R4) : variétés et volumes proposés (valeurs envoyées), message d'erreur. Le bouton, le
+  // consentement et la réussite (deux états) sont aussi verrouillés, dans une expression que ce contrôle ne lit pas.
+  { fichier: "src/components/longues/FormulaireGrille.astro", verrouilles: [
+    "pleurote_gris", "hybride", "eryngii", "hericium", "essai_100_sacs", "100_300_sacs", "plus_300_sacs", "ne_sait_pas",
+    "Pleurote gris (Karabella, Purati)", "Hybride eryngii × ostreatus", "Eryngii (pleurote du panicaut)", "Hericium (saisonnier)",
+    "— Sélectionnez —", "Commande d'essai (100 sacs)", "100 à 300 sacs par commande", "Plus de 300 sacs par commande",
+    "Je ne sais pas encore", "Une erreur est survenue. Réessayez, ou écrivez directement à myconautes &#x40; pm.me .",
+  ] },
   { fichier: "src/pages/myconautes.astro", verrouilles: [   // données structurées (R6, R63)
     "À propos — Champignonnière artisanale FR-BIO-01",
     "Champignonnière artisanale fondée en 2015 à Rive-de-Gier (Loire). Producteur direct certifié FR-BIO-01, variétés exotiques bio.",
@@ -217,8 +233,15 @@ await controle("Tests du moteur de texte", async () => {
     ["& et balises échappés", "Retrait & livraison <b>", {}, {}, "Retrait &amp; livraison &lt;b&gt;"],
     ["crochets sans lien = texte", "[note] (voir)", tout, {}, "[note] (voir)"],
     ["emoji", "🍄 Nos produits", {}, {}, "🍄 Nos produits"],
+    // Pas 11 : exposant et indice (pages substrat).
+    ["exposant", "la 2^{e} volée", { exposants: true }, {}, "la 2<sup>e</sup> volée"],
+    ["indice", "CO_{2} max", { exposants: true }, {}, "CO<sub>2</sub> max"],
+    ["accent circonflexe et souligné seuls = texte", "a^b c_d", { exposants: true }, {}, "a^b c_d"],
+    ["exposant trop long = texte", "x^{abcde}", { exposants: true }, {}, "x^{abcde}"],
   ];
   const erreurs = [];
+  if (!analyserTexte("la 2^{e} volée", {}).erreurs.some((e) => e.includes("exposant"))) erreurs.push("exposant sans la règle : attendu une erreur");
+  if (!analyserTexte("CO_{2}", {}).erreurs.some((e) => e.includes("indice"))) erreurs.push("indice sans la règle : attendu une erreur");
   for (const [nom, s, r, ctx, attendu] of cas) {
     try {
       const obtenu = rendreTexte(s, r, ctx);
@@ -331,10 +354,22 @@ await controle("Règles d'écriture des gestes", async () => {
     ["Chef.fe : signalé, pas refusé", "Pour les chefs", "Pour les Chef.fe pressés", "R17"],
     ["Chef.fe déjà là : rien", "Pour les Chef.fe", "Pour les Chef.fe pressés", "ok"],
     ["<script> : accepté comme texte", "a", "<script>alert(1)</script>", "ok"],
+    // Pas 11 (R26) : seulement dans une page substrat (dernier élément : true).
+    ["R26 hors page substrat : rien", "autour de 20 % du poids", "autour de 25 % du poids", "ok"],
+    ["R26 pourcentage changé", "autour de 20 % du poids", "autour de 25 % du poids", "R26", true],
+    ["R26 pourcentage ajouté", "Dans nos salles, on récolte bien.", "Dans nos salles, on récolte 30% du poids.", "R26", true],
+    ["R26 pourcentage ôté", "On tourne autour de **2 % d'inoculation**.", "On tourne autour de **peu d'inoculation**.", "R26", true],
+    ["R26 fourchette changée", "Hygrométrie 70–90 %", "Hygrométrie 70–95 %", "R26", true],
+    ["R26 suite à barres changée", "calibrés à 95/90/80–85 %", "calibrés à 90/90/80–85 %", "R26", true],
+    ["R26 mots autour changés, chiffres gardés", "Dans nos salles, autour de 20 % du poids.", "Chez nous, en cycle court, autour de 20 % du poids.", "ok", true],
+    ["R26 « garanti » ajouté : signalé", "Un rendement régulier.", "Un rendement garanti.", "R26", true],
+    ["R26 « promesse » déjà là : rien", "Pas une promesse : un ordre de grandeur.", "Pas une promesse, juste un ordre de grandeur.", "ok", true],
+    ["R26 vocabulaire de santé : signalé", "Un champignon étonnant.", "Un champignon bon pour la santé.", "R26", true],
+    ["R26 « plus cher » : signalé", "Notre substrat.", "Notre substrat, un peu plus cher.", "R26", true],
   ];
   const erreurs = [];
-  for (const [nom, avant, apres, attendu] of cas) {
-    const v = verifierEcriture(avant, apres, champ);
+  for (const [nom, avant, apres, attendu, substrat] of cas) {
+    const v = verifierEcriture(avant, apres, { ...champ, substrat: !!substrat });
     const obtenu = v.etat === "refuse" ? v.regle : v.signalements.length ? v.signalements.map((s) => s.regle).join(",") : "ok";
     if (obtenu !== attendu) erreurs.push(`${nom} : attendu ${attendu}, obtenu ${obtenu}`);
   }
@@ -558,6 +593,12 @@ await controle("Données affichées (donnees.ts, geste donnees)", async () => {
 });
 
 /* ── Pas 9 : les phrases du calculateur de devis vivent dans contenu/ (brief rendu/19 § 4.1, § 4.2) ── */
+await controle("Périmètre : la FAQ pour Google suit la FAQ de la page (R62, pas 11)", async () => {
+  const { spawnSync } = await import("node:child_process");
+  const r = spawnSync("node", [join(RACINE, "scripts/perimetre-faq-essai.mjs")], { encoding: "utf8" });
+  return r.status === 0 ? [] : r.stdout.split("\n").filter((l) => l.startsWith("✗"));
+});
+
 await controle("Calculateur de devis : aucune phrase dans son script, variables justes (R92, R20, R18)", async () => {
   const erreurs = [];
   // 1. Le script : ses chaînes ne sont que des classes, des sélecteurs, des noms techniques. Une chaîne qui a un

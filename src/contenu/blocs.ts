@@ -351,6 +351,7 @@ export const FICHIER_DE_PAGE: Record<string, string> = {
   "/myconautes": "site/pages/myconautes.json",
   "/contact": "site/pages/contact.json",
   "/404": "site/pages/404.json",
+  "/substrat-pleurote-pro": "site/pages/substrat-pleurote-pro.json",
 };
 
 /** Les réglages d'un bloc sur une page : ceux du bloc, corrigés par ceux de la page (K15). */
