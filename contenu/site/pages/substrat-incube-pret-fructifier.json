@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "type": "page-substrat-incube",
+  "page": "/substrat-incube-pret-fructifier",
+  "nom": "Substrat incubé prêt à fructifier",
+  "meta": {
+    "titre": "Substrat incubé prêt à fructifier — La phase IV active expliquée",
+    "description": "Phase III ou phase IV ? Notre substrat incubé arrive prêt à fructifier — pas de salle d'incubation à monter chez vous, premiers primordia en 7 à 12 jours dans nos salles. Pédagogie producteurs."
+  },
+  "haut": {
+    "etiquette": "Substrat pro · Pédagogie",
+    "titre": "Substrat incubé prêt à fructifier — La *phase IV active* expliquée",
+    "description": "Pourquoi nos ballots arrivent prêts à fructifier dès l'ouverture du carton. Différence phase III / phase IV, choc thermique, gain de temps pour le producteur.",
+    "boutons": [
+      {
+        "id": "variantes",
+        "texte": "Voir nos substrats prêts à fructifier"
+      }
+    ]
+  },
+  "raccourci": {
+    "titre": "Choisir directement votre substrat",
+    "texte": "Vous savez déjà ce que vous cherchez ? Accès direct aux 3 pages produit :",
+    "liste": [
+      {
+        "id": "pleurote",
+        "texte": "[Substrat pleurote pro](page:/substrat-pleurote-pro) — pleurote gris, hybride eryngii × ostreatus, 2 à 3 volées dans nos salles"
+      },
+      {
+        "id": "eryngii",
+        "texte": "[Substrat eryngii](page:/substrat-eryngii-panicaut) — pleurote du panicaut, première volée massive, gamme premium"
+      },
+      {
+        "id": "hericium",
+        "texte": "[Substrat hericium](page:/substrat-hericium-pro) — crinière de lion, méthode propriétaire, production saisonnière"
+      }
+    ],
+    "suite": "Sinon, on continue plus bas avec la pédagogie de la phase IV active."
+  },
+  "phases": {
+    "etiquette": "Phase III vs phase IV",
+    "titre": "Différence phase 3 phase 4 *substrat champignon*",
+    "texte": "Pour comprendre ce qu'on vend (et ce qu'on évite à un producteur), il faut nommer les phases du cycle d'un substrat de champignon.",
+    "liste": [
+      {
+        "id": "preparation",
+        "etiquette": "Phase I & II",
+        "texte": "Préparation et stérilisation du substrat. C'est ce qui se passe avant l'inoculation."
+      },
+      {
+        "id": "colonisation",
+        "etiquette": "Phase III",
+        "texte": "**Inoculation et début de colonisation.** Le mycélium est ensemencé, il commence à se développer dans le substrat. C'est un stade auquel on peut livrer — il vous reste alors à faire l'incubation chez vous, avec les pics de thermogénèse du mycélium en croissance à piloter au cœur du sac."
+      },
+      {
+        "id": "active",
+        "etiquette": "Phase IV active",
+        "texte": "**Substrat entièrement colonisé, prêt à fructifier.** Le mycélium a fini son travail d'incubation, le ballot est sorti d'incubation, contrôle qualité fait, prêt à passer en salle de fructification. **C'est ce que nous livrons.**"
+      }
+    ],
+    "concretement": "Concrètement : **vous n'avez pas à gérer la phase d'incubation chez vous**. Ni salle d'incubation à monter, ni colonisation à piloter. Vous recevez un **substrat colonisé prêt à l'emploi** : des sacs entièrement colonisés à notre contrôle de départ, qui n'attendent plus que votre salle de fructification."
+  },
+  "choc": {
+    "etiquette": "Choc thermique",
+    "titre": "Pourquoi nos blocs *fructifient à réception*",
+    "citation": "Le substrat est choqué en sortie d'incubation par le froid et fructifie directement après. Travailler avec des temps d'attente au frais plus longs n'a jamais montré de signes de rendement meilleur, au contraire : dégradation du substrat par le mycélium petit à petit.",
+    "paragraphes": [
+      {
+        "id": "froid",
+        "texte": "En sortie d'incubation, le substrat passe en frigo pour le transport (en général 1 à 3 jours). Ce **choc thermique froid** donne au mycélium un signal net : l'incubation est terminée, c'est le moment de fructifier. Quand le ballot arrive chez vous, mettez-le au froid (entre 2 et 4 °C) et en culture dans les 72 heures — le plus tôt est le mieux."
+      },
+      {
+        "id": "dormant",
+        "texte": "À l'inverse, garder un substrat dormant trop longtemps au frais dégrade le bloc : le mycélium continue de manger le substrat sans fructifier, et c'est autant de matière organique perdue côté rendement."
+      }
+    ]
+  },
+  "gain": {
+    "etiquette": "Gain de temps",
+    "titre": "Gain de temps producteur substrat incubé — *l'argument économique*",
+    "texte": "La phase IV active enlève deux à trois semaines d'incubation chez vous. Ce qui veut dire :",
+    "liste": [
+      {
+        "id": "salle",
+        "texte": "**Pas de salle d'incubation à monter** — un investissement en moins quand on démarre un projet."
+      },
+      {
+        "id": "demarrage",
+        "texte": "**Un démarrage rapide** : dans nos salles, les premiers primordia de pleurote apparaissent 7 à 12 jours après la mise en culture."
+      },
+      {
+        "id": "calibrage",
+        "texte": "**Calibrage en lot homogène** : on a vu vos ballots se développer pendant 2 à 3 semaines, on connaît leur comportement, on expédie en lot à maturité comparable."
+      },
+      {
+        "id": "delicate",
+        "texte": "**Une étape délicate en moins** : la colonisation demande du suivi et du matériel. On s'en charge, vous vous concentrez sur la fructification."
+      }
+    ],
+    "retour": "Et puis il y a le **retour-client**. Souvent on a des messages surpris parce que ça pousse, vraiment. On envoie des lots fabriqués et incubés en même temps, donc tout est très rythmé. Des fois on a des textos un peu surpris qui reviennent — des surprises qui nous font sourire."
+  },
+  "variantes": {
+    "etiquette": "Disponible chez nous",
+    "titre": "Pour quelles variétés *disponible chez Les Myconautes* ?",
+    "texte": "La phase IV active est la norme sur tous nos substrats pro. Choisissez votre variété pour les détails commerciaux et techniques. Nos [conditions générales de vente du substrat](page:/cgv-substrat-pro) disent le reste.",
+    "cartes": [
+      {
+        "id": "pleurote",
+        "etiquette": "Page money",
+        "titre": "Substrat pleurote pro",
+        "texte": "Pleurote gris (Karabella, Purati), hybride eryngii × ostreatus. 2 à 3 volées dans nos salles.",
+        "lien": "Voir la page →"
+      },
+      {
+        "id": "eryngii",
+        "etiquette": "Page money",
+        "titre": "Substrat eryngii pleurote panicaut",
+        "texte": "Pleurote du panicaut, première volée massive, gamme premium pour resto et grossiste.",
+        "lien": "Voir la page →"
+      },
+      {
+        "id": "hericium",
+        "etiquette": "Saisonnier",
+        "titre": "Substrat hericium pro",
+        "texte": "Crinière de lion, méthode propriétaire entaille latérale + cascade. Production saisonnière — manifestez votre intérêt pour la prochaine campagne.",
+        "lien": "Voir la page →"
+      }
+    ]
+  },
+  "appel": {
+    "titre": "Une question sur la phase IV ?",
+    "description": "On répond directement — par mail, téléphone, ou de visu sur place à Rive-de-Gier.",
+    "boutons": [
+      {
+        "id": "ecrire",
+        "texte": "Nous écrire"
+      }
+    ]
+  }
+}

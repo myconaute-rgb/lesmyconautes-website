@@ -482,6 +482,21 @@ export const PageSubstratHericium = z.object({ ...entetePageLong("page-substrat-
   appel: AppelLong,
 }).strict();
 
+/**
+ * contenu/site/pages/substrat-incube-pret-fructifier.json — la page de pédagogie (brief 21 § 2 n° 4). Pas de FAQ ; un seul
+ * bouton en haut et en bas.
+ */
+export const PageSubstratIncube = z.object({ ...entetePageLong("page-substrat-incube", "/substrat-incube-pret-fructifier"),
+  raccourci: z.object({ titre: TitreLong, texte: Long, liste: parasLongs(), suite: Long }).strict(),
+  phases: z.object({ ...enteteLong, texte: Long,
+    liste: z.array(z.object({ id: Id, etiquette: Libelle, texte: Long }).strict()).length(3), concretement: Long }).strict(),
+  choc: z.object({ ...enteteLong, citation: Long, paragraphes: parasLongs() }).strict(),
+  gain: z.object({ ...enteteLong, texte: Long, liste: parasLongs(8), retour: Long }).strict(),
+  variantes: z.object({ ...enteteLong, texte: Long,
+    cartes: z.array(z.object({ id: Id, etiquette: Libelle, titre: TitreLong, texte: Long, lien: Libelle }).strict()).length(3) }).strict(),
+  appel: z.object({ titre: TitreLong, description: Phrase, boutons: z.array(BoutonTexte).length(1) }).strict(),
+}).strict();
+
 /** Les mentions permises sur une carte de gamme : une liste fermée, la même qu'en base (pas 8). */
 export const MENTIONS_FRAIS = ["Bientôt de retour !"] as const;
 /**
@@ -516,6 +531,7 @@ export type Page404 = z.infer<typeof Page404>;
 export type PageSubstratPleurote = z.infer<typeof PageSubstratPleurote>;
 export type PageSubstratEryngii = z.infer<typeof PageSubstratEryngii>;
 export type PageSubstratHericium = z.infer<typeof PageSubstratHericium>;
+export type PageSubstratIncube = z.infer<typeof PageSubstratIncube>;
 
 /** Chaque fichier de contenu/ et son schéma. Un fichier absent de cette liste est refusé. */
 export const FICHIERS = {
@@ -539,6 +555,7 @@ export const FICHIERS = {
   "site/pages/substrat-pleurote-pro.json": PageSubstratPleurote,
   "site/pages/substrat-eryngii-panicaut.json": PageSubstratEryngii,
   "site/pages/substrat-hericium-pro.json": PageSubstratHericium,
+  "site/pages/substrat-incube-pret-fructifier.json": PageSubstratIncube,
   "donnees/publiques.json": Publiques,
 } as const;
 
