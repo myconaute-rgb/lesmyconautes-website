@@ -1,0 +1,351 @@
+{
+  "schema": 1,
+  "type": "page-substrat-eryngii",
+  "page": "/substrat-eryngii-panicaut",
+  "nom": "Substrat eryngii",
+  "meta": {
+    "titre": "Substrat eryngii bio professionnel — Ballot mycélium pleurote panicaut",
+    "description": "Substrat eryngii bio phase IV — ballots stérilisés en autoclave, fabriqués à la commande, certifiés AB FR-BIO-01. Pour gastronomie et grossistes premium. Producteur français."
+  },
+  "haut": {
+    "etiquette": "Substrat pro · Vague 1",
+    "titre": "Substrat eryngii professionnel — Le pleurote du panicaut, *notre culture préférée*",
+    "description": "Producteur français certifié AB FR-BIO-01. On fait plus d'eryngii que de pleurote chez Les Myconautes — ballots en phase IV active, pensés pour la gastronomie et les grossistes en gamme premium.",
+    "boutons": [
+      {
+        "id": "devis",
+        "texte": "Demander un devis"
+      },
+      {
+        "id": "phase",
+        "texte": "Comprendre la phase IV"
+      }
+    ]
+  },
+  "presentation": {
+    "etiquette": "Qu'est-ce que c'est",
+    "titre": "Substrat eryngii — un produit à part dans la *gamme pleurote*",
+    "citation": "Producteur français certifié AB FR-BIO-01, on livre le substrat eryngii en phase IV active — c'est-à-dire prêt à fructifier dès la sortie du camion.",
+    "intro": "L'eryngii — aussi appelé **pleurote du panicaut**, *Pleurotus eryngii*, et selon les régions *argouane*, *bérigoule* ou *pleurote roi de la prairie* — n'est pas un pleurote comme les autres. Il a son propre cycle, sa propre culture, son propre rendu sur l'étal. Et il demande un substrat calibré pour lui.",
+    "noms": {
+      "etiquette": "Aussi connu sous le nom de",
+      "texte": "pleurote du panicaut · *Pleurotus eryngii* · argouane · bérigoule · pleurote roi de la prairie"
+    },
+    "paragraphes": [
+      {
+        "id": "ballot",
+        "texte": "Notre **substrat eryngii** est un ballot à base de sciure de bois et de céréales, stérilisé en autoclave puis ensemencé avec du mycélium de pleurote panicaut. Trois semaines d'incubation contrôlées chez nous, et il part en phase IV active — autrement dit prêt à fructifier dès la mise en culture."
+      },
+      {
+        "id": "volee",
+        "texte": "Le pleurote classique reste en culture longtemps : il produit plusieurs volées dégressives jusqu'à épuisement du bloc. L'eryngii fonctionne différemment. Il donne **une volée massive** au début, qui lessive le substrat, puis le bloc est recyclé. Cycle plus rythmé, manutention plus simple, planification plus précise."
+      }
+    ]
+  },
+  "choix": {
+    "etiquette": "Notre choix",
+    "titre": "La spécialisation eryngii, *revendiquée*",
+    "citation": "Maintenant, on fait plus d'eryngii que de pleurote, parce qu'on préfère ça et on trouve que c'est plus agréable à tous les niveaux.",
+    "paragraphes": [
+      {
+        "id": "orientation",
+        "texte": "On a choisi d'orienter notre production vers l'eryngii. Pas par stratégie commerciale, par préférence métier : c'est un champignon qu'on aime cultiver, qui se travaille bien, et qui débouche sur un produit qu'on est fier de vendre. Cette spécialisation se voit dans le substrat : recette, souche, paramétrage de salle, contrôle qualité — tout est tendu vers ce champignon-là."
+      },
+      {
+        "id": "souche",
+        "texte": "Côté souche, on travaille une morphologie qui rappelle le cèpe — chapeau modeste, pied charnu, texture proche des coquilles Saint-Jacques. On a fait le choix d'une souche qui donne des champignons un peu plus petits, mais vraiment beaux."
+      }
+    ]
+  },
+  "caracteristiques": {
+    "etiquette": "Caractéristiques",
+    "titre": "Caractéristiques de nos *ballots eryngii*",
+    "citation": "Ça pousse comme c'est prévu, comme une horloge.",
+    "paragraphes": [
+      {
+        "id": "groupee",
+        "texte": "C'est ce qu'on voit dans nos salles quand tout est bien réglé. Ça reste du vivant, bien sûr — un lot n'est jamais la copie du précédent, et une salle n'est pas l'autre. Mais on fait tout pour que la pousse soit groupée : on envoie des lots fabriqués et incubés en même temps, et chez nous, quand un ballot démarre, ses voisins suivent."
+      },
+      {
+        "id": "sac",
+        "texte": "Le sac est **fermé hermétiquement**, avec un filtre qui laisse passer les échanges gazeux et retient les contaminants. C'est notre choix de stérilisation à l'autoclave (pas de pasteurisation), avec un substrat plus humide que la moyenne — l'eryngii a besoin de beaucoup d'eau dans son support de culture."
+      }
+    ],
+    "chiffres": [
+      {
+        "id": "poids",
+        "etiquette": "Poids",
+        "valeur": "1,5–2,8 kg",
+        "texte": "Sacs remplis au volume : le poids de votre lot vous est annoncé environ 3 semaines avant le départ."
+      },
+      {
+        "id": "phase",
+        "etiquette": "Phase à la livraison",
+        "valeur": "Phase IV active",
+        "texte": "Prêt à fructifier — au froid (2 à 4 °C) à réception, en culture dans les 72 heures."
+      },
+      {
+        "id": "incubation",
+        "etiquette": "Incubation chez nous",
+        "valeur": "3 semaines",
+        "texte": "Vous évite la salle d'incubation et son investissement."
+      },
+      {
+        "id": "cycle",
+        "etiquette": "Cycle de culture, chez nous",
+        "valeur": "3 semaines",
+        "texte": "4 semaines au plus — ensuite, on recycle le bloc."
+      }
+    ],
+    "commande": "Commande à partir de **100 sacs**, sur palette, en transport frigorifique. Une fiche explicative en termes simples accompagne votre commande."
+  },
+  "rendement": {
+    "etiquette": "Rendement",
+    "titre": "Rendement et *paramètres de fructification*",
+    "citation": "20 % de rendement, c'est ce qu'on vise. Et on n'est pas animé par le fait de vouloir plus, parce qu'on ne pense pas que ce soit un but à atteindre pour ce champignon.",
+    "paragraphes": [
+      {
+        "id": "rendement",
+        "texte": "Dans nos salles, le **rendement par ballot d'eryngii** tourne autour de 20 % du poids du sac à la mise en culture, pour l'essentiel en une première volée. Entre 15 et 20 %, on est dans notre fourchette habituelle. C'est notre ordre de grandeur, pas une promesse : l'eryngii est sensible, et chez vous le résultat dépendra de votre salle et de votre conduite de culture. Pousser au-delà reviendrait à tirer sur la qualité du fruit — des champignons plus gros mais déformés, plus mous, qui se conservent moins bien."
+      }
+    ],
+    "tableau": {
+      "entetes": {
+        "nom": "Paramètre fructification eryngii",
+        "valeur": "Nos repères, dans nos salles"
+      },
+      "lignes": [
+        {
+          "id": "demarrage",
+          "nom": "Température démarrage (1^{re} semaine)",
+          "valeur": "13 °C"
+        },
+        {
+          "id": "fructification",
+          "nom": "Température fructification idéale",
+          "valeur": "11–13 °C"
+        },
+        {
+          "id": "plafond",
+          "nom": "Plafond à ne pas dépasser",
+          "valeur": "15 °C"
+        },
+        {
+          "id": "hygrometrie",
+          "nom": "Hygrométrie",
+          "valeur": "> 95 %"
+        },
+        {
+          "id": "densite",
+          "nom": "Densité salle de culture",
+          "valeur": "80 kg/m² max"
+        },
+        {
+          "id": "volees",
+          "nom": "Nombre de volées",
+          "valeur": "1 principale, massive"
+        }
+      ]
+    },
+    "densite": "Pour rentabiliser une salle dédiée, notre expérience conseille de ne pas dépasser **80 kg de substrat par mètre carré**. Au-delà, on cumule les problèmes de ventilation, d'hygrométrie et de contamination — sans gain de rendement."
+  },
+  "hygiene": {
+    "etiquette": "Hygiène de culture",
+    "titre": "Pourquoi le cycle court *limite le risque* de parasites",
+    "moucherons": {
+      "titre": "Le cycle court contre le cycle de ponte des moucherons",
+      "paragraphes": [
+        {
+          "id": "ponte",
+          "texte": "Le cycle de ponte des moucherons sciarides est plus long que notre cycle de culture eryngii sur ballot. Concrètement : même si un moucheron arrive à se poser sur un sac, il a peu de chances de boucler son cycle avant que le ballot soit récolté et recyclé. De quoi freiner la dissémination de bloc en bloc — à condition de tenir la rotation."
+        },
+        {
+          "id": "filtre",
+          "texte": "S'ajoute à ça le filtre du sac : tant qu'il reste fermé, le ballot est protégé, pendant l'incubation comme pendant le transport. Une protection passive qui complète la rotation rapide — sans remplacer l'hygiène de votre salle."
+        }
+      ]
+    },
+    "erreurs": {
+      "titre": "Cinq erreurs courantes à éviter",
+      "liste": [
+        {
+          "id": "tot",
+          "texte": "**Ouvrir le sac trop tôt.** Le pleurote du panicaut a besoin d'une phase d'acclimatation sous filtre. Entaillez le sac une fois primordia formés, ouvrez complètement quand les champignons font 2 à 3 cm."
+        },
+        {
+          "id": "chaleur",
+          "texte": "**Cultiver à plus de 15 °C.** Les champignons poussent vite, mais déformés et de moins bonne qualité — la texture caractéristique de l'eryngii est sacrifiée."
+        },
+        {
+          "id": "oxygene",
+          "texte": "**Négliger le couple oxygène / humidité.** Forte hygrométrie et brassage d'air sont non négociables. Sans l'un ou sans l'autre, perte de rendement et de qualité inévitable."
+        },
+        {
+          "id": "longtemps",
+          "texte": "**Garder le bloc trop longtemps.** Sur l'eryngii, la 2^{e} volée fonctionne peu ou pas. On dégrade l'environnement de culture, on rajoute du nettoyage, on ne gagne rien."
+        },
+        {
+          "id": "hygiene",
+          "texte": "**Négliger l'hygiène salle.** L'eryngii est extrêmement sensible. Si l'atmosphère est contaminée, les ballots vont être contaminés et mourir avant de fructifier."
+        }
+      ]
+    }
+  },
+  "profils": {
+    "etiquette": "Pour qui",
+    "titre": "Restaurateurs, grossistes, productrices et producteurs en *montée de gamme*",
+    "cartes": [
+      {
+        "id": "gastronomie",
+        "titre": "Cheffes & chefs, grossistes en gamme premium",
+        "texte": "L'eryngii apporte sur l'étal ou sur la carte quelque chose de singulier — texture proche des coquilles Saint-Jacques, conservation plus longue que la plupart des champignons frais, présentation qui se tient. Une première commande d'essai permet de valider le produit avant de convenir d'un programme."
+      },
+      {
+        "id": "installes",
+        "titre": "Productrices & producteurs déjà installés",
+        "texte": "Vous travaillez déjà le pleurote ou le shiitaké et cherchez à monter en gamme avec un produit nouveau pour démarcher de nouveaux clients. L'eryngii s'intègre dans une salle existante, à condition de tenir 11–13 °C et plus de 95 % d'hygrométrie sur le cycle."
+      }
+    ],
+    "approche": "**Notre approche : on cale le volume sur vos débouchés réels, pas l'inverse.**",
+    "citation": "Le plus important in fine, c'est que notre client s'épanouisse et gagne de l'argent. On n'a pas envie qu'après, nos clients nous disent : “j'ai eu trop de champignons” — là, ce serait le comble.",
+    "essai": "Le champignon pousse vite, il faut le vendre vite. Sans circuit de vente établi, acheter de gros volumes finit mal — pour vous d'abord, pour notre relation ensuite. C'est pour ça qu'on propose une **première commande d'essai** : tester la variété dans vos installations, valider un débouché, avant de convenir d'un programme.",
+    "bonus": {
+      "accroche": "Bonus — l'hybride eryngii × ostreatus.",
+      "texte": "On produit aussi un hybride entre le pleurote du panicaut et un pleurote en huître — texture et morphologie singulières. Détaillé sur la [page substrat pleurote pro](page:/substrat-pleurote-pro)."
+    }
+  },
+  "commande": {
+    "etiquette": "Commande & livraison",
+    "titre": "Commande et livraison — circuit court pour *restaurateurs et grossistes*",
+    "paragraphes": [
+      {
+        "id": "programme",
+        "texte": "On travaille sur programme : **au moins trois commandes sur trois mois**, de 100 sacs ou plus, après une première commande d'essai si vous le souhaitez. On fabrique à la commande, alors passez commande au moins 4 semaines avant la semaine de départ souhaitée. Le substrat se paie avant le départ : vous connaissez le poids de votre lot et le prix exact environ trois semaines avant."
+      },
+      {
+        "id": "atelier",
+        "texte": "Notre atelier est dans la Loire, en Auvergne-Rhône-Alpes. Le substrat voyage en transport frigorifique avec notre transporteur partenaire, en général 1 à 3 jours selon votre département — ou vous l'enlevez à Rive-de-Gier."
+      },
+      {
+        "id": "fiche",
+        "texte": "Une **fiche explicative jointe à la commande**, en termes simples, accompagne vos sacs."
+      }
+    ],
+    "cgv": "Le substrat sert uniquement à produire des champignons frais. Il ne se consomme pas. Le détail est dans nos [conditions générales de vente du substrat](page:/cgv-substrat-pro)."
+  },
+  "faq": {
+    "etiquette": "FAQ",
+    "titre": "Questions *fréquentes*",
+    "questions": [
+      {
+        "id": "pousser",
+        "question": "Comment faire pousser des eryngiis ?",
+        "paragraphes": [
+          {
+            "id": "reponse",
+            "texte": "Mettre le ballot en culture **dans les 72 heures après réception** (au froid entre 2 et 4 °C en attendant), sans l'ouvrir, à 13 °C pendant une semaine. Entailler le sac pour induire la fructification. Quand les premiers champignons font 2 à 3 cm, ouvrir complètement et maintenir l'hygrométrie au-dessus de 95 %. Chez nous, le cycle complet prend 3 à 4 semaines."
+          }
+        ]
+      },
+      {
+        "id": "pro",
+        "question": "Comment cultiver le pleurote panicaut en pro ?",
+        "paragraphes": [
+          {
+            "id": "reponse",
+            "texte": "En salle dédiée à 11–13 °C, hygrométrie supérieure à 95 %, brassage d'air continu. Densité maximum 80 kg de substrat par m². Cycle court (3 semaines chez nous) pour préserver l'hygiène. L'essentiel de la récolte vient en une première volée massive — ne comptez pas sur la deuxième."
+          }
+        ]
+      },
+      {
+        "id": "temperature",
+        "question": "Quelle température pour fructifier l'eryngii ?",
+        "paragraphes": [
+          {
+            "id": "reponse",
+            "texte": "Idéal : **11 à 13 °C**. Plafond : 15 °C. Au-delà, les champignons poussent mais deviennent déformés et mous, perdent en conservation et en texture."
+          }
+        ]
+      },
+      {
+        "id": "rendement",
+        "question": "Quel rendement pour un ballot d'eryngii ?",
+        "paragraphes": [
+          {
+            "id": "reponse",
+            "texte": "Dans nos salles, on tourne autour de **20 %** du poids du sac à la mise en culture, pour l'essentiel en une première volée. Entre 15 et 20 %, on est dans notre fourchette habituelle. C'est notre ordre de grandeur, pas un engagement : chez vous, le résultat dépendra de votre conduite de culture."
+          }
+        ]
+      },
+      {
+        "id": "difference",
+        "question": "Différence entre pleurote classique et pleurote panicaut ?",
+        "paragraphes": [
+          {
+            "id": "reponse",
+            "texte": "Le pleurote classique reste en culture longtemps avec plusieurs volées dégressives. Le pleurote panicaut donne l'essentiel de sa récolte en **une première volée massive** qui lessive le substrat — cycle plus court, plus rythmé, planning plus précis. Côté texture et goût, deux univers très différents : huître pour le premier, coquille Saint-Jacques pour le second."
+          }
+        ]
+      },
+      {
+        "id": "recoltes",
+        "question": "Combien de récoltes par ballot d'eryngii ?",
+        "paragraphes": [
+          {
+            "id": "reponse",
+            "texte": "**Une volée principale**, massive, dans les 3 semaines après mise en culture. Tenter une 2^{e} volée fonctionne peu ou pas, et dégrade l'environnement de culture pour les autres ballots de la salle. Notre conseil : récolter, recycler, enchaîner."
+          }
+        ]
+      },
+      {
+        "id": "bio",
+        "question": "Êtes-vous certifiés bio ?",
+        "paragraphes": [
+          {
+            "id": "reponse",
+            "texte": "Oui — **certifié AB FR-BIO-01** par Ecocert (n° FR-BIO-01.250-0043443.2026.003). Toute la matière première est tracée dans les audits BIO. Producteur français, transport frigorifique en France métropolitaine."
+          }
+        ]
+      },
+      {
+        "id": "minimum",
+        "question": "Quelle quantité minimale de commande ?",
+        "paragraphes": [
+          {
+            "id": "reponse",
+            "texte": "**100 sacs par commande.** On travaille sur programme : au moins trois commandes sur trois mois, après une première commande d'essai si vous le souhaitez. Devis sur demande."
+          }
+        ]
+      }
+    ]
+  },
+  "devis": {
+    "etiquette": "Devis substrat eryngii",
+    "titre": "Demandez un *devis adapté*",
+    "texte": "Indiquez votre volume cible et votre saisonnalité — réponse rapide avec proposition adaptée à votre profil (resto, grossiste, production en cours).",
+    "boutons": [
+      {
+        "id": "devis",
+        "texte": "Demander un devis"
+      },
+      {
+        "id": "ecrire",
+        "texte": "Nous écrire"
+      }
+    ]
+  },
+  "appel": {
+    "titre": "Une question avant de se lancer ?",
+    "description": "On répond directement — par mail, téléphone, ou de visu sur place à Rive-de-Gier.",
+    "boutons": [
+      {
+        "id": "ecrire",
+        "texte": "Nous écrire"
+      },
+      {
+        "id": "substrats",
+        "texte": "Voir tous nos substrats"
+      }
+    ]
+  }
+}

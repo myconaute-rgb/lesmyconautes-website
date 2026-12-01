@@ -12,7 +12,7 @@ import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import type { z } from "astro/zod";
 import { FICHIERS, enFrancais, type Appel, type Faq, type Gamme, type GrilleLivraison, type Liens, type Livraison,
-         type PageAccueil, type Publiques, type Contact, type PageContact, type PageParticuliers, type PagePros, type PageMyconautes, type PageAgriculteurs, type Devis, type Entete, type Pied, type Page404, type PageSubstratPleurote } from "./schema.ts";
+         type PageAccueil, type Publiques, type Contact, type PageContact, type PageParticuliers, type PagePros, type PageMyconautes, type PageAgriculteurs, type Devis, type Entete, type Pied, type Page404, type PageSubstratPleurote, type PageSubstratEryngii } from "./schema.ts";
 import type { Contexte } from "./texte.ts";
 import { ancresDansLeCode, fautesDeForme } from "./regles-forme.ts";
 
@@ -123,8 +123,9 @@ export function chargerPage(nom: "myconautes"): PageMyconautes;
 export function chargerPage(nom: "agriculteurs"): PageAgriculteurs;
 export function chargerPage(nom: "404"): Page404;
 export function chargerPage(nom: "substrat-pleurote-pro"): PageSubstratPleurote;
+export function chargerPage(nom: "substrat-eryngii-panicaut"): PageSubstratEryngii;
 export function chargerPage(nom: "accueil" | "contact" | "particuliers" | "pros" | "myconautes" | "agriculteurs" | "404"
-  | "substrat-pleurote-pro") {
+  | "substrat-pleurote-pro" | "substrat-eryngii-panicaut") {
   return lireFichier(`site/pages/${nom}.json`);
 }
 
