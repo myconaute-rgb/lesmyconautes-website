@@ -34,9 +34,22 @@ Conception : dépôt `claude_code`, `projets/08_editeur_site/rendu/` (07 = migra
 
 ## Devis de substrat : interrupteur et exception R92 (Florestan, 29/11/2026)
 - Mots du calculateur : `partages/devis.json` (L6) ; ses phrases du navigateur dans `messages` (pas 9, variables : `devis.ts`,
-  `verifier`). Sans fiche tant qu'il est éteint. Restent en dur : les blocs `DEVIS_ACTIF` de substrat-pleurote-pro (L8).
+  `verifier`). Sans fiche tant qu'il est éteint. Les mots de l'état allumé de substrat-pleurote-pro (`texteDevis`, `descriptionDevis`,
+  `grilleDevis`) sont dans son fichier depuis L8, sans fiche ni repère : on les ouvre avec le devis.
 - `src/config/devis.ts` : éteint sur main (alias `@devis-substrat` → `DevisEteint.astro`) ; toute préversion le montre.
 - Un lot qui migre ces pages migre les DEUX branches de `{DEVIS_ACTIF ? … : …}` ; preuve éteint, et allumé (`DEVIS_APERCU=1`).
+
+## Pages longues : les quatre pages substrat et la 404 (lot L8, pas 11, brief rendu/21)
+- Briques dans `schema.ts` (`Long`, `Cellule`, `TitreLong`, `ParaLong`, `Tableau`, `QuestionPage`…), composants dans
+  `components/longues/` (`HautLong`, `AppelLong`, `FormulaireGrille`), aides dans `longues.ts`.
+- La FAQ est UNE source : la page et son JSON-LD `FAQPage` la lisent (`faqLd()`). Plus de `src/data/faqs/`. `--perimetre`
+  accepte un écart de FAQ seulement si le bloc `<page>-faq` est annoncé et si Google dit mot pour mot ce que la page montre
+  (`scripts/perimetre-faq-essai.mjs`, dans `verifier`).
+- R26 (`ecriture.ts`) sur ces fichiers : un pourcentage changé ou ajouté, une cellule de tableau : refusés ; « garanti »,
+  santé : signalés. `^{e}` et `_{2}` (règle `exposants`) pour 1^{er}, CO_{2}.
+- Restent dans la page : adresses, `ProductLd`, `BreadcrumbLd` (R63), l'étoile des champs obligatoires (R4).
+- Tailwind lit aussi les commentaires de `src/` : déplacer ou retirer un commentaire peut faire tomber une règle CSS ;
+  le comparateur le voit (« règle perdue »).
 
 ## Lots L2 à L7 (pas 4 et 7)
 - Pages : blocs par clé (`hero`, `univers`…), paragraphes et boutons à `id`. `meta` (lot T) : bloc `<page>-meta` sur le `<head>` en
