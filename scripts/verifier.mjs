@@ -66,7 +66,6 @@ const COMPOSANTS_MIGRES = [
   { fichier: "src/components/FormulaireDevis.astro", verrouilles: [
     "Envoyer", "Pleurote, éryngii, hericium…", "Nombre de sacs · fréquence", "Type de production, calendrier, contraintes…",
     "En envoyant ce formulaire, vous acceptez que vos données (nom, email, tél., code postal, espèces et volumes) soient utilisées pour établir un devis. Plus d'infos .",
-    "Merci, votre demande est partie. On revient vers vous très vite.",
     "Une erreur est survenue. Réessayez, ou écrivez directement à myconautes &#x40; pm.me .",
   ] },
   // Le calculateur (éteint) : valeurs envoyées, placeholder, consentement (R4) et la phrase du code (deux valeurs
@@ -101,8 +100,9 @@ const COMPOSANTS_MIGRES = [
   ] },
   { fichier: "src/components/longues/HautLong.astro", verrouilles: [] },
   { fichier: "src/components/longues/AppelLong.astro", verrouilles: [] },
-  // Le formulaire de la grille (R4) : variétés et volumes proposés (valeurs envoyées), message d'erreur. Le bouton, le
-  // consentement et la réussite (deux états) sont aussi verrouillés, dans une expression que ce contrôle ne lit pas.
+  // Le formulaire de la grille (R4) : variétés et volumes proposés (valeurs envoyées), message d'erreur. Le bouton et le
+  // consentement (deux états) sont aussi verrouillés, dans une expression que ce contrôle ne lit pas. La réussite :
+  // partages/devis.json (`confirmationAppel`, la même que le formulaire de devis).
   { fichier: "src/components/longues/FormulaireGrille.astro", verrouilles: [
     "pleurote_gris", "hybride", "eryngii", "hericium", "essai_100_sacs", "100_300_sacs", "plus_300_sacs", "ne_sait_pas",
     "Pleurote gris (Karabella, Purati)", "Hybride eryngii × ostreatus", "Eryngii (pleurote du panicaut)", "Hericium (saisonnier)",

@@ -342,6 +342,7 @@
       "nom": "Nom / structure",
       "email": "Email",
       "telephone": "Téléphone",
+      "aideTelephone": "Aline vous appelle à ce numéro pour vous donner votre prix.",
       "codePostal": "Code postal",
       "aideCodePostal": "Sert à estimer les frais de transport (facultatif).",
       "especes": "Espèces souhaitées",

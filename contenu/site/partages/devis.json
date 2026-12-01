@@ -5,6 +5,7 @@
   "intro": "Choisissez vos variétés et vos quantités. Vous recevez un code par mail : tapez-le, et votre estimation s'affiche, substrat, emballage et transport compris. Nous allons ensuite vous rappeler pour l'ajuster et répondre à vos questions techniques. On fabrique à la commande. Le substrat sert uniquement à produire des champignons frais, il ne se consomme pas. Voir nos [conditions générales de vente du substrat](page:/cgv-substrat-pro).",
   "chargement": "Chargement du calculateur…",
   "repli": "Le calcul en ligne est indisponible pour l'instant. Laissez-nous votre demande : nous allons vous rappeler avec votre prix.",
+  "confirmationAppel": "Aline vous appelle sous deux jours ouvrés. Un mail de confirmation vient de partir.",
   "demande": {
     "varietes": "Vos variétés et quantités",
     "livraison": "Livraison",
