@@ -95,6 +95,10 @@ const COMPOSANTS_MIGRES = [
     "Substrat de hericium professionnel bio", "Hericium erinaceus (crinière de lion)",
     "Ballot de substrat colonisé en phase IV active pour culture professionnelle de hericium (Hericium erinaceus, crinière de lion). Stérilisé en autoclave, méthode propriétaire d'entaille latérale et fructification en cascade. Production saisonnière, certifié FR-BIO-01.",
   ] },
+  { fichier: "src/pages/substrat-incube-pret-fructifier.astro", verrouilles: [
+    "Substrat de champignon incubé prêt à fructifier (phase IV active)",
+    "Page pédagogique sur la phase IV active. Pourquoi nos ballots arrivent prêts à fructifier dès l'ouverture du carton. Différence phase III / phase IV, choc thermique, gain de temps pour le producteur.",
+  ] },
   { fichier: "src/components/longues/HautLong.astro", verrouilles: [] },
   { fichier: "src/components/longues/AppelLong.astro", verrouilles: [] },
   // Le formulaire de la grille (R4) : variétés et volumes proposés (valeurs envoyées), message d'erreur. Le bouton, le

@@ -1,21 +1,46 @@
 ---
+/**
+ * /substrat-incube-pret-fructifier — éditeur du site, lot L8 (pas 11, brief rendu/21). Chaque mot vient de
+ * contenu/site/pages/substrat-incube-pret-fructifier.json (R92), un bloc par section (`substrat-incube-pret-fructifier-<clé>`).
+ *
+ * Restent ici, verrouillés : le balisage et ses classes, les adresses des cartes et des boutons, les données structurées
+ * de produit et le fil d'Ariane (R63).
+ */
 import BaseLayout from "../layouts/BaseLayout.astro";
-import PageHero from "../components/PageHero.astro";
+import HautLong from "../components/longues/HautLong.astro";
 import ProductLd from "../components/seo/ProductLd.astro";
 import BreadcrumbLd from "../components/seo/BreadcrumbLd.astro";
+import { chargerPage, contexteTexte } from "../contenu/charger.ts";
+import { REGLES } from "../contenu/schema.ts";
+import { rendreTexte } from "../contenu/texte.ts";
+import { repere, repereBloc } from "../contenu/apercu.ts";
+
+const PAGE = "substrat-incube-pret-fructifier";
+const FICHIER = "site/pages/substrat-incube-pret-fructifier.json";
+const c = chargerPage("substrat-incube-pret-fructifier");
+/* Les titres : leur italique en turquoise. Les textes : l'italique nu, les liens soulignés ; le raccourci : ses liens en violet. */
+const ctxTitre = contexteTexte({ classeItalique: "italic text-turquoise" });
+const ctx = contexteTexte({ classeItalique: "", classeLien: "underline hover:text-violet-profond" });
+const ctxRaccourci = contexteTexte({ classeItalique: "", classeLien: "font-semibold text-violet-profond hover:underline" });
+const titre = (s: string) => rendreTexte(s, REGLES.titreLong, ctxTitre);
+const long = (s: string) => rendreTexte(s, REGLES.long, ctx);
+const libelle = (s: string) => rendreTexte(s, REGLES.libelle, ctx);
+const bloc = (cle: string) => repereBloc(`${PAGE}-${cle}`, FICHIER);
+const ETIQUETTE = "text-xs font-semibold tracking-widest uppercase text-terracotta";
+const TITRE = "mt-2 text-3xl md:text-4xl text-brun";
+/** L'adresse de chaque carte des variétés, par id. */
+const ADRESSE_CARTE: Record<string, string> = { pleurote: "/substrat-pleurote-pro", eryngii: "/substrat-eryngii-panicaut",
+  hericium: "/substrat-hericium-pro" };
+const { raccourci, phases, choc, gain, variantes, appel } = c;
 ---
 
-<BaseLayout
-  title="Substrat incubé prêt à fructifier — La phase IV active expliquée"
-  description="Phase III ou phase IV ? Notre substrat incubé arrive prêt à fructifier — pas de salle d'incubation à monter chez vous, premiers primordia en 7 à 12 jours dans nos salles. Pédagogie producteurs."
->
-  <PageHero
+<BaseLayout title={c.meta.titre} description={c.meta.description} google="substrat-incube-pret-fructifier">
+  <HautLong
     theme="turquoise"
-    label="Substrat pro · Pédagogie"
-    title="Substrat incubé prêt à fructifier — La phase IV active expliquée"
-    highlight="phase IV active"
-    description="Pourquoi nos ballots arrivent prêts à fructifier dès l'ouverture du carton. Différence phase III / phase IV, choc thermique, gain de temps pour le producteur."
-    primaryCta={{ href: "#variantes", label: "Voir nos substrats prêts à fructifier" }}
+    page={PAGE}
+    fichier={FICHIER}
+    haut={c.haut}
+    adresses={{ variantes: "#variantes" }}
   />
 
   <ProductLd
@@ -36,149 +61,100 @@ import BreadcrumbLd from "../components/seo/BreadcrumbLd.astro";
 
   <article class="bg-ivoire">
     <!-- Encart raccourci hub -->
-    <section class="bg-creme px-6 py-8 border-b border-brun/5">
+    <section class="bg-creme px-6 py-8 border-b border-brun/5" {...bloc("raccourci")}>
       <div class="max-w-3xl mx-auto">
-        <h2 class="text-base font-display text-brun">Choisir directement votre substrat</h2>
-        <p class="mt-2 text-sm text-brun-clair leading-relaxed">
-          Vous savez déjà ce que vous cherchez ? Accès direct aux 3 pages produit&nbsp;:
-        </p>
+        <h2 class="text-base font-display text-brun" {...repere("/raccourci/titre")} set:html={titre(raccourci.titre)} />
+        <p class="mt-2 text-sm text-brun-clair leading-relaxed" {...repere("/raccourci/texte")} set:html={long(raccourci.texte)} />
         <ul class="mt-3 space-y-1.5 text-sm text-brun-clair">
-          <li><a href="/substrat-pleurote-pro" class="font-semibold text-violet-profond hover:underline">Substrat pleurote pro</a> — pleurote gris, hybride eryngii × ostreatus, 2 à 3 volées dans nos salles</li>
-          <li><a href="/substrat-eryngii-panicaut" class="font-semibold text-violet-profond hover:underline">Substrat eryngii</a> — pleurote du panicaut, première volée massive, gamme premium</li>
-          <li><a href="/substrat-hericium-pro" class="font-semibold text-violet-profond hover:underline">Substrat hericium</a> — crinière de lion, méthode propriétaire, production saisonnière</li>
+          {raccourci.liste.map((p) => <li {...repere(`/raccourci/liste/@${p.id}/texte`)} set:html={rendreTexte(p.texte, REGLES.long, ctxRaccourci)} />)}
         </ul>
-        <p class="mt-3 text-xs text-brun-clair/80 leading-relaxed">
-          Sinon, on continue plus bas avec la pédagogie de la phase IV active.
-        </p>
+        <p class="mt-3 text-xs text-brun-clair/80 leading-relaxed" {...repere("/raccourci/suite")} set:html={long(raccourci.suite)} />
       </div>
     </section>
 
     <!-- H2 1 — Phase III vs phase IV : la pédagogie -->
-    <section class="px-6 py-16">
+    <section class="px-6 py-16" {...bloc("phases")}>
       <div class="max-w-3xl mx-auto">
-        <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">Phase III vs phase IV</span>
-        <h2 class="mt-2 text-3xl md:text-4xl text-brun">Différence phase 3 phase 4 <em class="italic text-turquoise">substrat champignon</em></h2>
+        <span class={ETIQUETTE} {...repere("/phases/etiquette")} set:html={libelle(phases.etiquette)} />
+        <h2 class={TITRE} {...repere("/phases/titre")} set:html={titre(phases.titre)} />
 
         <div class="mt-6 space-y-4 text-brun-clair leading-relaxed">
-          <p>
-            Pour comprendre ce qu'on vend (et ce qu'on évite à un producteur), il faut nommer les phases du cycle d'un substrat de champignon.
-          </p>
+          <p {...repere("/phases/texte")} set:html={long(phases.texte)} />
           <ul class="list-none space-y-3 mt-4">
-            <li class="bg-creme rounded-2xl p-5 ring-1 ring-brun/5">
-              <span class="text-xs uppercase tracking-wider text-brun-clair/70">Phase I &amp; II</span>
-              <p class="mt-1 text-sm leading-relaxed">Préparation et stérilisation du substrat. C'est ce qui se passe avant l'inoculation.</p>
-            </li>
-            <li class="bg-creme rounded-2xl p-5 ring-1 ring-brun/5">
-              <span class="text-xs uppercase tracking-wider text-brun-clair/70">Phase III</span>
-              <p class="mt-1 text-sm leading-relaxed"><strong>Inoculation et début de colonisation.</strong> Le mycélium est ensemencé, il commence à se développer dans le substrat. C'est un stade auquel on peut livrer — il vous reste alors à faire l'incubation chez vous, avec les pics de thermogénèse du mycélium en croissance à piloter au cœur du sac.</p>
-            </li>
-            <li class="bg-creme rounded-2xl p-5 ring-1 ring-brun/5">
-              <span class="text-xs uppercase tracking-wider text-brun-clair/70">Phase IV active</span>
-              <p class="mt-1 text-sm leading-relaxed"><strong>Substrat entièrement colonisé, prêt à fructifier.</strong> Le mycélium a fini son travail d'incubation, le ballot est sorti d'incubation, contrôle qualité fait, prêt à passer en salle de fructification. <strong>C'est ce que nous livrons.</strong></p>
-            </li>
+            {phases.liste.map((ph) => (
+              <li class="bg-creme rounded-2xl p-5 ring-1 ring-brun/5">
+                <span class="text-xs uppercase tracking-wider text-brun-clair/70" {...repere(`/phases/liste/@${ph.id}/etiquette`)} set:html={libelle(ph.etiquette)} />
+                <p class="mt-1 text-sm leading-relaxed" {...repere(`/phases/liste/@${ph.id}/texte`)} set:html={long(ph.texte)} />
+              </li>
+            ))}
           </ul>
-          <p class="mt-4">
-            Concrètement&nbsp;: <strong>vous n'avez pas à gérer la phase d'incubation chez vous</strong>. Ni salle d'incubation à monter, ni colonisation à piloter. Vous recevez un <strong>substrat colonisé prêt à l'emploi</strong>&nbsp;: des sacs entièrement colonisés à notre contrôle de départ, qui n'attendent plus que votre salle de fructification.
-          </p>
+          <p class="mt-4" {...repere("/phases/concretement")} set:html={long(phases.concretement)} />
         </div>
       </div>
     </section>
 
     <!-- H2 2 — Le choc thermique -->
-    <section class="bg-creme px-6 py-16">
+    <section class="bg-creme px-6 py-16" {...bloc("choc")}>
       <div class="max-w-3xl mx-auto">
-        <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">Choc thermique</span>
-        <h2 class="mt-2 text-3xl md:text-4xl text-brun">Pourquoi nos blocs <em class="italic text-turquoise">fructifient à réception</em></h2>
+        <span class={ETIQUETTE} {...repere("/choc/etiquette")} set:html={libelle(choc.etiquette)} />
+        <h2 class={TITRE} {...repere("/choc/titre")} set:html={titre(choc.titre)} />
 
-        <blockquote class="mt-6 border-l-4 border-turquoise pl-5 py-3 italic text-brun font-display leading-relaxed">
-          Le substrat est choqué en sortie d'incubation par le froid et fructifie directement après. Travailler avec des temps d'attente au frais plus longs n'a jamais montré de signes de rendement meilleur, au contraire : dégradation du substrat par le mycélium petit à petit.
-        </blockquote>
+        <blockquote class="mt-6 border-l-4 border-turquoise pl-5 py-3 italic text-brun font-display leading-relaxed" {...repere("/choc/citation")} set:html={long(choc.citation)} />
 
         <div class="mt-5 space-y-4 text-brun-clair leading-relaxed">
-          <p>
-            En sortie d'incubation, le substrat passe en frigo pour le transport (en général 1 à 3 jours). Ce <strong>choc thermique froid</strong> donne au mycélium un signal net&nbsp;: l'incubation est terminée, c'est le moment de fructifier. Quand le ballot arrive chez vous, mettez-le au froid (entre 2 et 4 °C) et en culture dans les 72 heures — le plus tôt est le mieux.
-          </p>
-          <p>
-            À l'inverse, garder un substrat dormant trop longtemps au frais dégrade le bloc&nbsp;: le mycélium continue de manger le substrat sans fructifier, et c'est autant de matière organique perdue côté rendement.
-          </p>
+          {choc.paragraphes.map((p) => <p {...repere(`/choc/paragraphes/@${p.id}/texte`)} set:html={long(p.texte)} />)}
         </div>
       </div>
     </section>
 
     <!-- H2 3 — Gain de temps producteur -->
-    <section class="px-6 py-16">
+    <section class="px-6 py-16" {...bloc("gain")}>
       <div class="max-w-3xl mx-auto">
-        <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">Gain de temps</span>
-        <h2 class="mt-2 text-3xl md:text-4xl text-brun">Gain de temps producteur substrat incubé — <em class="italic text-turquoise">l'argument économique</em></h2>
+        <span class={ETIQUETTE} {...repere("/gain/etiquette")} set:html={libelle(gain.etiquette)} />
+        <h2 class={TITRE} {...repere("/gain/titre")} set:html={titre(gain.titre)} />
 
         <div class="mt-6 space-y-4 text-brun-clair leading-relaxed">
-          <p>
-            La phase IV active enlève deux à trois semaines d'incubation chez vous. Ce qui veut dire&nbsp;:
-          </p>
+          <p {...repere("/gain/texte")} set:html={long(gain.texte)} />
           <ul class="list-disc pl-5 space-y-2">
-            <li><strong>Pas de salle d'incubation à monter</strong> — un investissement en moins quand on démarre un projet.</li>
-            <li><strong>Un démarrage rapide</strong>&nbsp;: dans nos salles, les premiers primordia de pleurote apparaissent 7 à 12 jours après la mise en culture.</li>
-            <li><strong>Calibrage en lot homogène</strong>&nbsp;: on a vu vos ballots se développer pendant 2 à 3 semaines, on connaît leur comportement, on expédie en lot à maturité comparable.</li>
-            <li><strong>Une étape délicate en moins</strong>&nbsp;: la colonisation demande du suivi et du matériel. On s'en charge, vous vous concentrez sur la fructification.</li>
+            {gain.liste.map((p) => <li {...repere(`/gain/liste/@${p.id}/texte`)} set:html={long(p.texte)} />)}
           </ul>
-          <p>
-            Et puis il y a le <strong>retour-client</strong>. Souvent on a des messages surpris parce que ça pousse, vraiment. On envoie des lots fabriqués et incubés en même temps, donc tout est très rythmé. Des fois on a des textos un peu surpris qui reviennent — des surprises qui nous font sourire.
-          </p>
+          <p {...repere("/gain/retour")} set:html={long(gain.retour)} />
         </div>
       </div>
     </section>
 
     <!-- H2 4 — Pour quelles variétés -->
-    <section id="variantes" class="bg-creme px-6 py-16">
+    <section id="variantes" class="bg-creme px-6 py-16" {...bloc("variantes")}>
       <div class="max-w-3xl mx-auto">
-        <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">Disponible chez nous</span>
-        <h2 class="mt-2 text-3xl md:text-4xl text-brun">Pour quelles variétés <em class="italic text-turquoise">disponible chez Les Myconautes</em>&nbsp;?</h2>
-
-        <p class="mt-6 text-brun-clair leading-relaxed">
-          La phase IV active est la norme sur tous nos substrats pro. Choisissez votre variété pour les détails commerciaux et techniques. Nos <a href="/cgv-substrat-pro" class="underline hover:text-violet-profond">conditions générales de vente du substrat</a> disent le reste.
-        </p>
+        <span class={ETIQUETTE} {...repere("/variantes/etiquette")} set:html={libelle(variantes.etiquette)} />
+        <h2 class={TITRE} {...repere("/variantes/titre")} set:html={titre(variantes.titre)} />
+        <p class="mt-6 text-brun-clair leading-relaxed" {...repere("/variantes/texte")} set:html={long(variantes.texte)} />
 
         <div class="mt-8 grid md:grid-cols-3 gap-5">
-          <a href="/substrat-pleurote-pro" class="bg-ivoire rounded-2xl p-6 ring-1 ring-brun/5 hover:-translate-y-1 transition block">
-            <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">Page money</span>
-            <h3 class="mt-2 text-lg font-display text-brun">Substrat pleurote pro</h3>
-            <p class="mt-3 text-sm text-brun-clair leading-relaxed">
-              Pleurote gris (Karabella, Purati), hybride eryngii × ostreatus. 2 à 3 volées dans nos salles.
-            </p>
-            <span class="mt-4 inline-block text-sm font-semibold text-violet-profond">Voir la page →</span>
-          </a>
-          <a href="/substrat-eryngii-panicaut" class="bg-ivoire rounded-2xl p-6 ring-1 ring-brun/5 hover:-translate-y-1 transition block">
-            <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">Page money</span>
-            <h3 class="mt-2 text-lg font-display text-brun">Substrat eryngii pleurote panicaut</h3>
-            <p class="mt-3 text-sm text-brun-clair leading-relaxed">
-              Pleurote du panicaut, première volée massive, gamme premium pour resto et grossiste.
-            </p>
-            <span class="mt-4 inline-block text-sm font-semibold text-violet-profond">Voir la page →</span>
-          </a>
-          <a href="/substrat-hericium-pro" class="bg-ivoire rounded-2xl p-6 ring-1 ring-brun/5 hover:-translate-y-1 transition block">
-            <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">Saisonnier</span>
-            <h3 class="mt-2 text-lg font-display text-brun">Substrat hericium pro</h3>
-            <p class="mt-3 text-sm text-brun-clair leading-relaxed">
-              Crinière de lion, méthode propriétaire entaille latérale + cascade. Production saisonnière — manifestez votre intérêt pour la prochaine campagne.
-            </p>
-            <span class="mt-4 inline-block text-sm font-semibold text-violet-profond">Voir la page →</span>
-          </a>
+          {variantes.cartes.map((carte) => (
+            <a href={ADRESSE_CARTE[carte.id]} class="bg-ivoire rounded-2xl p-6 ring-1 ring-brun/5 hover:-translate-y-1 transition block">
+              <span class={ETIQUETTE} {...repere(`/variantes/cartes/@${carte.id}/etiquette`)} set:html={libelle(carte.etiquette)} />
+              <h3 class="mt-2 text-lg font-display text-brun" {...repere(`/variantes/cartes/@${carte.id}/titre`)} set:html={titre(carte.titre)} />
+              <p class="mt-3 text-sm text-brun-clair leading-relaxed" {...repere(`/variantes/cartes/@${carte.id}/texte`)} set:html={long(carte.texte)} />
+              <span class="mt-4 inline-block text-sm font-semibold text-violet-profond" {...repere(`/variantes/cartes/@${carte.id}/lien`)} set:html={libelle(carte.lien)} />
+            </a>
+          ))}
         </div>
       </div>
     </section>
   </article>
 
-  <section class="bg-brun text-ivoire px-6 py-20">
+  <section class="bg-brun text-ivoire px-6 py-20" {...bloc("appel")}>
     <div class="max-w-3xl mx-auto text-center">
-      <h2 class="text-3xl md:text-4xl text-ivoire">Une question sur la phase IV ?</h2>
-      <p class="mt-4 text-ivoire/70 leading-relaxed">On répond directement — par mail, téléphone, ou de visu sur place à Rive-de-Gier.</p>
+      <h2 class="text-3xl md:text-4xl text-ivoire" {...repere("/appel/titre")} set:html={titre(appel.titre)} />
+      <p class="mt-4 text-ivoire/70 leading-relaxed" {...repere("/appel/description")} set:html={long(appel.description)} />
       <div class="mt-8 flex justify-center">
         <a
           href="/contact"
           class="inline-flex items-center gap-2 px-6 py-3 rounded-full border-2 border-ivoire/40 text-ivoire font-semibold hover:bg-ivoire/10 transition"
-        >
-          Nous écrire
-        </a>
+          {...repere(`/appel/boutons/@${appel.boutons[0].id}/texte`)}
+          set:html={libelle(appel.boutons[0].texte)}
+        />
       </div>
     </div>
   </section>

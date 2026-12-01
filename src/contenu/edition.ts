@@ -704,6 +704,44 @@ export const FICHES: Record<string, FicheEdition> = {
     },
   },
 
+  // Lot L8 (pas 11) : la page de pédagogie (phase IV). Un chiffre de culture (pourcentage) ne se change pas ici (R26).
+  "page-substrat-incube": {
+    fichier: "site/pages/substrat-incube-pret-fructifier.json",
+    type: "page-substrat-incube",
+    nom: "Substrat incubé prêt à fructifier",
+    blocs: { "substrat-incube-pret-fructifier-meta": "Pour Google", "substrat-incube-pret-fructifier-haut": "Haut de la page", "substrat-incube-pret-fructifier-raccourci": "Raccourci vers les substrats",
+      "substrat-incube-pret-fructifier-phases": "Phase III vs phase IV", "substrat-incube-pret-fructifier-choc": "Choc thermique", "substrat-incube-pret-fructifier-gain": "Gain de temps",
+      "substrat-incube-pret-fructifier-variantes": "Pour quelles variétés", "substrat-incube-pret-fructifier-appel": "Une question ?" },
+    champs: {
+      "meta.titre": { libelle: "Titre pour Google", aide: META_TITRE, confort: 80 },
+      "meta.description": { libelle: "Description pour Google", aide: META_DESCRIPTION, confort: 240 },
+      "haut.etiquette": { libelle: "Petit mot au-dessus du titre", confort: 30 },
+      "haut.titre": { libelle: "Grand titre", aide: TITRE_LONG, confort: 90 },
+      "haut.description": { libelle: "Texte sous le titre", confort: 220 },
+      "haut.boutons[].texte": { libelle: "Bouton", aide: BOUTON, confort: 40 },
+      "raccourci.titre": { libelle: "Titre de l'encart", confort: 50 },
+      "raccourci.texte": { libelle: "Texte de l'encart", confort: 120 },
+      "raccourci.liste[].texte": { libelle: "Ligne de la liste", aide: "Le lien du début se garde.", confort: 140 },
+      "raccourci.suite": { libelle: "Phrase sous la liste", confort: 100 },
+      ...enteteLong("phases"), "phases.texte": { libelle: "Texte", confort: 200 },
+      "phases.liste[].etiquette": { libelle: "Nom de la phase", confort: 24 },
+      "phases.liste[].texte": { libelle: "Texte de la phase", aide: "Le début en gras se met en valeur.", confort: 320 },
+      "phases.concretement": { libelle: "Texte sous la liste", confort: 340 },
+      ...enteteLong("choc"), "choc.citation": { libelle: "Citation", aide: CITATION, confort: 260 }, ...parasLongs("choc"),
+      ...enteteLong("gain"), "gain.texte": { libelle: "Texte", confort: 160 },
+      "gain.liste[].texte": { libelle: "Point de la liste", aide: "Le début en gras se met en valeur.", confort: 200 },
+      "gain.retour": { libelle: "Texte sous la liste", confort: 340 },
+      ...enteteLong("variantes"), "variantes.texte": { libelle: "Texte", aide: "Le lien vers les conditions de vente se garde.", confort: 260 },
+      "variantes.cartes[].etiquette": { libelle: "Petit mot de la carte", confort: 20 },
+      "variantes.cartes[].titre": { libelle: "Titre de la carte", confort: 40 },
+      "variantes.cartes[].texte": { libelle: "Texte de la carte", confort: 160 },
+      "variantes.cartes[].lien": { libelle: "Lien de la carte", aide: "Le lien, lui, ne change pas ici.", confort: 20 },
+      "appel.titre": { libelle: "Titre", confort: 50 },
+      "appel.description": { libelle: "Texte", confort: 120 },
+      "appel.boutons[].texte": { libelle: "Bouton", aide: BOUTON, confort: 26 },
+    },
+  },
+
   // Lot L7 : l'en-tête et le pied, sur les 15 pages (l'app ne liste que les 6 pages de la charte). Les liens, les
   // textes pour lecteur d'écran, les liens vers les pages légales et « © … SCEA … » ne s'éditent pas ici.
   entete: {

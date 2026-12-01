@@ -354,6 +354,7 @@ export const FICHIER_DE_PAGE: Record<string, string> = {
   "/substrat-pleurote-pro": "site/pages/substrat-pleurote-pro.json",
   "/substrat-eryngii-panicaut": "site/pages/substrat-eryngii-panicaut.json",
   "/substrat-hericium-pro": "site/pages/substrat-hericium-pro.json",
+  "/substrat-incube-pret-fructifier": "site/pages/substrat-incube-pret-fructifier.json",
 };
 
 /** Les réglages d'un bloc sur une page : ceux du bloc, corrigés par ceux de la page (K15). */
