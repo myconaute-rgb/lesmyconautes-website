@@ -22,13 +22,10 @@ scripts/         comparer-html.mjs (preuve « sans effet visible », modes --ape
 ## Règles critiques (héritées d'incidents réels)
 - **Validation des formulaires : `name` + `email` SEULEMENT.** Ne **jamais** exiger un autre champ
   nouveau — incident 16/06 : les demandes grille tarifaire/devis à message vide étaient droppées **en
-  silence** côté n8n, ~6 semaines de leads perdus (`claude_code/ANTI_BUGS.md` §92). Exceptions décidées par
-  Florestan le 28/11/2026 et laissées telles quelles : message obligatoire sur accueil, contact et
-  myconautes ; « Espèces » obligatoire sur agriculteurs ; téléphone obligatoire dans le **calculateur de devis**
-  (`DevisSubstrat.astro`), refus montré sous le champ, jamais silencieux, et demande gardée avant le code.
-  Le 01/12/2026 : téléphone obligatoire sur les deux formulaires de demande de substrat (`FormulaireDevis`,
-  `FormulaireGrille`), dans le navigateur seulement (motif : `src/config/telephone.ts`) ; le serveur garde
-  toute demande sans téléphone (brief ops `docs/aide_aline/devis_substrat/BRIEF-APPEL-AU-CENTRE.md`, D3).
+  silence** côté n8n, ~6 semaines de leads perdus (`claude_code/ANTI_BUGS.md` §92). Exceptions (Florestan) :
+  message sur accueil, contact, myconautes ; « Espèces » sur agriculteurs ; téléphone dans le calculateur
+  (`DevisSubstrat.astro`, refus sous le champ, demande gardée avant le code) ; téléphone sur les deux
+  formulaires substrat (01/12, navigateur seul, `src/config/telephone.ts` ; le serveur garde tout).
 - **Anti-bot = honeypot + Turnstile uniquement.** Jamais d'heuristique (User-Agent, contenu…) qui peut
   bloquer des humains.
 - **Écriture inclusive maline dès la 1re rédaction** : collectifs et verbes plutôt que doublets, doublets

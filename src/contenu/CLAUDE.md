@@ -31,8 +31,7 @@ Règles R92 à R98 : `CLAUDE.md` racine. Ici : la méthode d'un lot et les repè
 ## Devis de substrat : interrupteur et exception R92 (Florestan, 29/11/2026)
 - Mots du calculateur : `partages/devis.json` (L6) ; ses phrases du navigateur dans `messages` (pas 9, variables : `devis.ts`,
   `verifier`). Sans fiche tant qu'il est éteint, comme l'état allumé de pleurote (`texteDevis`, `grilleDevis`…, L8).
-- `src/config/devis.ts` : éteint sur main (alias `@devis-substrat` → `DevisEteint.astro`) ; toute préversion le montre,
-  sauf une branche `eteint/…`, construite comme main (pour faire voir un changement des pages d'avant).
+- `src/config/devis.ts` : éteint sur main (alias `@devis-substrat` → `DevisEteint.astro`) ; préversion allumée, sauf `eteint/…`.
 - Un lot qui migre ces pages migre les DEUX branches de `{DEVIS_ACTIF ? … : …}` ; preuve éteint, et allumé (`DEVIS_APERCU=1`).
 
 ## Pages longues : substrat et 404 (L8, pas 11, brief rendu/21)
