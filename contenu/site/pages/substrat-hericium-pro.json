@@ -1,0 +1,364 @@
+{
+  "schema": 1,
+  "type": "page-substrat-hericium",
+  "page": "/substrat-hericium-pro",
+  "nom": "Substrat hericium pro",
+  "meta": {
+    "titre": "Substrat hericium professionnel — Mycélium lion's mane culture",
+    "description": "Substrat hericium pro pour myciculteurs et chefs gastronomiques — méthode entaille latérale, ballots stérilisés en phase IV, certifié AB FR-BIO-01. Production saisonnière, prochaine campagne sur inscription."
+  },
+  "haut": {
+    "etiquette": "Substrat pro · Vague 1",
+    "titre": "Substrat hericium professionnel — *Crinière de lion* en mycélium phase IV",
+    "description": "Champignon de myciculteur expérimenté. On vous livre un substrat en phase IV active calibré, avec notre méthode propriétaire d'entaille latérale qui force la fructification en cascade. Production saisonnière — inscrivez-vous pour la prochaine campagne.",
+    "boutons": [
+      {
+        "id": "interet",
+        "texte": "Être prévenu·e — prochaine campagne"
+      },
+      {
+        "id": "methode",
+        "texte": "Voir notre méthode"
+      }
+    ]
+  },
+  "dispo": {
+    "texte": "**Disponibilité saisonnière —** le hericium est un champignon de culture chaude. Notre production se concentre sur la saison adaptée. [Inscrivez-vous](ancre:interet-hericium) pour être prévenu·e de la réouverture de campagne, ou [demandez un devis pro](page:/agriculteurs#contact-agri) pour une livraison sur la prochaine fenêtre. **En attendant la prochaine campagne, voyez aussi notre [substrat pleurote pro](page:/substrat-pleurote-pro), notre [substrat eryngii](page:/substrat-eryngii-panicaut), et la pédagogie de la [phase IV active](page:/substrat-incube-pret-fructifier) qui s'applique à toutes nos productions.**",
+    "question": "Une question technique avant de commander ? On répond directement — on teste nos lots, on connaît leurs comportements en salle de culture."
+  },
+  "presentation": {
+    "etiquette": "Producteur français",
+    "titre": "Pourquoi le hericium est *différent* — et exigeant",
+    "citation": "Le substrat hericium qu'on produit en France, sous certification AB FR-BIO-01, arrive chez vous en phase IV active : sortie d'incubation, contrôle qualité fait, prêt pour la fructification.",
+    "bref": "Voilà ce qu'il y a en bref — maintenant entrons dans le concret de ce que c'est, ce champignon qu'on aime travailler et qu'on ne brade pas.",
+    "intro": "Le hericium — *Hericium erinaceus*, aussi appelé **crinière de lion**, hydne hérisson, pom pom blanc, ou yamabushitake en japonais — est un champignon de myciculteur expérimenté. Il ne pardonne pas. Un mauvais réglage climatique de quelques heures peut tuer le bloc, là où un pleurote pardonnerait sans broncher.",
+    "noms": {
+      "etiquette": "Aussi connu sous le nom de",
+      "texte": "crinière de lion · hydne hérisson · *Hericium erinaceus* · pom pom blanc · yamabushitake (山伏茸)"
+    },
+    "choix": "Producteur français spécialisé dans la culture professionnelle, on a fait le choix de ne pas brader la difficulté : notre **substrat hericium professionnel** est calibré pour des conditions de fructification précises, livré en phase IV active pour vous éviter la phase d'incubation (la plus risquée du cycle).",
+    "citationFrais": "On ne produit que du champignon frais. On en fait sécher si besoin. Mais ce qu'on aime chez nous, c'est le champignon en lui-même.",
+    "precision": "On précise pour lever toute ambiguïté : cette page concerne la **culture professionnelle** du hericium — substrat, ballot, fructification. On ne vend ni poudre, ni gélule, ni promesse de santé. Notre métier, c'est le carpophore frais, pour la cuisine."
+  },
+  "methode": {
+    "etiquette": "Notre méthode",
+    "titre": "Notre méthode propriétaire de *mise en fructification*",
+    "citation": "Notre méthode d'entaille latérale et d'inclinaison en cascade n'est pas une astuce de débutant — c'est le résultat de plusieurs saisons de comparaison entre les deux approches courantes en culture professionnelle.",
+    "paragraphes": [
+      {
+        "id": "ouverture",
+        "texte": "Sur le hericium, la méthode d'ouverture du sac change tout. On a testé chez nous les deux approches."
+      }
+    ],
+    "cartes": [
+      {
+        "id": "totale",
+        "titre": "Ouverture totale du sac (méthode courante)",
+        "texte": "On voit beaucoup de jolies photos sur internet. Chez nous, le rendement est moins bon : la croissance se disperse sur toute la surface, le carpophore ne se densifie pas, certaines pousses échouent."
+      },
+      {
+        "id": "laterale",
+        "titre": "Notre méthode propriétaire : vider l'air, puis entailler sur un côté",
+        "texte": "On expulse l'air du sac et on pratique une entaille sur l'un des côtés. Le champignon « voit » l'oxygène disponible à un endroit précis et y force la fructification de primordia. Chez nous, la pousse est plus dense et les récoltes plus régulières."
+      }
+    ],
+    "encadre": {
+      "accroche": "💡 Pourquoi on partage cette méthode au lieu de la garder secrète ?",
+      "texte": "Parce qu'elle ne fonctionne qu'avec un substrat calibré pour elle — formule, souche, hygrométrie de la salle. Vous pouvez la reproduire avec n'importe quel ballot, vous n'aurez pas le même résultat. Le savoir-faire propriétaire, c'est l'ensemble : substrat + méthode + paramètres."
+    },
+    "gravite": {
+      "titre": "Le hericium est un champignon de gravité — incliner les ballots",
+      "paragraphes": [
+        {
+          "id": "cascade",
+          "texte": "Faire pousser un hericium à plat sur le dessus d'un bloc, c'est se battre contre sa biologie. Le champignon est conçu pour la **cascade** : la gravité entraîne les hydnes (les épines) vers le bas et leur donne leur forme caractéristique de fontaine renversée."
+        },
+        {
+          "id": "incliner",
+          "texte": "Notre conseil : **incliner le ballot** en salle de culture, entaille sur le côté tournée vers le bas. Le champignon pousse en cascade, le carpophore prend toute sa morphologie, et le calibrage devient possible — ce qu'on cherche en gamme premium."
+        }
+      ]
+    }
+  },
+  "caracteristiques": {
+    "etiquette": "Caractéristiques",
+    "titre": "Nos ballots de *substrat hericium*",
+    "paragraphes": [
+      {
+        "id": "ballot",
+        "texte": "Ballot de petit format : 20 à 25 cm de large, ~15 cm de profondeur, 15 à 20 cm de haut. Nos sacs sont remplis au volume : leur poids varie d'un lot à l'autre, entre 1,5 et 2,8 kg, et on vous l'annonce environ trois semaines avant le départ. Substrat **stérilisé à l'autoclave** (pas pasteurisé), inoculé avec deux souches de hericium qui donnent des résultats similaires — des carpophores denses, qu'on récolte chez nous sur 2 à 3 volées. C'est le même produit qu'on utilise nous-mêmes en culture, et qu'on vend aux producteurs et productrices qui veulent travailler la crinière de lion en pro."
+      }
+    ],
+    "chiffres": [
+      {
+        "id": "poids",
+        "etiquette": "Poids du sac, selon le lot",
+        "valeur": "1,5–2,8 kg"
+      },
+      {
+        "id": "phase",
+        "etiquette": "Phase à la livraison",
+        "valeur": "Phase IV active"
+      },
+      {
+        "id": "primordia",
+        "etiquette": "Primordia après entaille, chez nous",
+        "valeur": "Jusqu'à 2 sem."
+      },
+      {
+        "id": "volees",
+        "etiquette": "Volées, chez nous",
+        "valeur": "2 (parfois 3)"
+      }
+    ],
+    "aspect": {
+      "titre": "Aspect visuel — c'est normal qu'un bloc hericium ne soit pas blanc nacré",
+      "texte": "Le bloc de hericium est différent des ballots eryngii ou pleurote : la **colonisation est beaucoup plus éparse**. On voit des points de colonisation et le réseau mycélien dessiné, sans le tapis blanc nacré uniforme. C'est la nature du mycélium hericium — pas une contamination, pas un défaut. À la première commande, c'est l'aspect qui surprend le plus les nouveaux clients."
+    }
+  },
+  "rendement": {
+    "etiquette": "Rendement",
+    "titre": "Rendement et *paramètres de fructification*",
+    "paragraphes": [
+      {
+        "id": "rendement",
+        "texte": "Dans nos salles, le **rendement par ballot d'hericium** tourne autour de 20 % du poids du sac à la mise en culture, en cumul sur 2 à 3 volées. C'est notre ordre de grandeur, dans nos conditions : le hericium ne pardonne pas, et chez vous le résultat dépendra de votre salle et de votre conduite de culture. Chercher plus, c'est basculer vers un autre type de production — celle qui vise le poids brut. Notre métier vise la qualité régulière : un carpophore dense, qui se conserve, qui sert la cuisine gastronomique."
+      }
+    ],
+    "tableau": {
+      "entetes": {
+        "nom": "Paramètre fructification hericium",
+        "valeur": "Nos repères, dans nos salles"
+      },
+      "lignes": [
+        {
+          "id": "temperature",
+          "nom": "Température de culture",
+          "valeur": "~ 18 °C"
+        },
+        {
+          "id": "hygrometrie-primordia",
+          "nom": "Hygrométrie phase primordia",
+          "valeur": "> 95 %"
+        },
+        {
+          "id": "hygrometrie-fructification",
+          "nom": "Hygrométrie phase fructification",
+          "valeur": "> 90 %"
+        },
+        {
+          "id": "assechements",
+          "nom": "Assèchements ponctuels (cadrage)",
+          "valeur": "80–85 %"
+        },
+        {
+          "id": "air",
+          "nom": "Air frais (FAE)",
+          "valeur": "Élevé, continu"
+        },
+        {
+          "id": "rendement",
+          "nom": "Rendement observé chez nous",
+          "valeur": "autour de 20 %"
+        }
+      ]
+    },
+    "fenetre": "La fenêtre HR demande de la précision : si on humidifie trop en début de cycle, le champignon devient rose. C'est normal et réversible — quand on baisse l'humidité juste assez, il reprend sa couleur blanche. L'astuce, c'est de viser le seuil minimal pour les primordia, sans déborder."
+  },
+  "forme": {
+    "etiquette": "Bûche ou ballot",
+    "titre": "Bûche ou ballot — *lequel choisir* ?",
+    "paragraphes": [
+      {
+        "id": "forme",
+        "texte": "**La forme du substrat importe peu.** Ce qui compte, c'est la formule, la souche, et les conditions de production."
+      },
+      {
+        "id": "blocs",
+        "texte": "Il existe des blocs de 15 kg pour les très gros volumes, et des bûches reconstituées. Nous avons fait le choix de blocs plus petits : **manutention plus simple, cycles plus rythmés, pertes mieux maîtrisées**. Pour une production professionnelle à notre échelle, la culture sur sacs est celle qui nous réussit le mieux."
+      }
+    ]
+  },
+  "cas": {
+    "etiquette": "Cas client",
+    "titre": "Un chef étoilé qui en prenait *une quinzaine de kilos par semaine*",
+    "citation": "On a eu un client étoilé qui en prenait une quinzaine de kilos par semaine. Le plus dur pour nous, c'était de calibrer les champignons. Et le temps qu'on apprenne à bien le faire, la saison de culture arrivait à sa fin. Alors on se dit : vivement la prochaine saison.",
+    "paragraphes": [
+      {
+        "id": "calibrage",
+        "texte": "La cuisine étoilée demande un calibrage qu'on n'imagine pas : tous les carpophores d'un même service doivent avoir la même taille, la même densité de hydnes, le même état de fraîcheur. Sur le hericium — qui pousse en cascade asymétrique — c'est un vrai défi technique côté production."
+      },
+      {
+        "id": "apprendre",
+        "texte": "On l'a appris en faisant. Et on est encore en train d'apprendre. C'est exactement le genre de collaboration qu'on cherche pour les prochaines campagnes : cheffes & chefs gastronomiques avec un volume régulier, qui acceptent d'ajuster ensemble la taille cible, et qui jouent le jeu de la saisonnalité."
+      }
+    ]
+  },
+  "saison": {
+    "etiquette": "Disponibilité",
+    "titre": "Saisonnalité *assumée*",
+    "paragraphes": [
+      {
+        "id": "chaude",
+        "texte": "Le hericium est un champignon de culture chaude — il s'épanouit aux alentours des 18 °C. Chez nous, la production se concentre sur les saisons où ce paramètre se tient sans coût énergétique disproportionné."
+      },
+      {
+        "id": "favorable",
+        "texte": "On préfère **n'en faire qu'en saison favorable** plutôt que produire toute l'année avec des compromis sur la qualité. C'est aussi pourquoi cette page existe : vous y trouvez la fiche de référence, les paramètres de culture, notre méthode — et vous pouvez vous inscrire pour **être prévenu·e dès la réouverture de campagne**."
+      },
+      {
+        "id": "devis",
+        "texte": "Pour caler une commande sur la prochaine fenêtre, ou réserver un volume hebdomadaire pour votre restaurant, le devis pro reste ouvert toute l'année — on planifie avec vous."
+      }
+    ]
+  },
+  "livraison": {
+    "etiquette": "Livraison",
+    "titre": "Livraison du substrat hericium — *précautions et saisonnalité*",
+    "paragraphes": [
+      {
+        "id": "transport",
+        "texte": "Transport **frigorifique obligatoire** — le hericium est plus fragile au transport que le pleurote, et les périodes chaudes (qui sont aussi celles de production) imposent des précautions renforcées. Conditionnement adapté à la fragilité du ballot en phase IV active, transporteur partenaire frigo en France métropolitaine, ou enlèvement à Rive-de-Gier. À réception : au froid entre 2 et 4 °C, et en culture dans les 72 heures."
+      },
+      {
+        "id": "essai",
+        "texte": "Pour une première campagne, on conseille de démarrer par **une commande d'essai** (à partir de 100 sacs) avant de convenir d'un programme — la culture est exigeante, et on préfère que le premier essai se passe bien."
+      },
+      {
+        "id": "fiche",
+        "texte": "Une fiche d'usage spécifique au hericium accompagne chaque commande : méthode d'entaille, consignes d'inclinaison, signaux d'alerte sur le calibrage."
+      }
+    ],
+    "cgv": "Le substrat sert uniquement à produire des champignons frais. Il ne se consomme pas. Le détail est dans nos [conditions générales de vente du substrat](page:/cgv-substrat-pro)."
+  },
+  "faq": {
+    "etiquette": "FAQ",
+    "titre": "Questions *fréquentes*",
+    "questions": [
+      {
+        "id": "substrat",
+        "question": "Le champignon à crinière de lion a-t-il besoin d'un substrat ?",
+        "paragraphes": [
+          {
+            "id": "reponse",
+            "texte": "Oui. Le mycélium hericium est plus agressif que la moyenne — il a besoin d'un substrat **bien aéré**, pas trop riche. Un substrat trop concentré n'apporte que des problèmes. Pour la culture professionnelle, le ballot mycélium calibré reste la solution la plus fiable."
+          }
+        ]
+      },
+      {
+        "id": "melange",
+        "question": "Avec quoi ne peut-on pas mélanger la crinière de lion ?",
+        "paragraphes": [
+          {
+            "id": "reponse",
+            "texte": "Si la question touche à la santé, on ne se prononce pas : ce n'est pas notre métier, et votre médecin est le bon interlocuteur. Nous, on cultive du champignon frais, pour la cuisine."
+          },
+          {
+            "id": "suite",
+            "texte": "Côté production, en salle de culture, le substrat hericium **ne se mélange pas au substrat pleurote du panicaut** : les températures de fructification sont trop éloignées (18 °C pour l'hericium, 11–13 °C pour le panicaut). On finirait par sacrifier la qualité de l'un — généralement celle du hericium."
+          }
+        ]
+      },
+      {
+        "id": "rendement",
+        "question": "Quel rendement attendre du hericium ?",
+        "paragraphes": [
+          {
+            "id": "reponse",
+            "texte": "Dans nos salles, on tourne autour de **20 % du poids du sac à la mise en culture**, en cumul sur 2 à 3 volées. C'est notre ordre de grandeur, pas un engagement : le hericium est exigeant, et le résultat dépend beaucoup de la conduite de culture. Chercher plus, c'est récolter des champignons gorgés d'eau, visqueux, hors usage gastronomique."
+          }
+        ]
+      },
+      {
+        "id": "conditions",
+        "question": "Quelles conditions de fructification ?",
+        "paragraphes": [
+          {
+            "id": "reponse",
+            "texte": "Température autour de 18 °C, hygrométrie supérieure à 95 % en primordia puis supérieure à 90 % en fructification, avec assèchements ponctuels à 80–85 % pour cadrer la croissance. Air frais en continu — non négociable."
+          }
+        ]
+      },
+      {
+        "id": "buche",
+        "question": "Bûche ou ballot pour le hericium ?",
+        "paragraphes": [
+          {
+            "id": "reponse",
+            "texte": "La forme du substrat importe peu. Ce qui compte, c'est la formule, la souche, et les conditions de production. Notre choix : des ballots de petit format, pour une manutention simple et des cycles rythmés."
+          }
+        ]
+      },
+      {
+        "id": "cave",
+        "question": "Est-ce qu'on peut fructifier le hericium en cave ?",
+        "paragraphes": [
+          {
+            "id": "reponse",
+            "texte": "Oui en théorie — tout dépend de l'état de la cave. La vraie difficulté n'est pas la fructification, c'est l'**hygiène à long terme**. Le substrat hericium est sensible aux pathogènes : maintenir une hygiène irréprochable dans une cave domestique demande beaucoup d'efforts. L'apport d'air frais peut être organisé, mais c'est un paramètre supplémentaire à maîtriser — pas anodin pour un débutant."
+          }
+        ]
+      },
+      {
+        "id": "recoltes",
+        "question": "Combien de récoltes par ballot ?",
+        "paragraphes": [
+          {
+            "id": "reponse",
+            "texte": "Chez nous, **2 volées**, parfois 3 dans des conditions de culture vraiment très bonnes. Au-delà, le substrat s'épuise et la qualité décroche."
+          }
+        ]
+      },
+      {
+        "id": "temperature",
+        "question": "Quelle température pour le hericium ?",
+        "paragraphes": [
+          {
+            "id": "reponse",
+            "texte": "Environ **18 °C** en salle de culture pour la fructification."
+          }
+        ]
+      },
+      {
+        "id": "arroser",
+        "question": "Faut-il arroser les hydnes hérissons ?",
+        "citation": "Il ne faut pas arroser les hydnes hérissons. C'est vraiment quelque chose qu'ils craignent. L'eau, ça les tâche. Y a de grandes chances que ça les contamine.",
+        "paragraphes": [
+          {
+            "id": "reponse",
+            "texte": "On humidifie l'**atmosphère** de la salle, pas le champignon directement."
+          }
+        ]
+      }
+    ]
+  },
+  "interet": {
+    "etiquette": "Prochaine campagne",
+    "titre": "Manifestez votre *intérêt*",
+    "texte": "Pas d'hericium en cours actuellement. Pour être prévenu·e de la réouverture de campagne, ou pour caler dès maintenant un volume sur la prochaine fenêtre : un mot via le formulaire pro, on revient vers vous avec le calendrier.",
+    "boutons": [
+      {
+        "id": "devis",
+        "texte": "Demander un devis pro"
+      },
+      {
+        "id": "ecrire",
+        "texte": "Nous écrire"
+      }
+    ]
+  },
+  "appel": {
+    "titre": "Une question avant la prochaine campagne ?",
+    "description": "On répond directement — par mail, téléphone, ou de visu sur place à Rive-de-Gier.",
+    "boutons": [
+      {
+        "id": "ecrire",
+        "texte": "Nous écrire"
+      },
+      {
+        "id": "substrats",
+        "texte": "Voir tous nos substrats"
+      }
+    ]
+  }
+}

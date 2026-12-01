@@ -460,6 +460,28 @@ export const PageSubstratEryngii = z.object({ ...entetePageLong("page-substrat-e
   appel: AppelLong,
 }).strict();
 
+/** contenu/site/pages/substrat-hericium-pro.json — la troisième page substrat (brief 21 § 2 n° 4). */
+const ChiffreCourt = z.object({ id: Id, etiquette: Libelle, valeur: Libelle }).strict();
+export const PageSubstratHericium = z.object({ ...entetePageLong("page-substrat-hericium", "/substrat-hericium-pro"),
+  dispo: z.object({ texte: Long, question: Long }).strict(),
+  presentation: z.object({ ...enteteLong, citation: Long, bref: Long, intro: Long,
+    noms: z.object({ etiquette: Libelle, texte: Long }).strict(), choix: Long, citationFrais: Long, precision: Long }).strict(),
+  methode: z.object({ ...enteteLong, citation: Long, paragraphes: parasLongs(),
+    cartes: z.array(z.object({ id: Id, titre: TitreLong, texte: Long }).strict()).length(2),
+    encadre: z.object({ accroche: Cellule, texte: Long }).strict(),
+    gravite: z.object({ titre: TitreLong, paragraphes: parasLongs() }).strict() }).strict(),
+  caracteristiques: z.object({ ...enteteLong, paragraphes: parasLongs(), chiffres: z.array(ChiffreCourt).length(4),
+    aspect: z.object({ titre: TitreLong, texte: Long }).strict() }).strict(),
+  rendement: z.object({ ...enteteLong, paragraphes: parasLongs(), tableau: Tableau, fenetre: Long }).strict(),
+  forme: z.object({ ...enteteLong, paragraphes: parasLongs() }).strict(),
+  cas: z.object({ ...enteteLong, citation: Long, paragraphes: parasLongs() }).strict(),
+  saison: z.object({ ...enteteLong, paragraphes: parasLongs() }).strict(),
+  livraison: z.object({ ...enteteLong, paragraphes: parasLongs(), cgv: Long }).strict(),
+  faq: FaqPage,
+  interet: z.object({ ...enteteLong, texte: Long, boutons: z.array(BoutonTexte).length(2) }).strict(),
+  appel: AppelLong,
+}).strict();
+
 /** Les mentions permises sur une carte de gamme : une liste fermée, la même qu'en base (pas 8). */
 export const MENTIONS_FRAIS = ["Bientôt de retour !"] as const;
 /**
@@ -493,6 +515,7 @@ export type Pied = z.infer<typeof Pied>;
 export type Page404 = z.infer<typeof Page404>;
 export type PageSubstratPleurote = z.infer<typeof PageSubstratPleurote>;
 export type PageSubstratEryngii = z.infer<typeof PageSubstratEryngii>;
+export type PageSubstratHericium = z.infer<typeof PageSubstratHericium>;
 
 /** Chaque fichier de contenu/ et son schéma. Un fichier absent de cette liste est refusé. */
 export const FICHIERS = {
@@ -515,6 +538,7 @@ export const FICHIERS = {
   "site/pages/404.json": Page404,
   "site/pages/substrat-pleurote-pro.json": PageSubstratPleurote,
   "site/pages/substrat-eryngii-panicaut.json": PageSubstratEryngii,
+  "site/pages/substrat-hericium-pro.json": PageSubstratHericium,
   "donnees/publiques.json": Publiques,
 } as const;
 

@@ -91,6 +91,10 @@ const COMPOSANTS_MIGRES = [
     "Substrat de pleurote du panicaut professionnel bio", "Pleurotus eryngii (pleurote du panicaut)",
     "Ballot de substrat colonisé en phase IV active pour culture professionnelle de pleurote du panicaut (Pleurotus eryngii). Stérilisé en autoclave, première volée massive, certifié FR-BIO-01.",
   ] },
+  { fichier: "src/pages/substrat-hericium-pro.astro", verrouilles: [
+    "Substrat de hericium professionnel bio", "Hericium erinaceus (crinière de lion)",
+    "Ballot de substrat colonisé en phase IV active pour culture professionnelle de hericium (Hericium erinaceus, crinière de lion). Stérilisé en autoclave, méthode propriétaire d'entaille latérale et fructification en cascade. Production saisonnière, certifié FR-BIO-01.",
+  ] },
   { fichier: "src/components/longues/HautLong.astro", verrouilles: [] },
   { fichier: "src/components/longues/AppelLong.astro", verrouilles: [] },
   // Le formulaire de la grille (R4) : variétés et volumes proposés (valeurs envoyées), message d'erreur. Le bouton, le

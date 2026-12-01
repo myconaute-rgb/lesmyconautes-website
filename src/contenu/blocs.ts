@@ -353,6 +353,7 @@ export const FICHIER_DE_PAGE: Record<string, string> = {
   "/404": "site/pages/404.json",
   "/substrat-pleurote-pro": "site/pages/substrat-pleurote-pro.json",
   "/substrat-eryngii-panicaut": "site/pages/substrat-eryngii-panicaut.json",
+  "/substrat-hericium-pro": "site/pages/substrat-hericium-pro.json",
 };
 
 /** Les réglages d'un bloc sur une page : ceux du bloc, corrigés par ceux de la page (K15). */
