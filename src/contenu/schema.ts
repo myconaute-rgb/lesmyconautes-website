@@ -285,8 +285,8 @@ const Espece = z.object({ id: Id, nom: Libelle, latin: Libelle, texte: Phrase,
 const Formule = z.object({ id: Id, titre: Libelle, poids: Libelle, texte: Phrase, image: Image, bouton: Bouton,
   masque: Masque }).strict();
 /** Les libellés du formulaire de devis (R4) : « Envoyer », le consentement et les messages restent dans le code. */
-const FormulaireDevis = z.object({ nom: Libelle, email: Libelle, telephone: Libelle, codePostal: Libelle,
-  aideCodePostal: Phrase, especes: Libelle, volume: Libelle, message: Libelle }).strict();
+const FormulaireDevis = z.object({ nom: Libelle, email: Libelle, telephone: Libelle, aideTelephone: Phrase,
+  codePostal: Libelle, aideCodePostal: Phrase, especes: Libelle, volume: Libelle, message: Libelle }).strict();
 
 /** contenu/site/pages/agriculteurs.json — haut, pourquoi nous, espèces, étapes, fiches, formules, devis, « Une question ? ». */
 export const PageAgriculteurs = z.object({ schema: z.literal(1), type: z.literal("page-agriculteurs"),
@@ -319,9 +319,10 @@ const MessagesDevis = z.object(Object.fromEntries(Object.entries(VARIABLES_DEVIS
 /**
  * contenu/site/partages/devis.json — les mots du gabarit du calculateur (éteint) : sans fiche d'édition tant qu'il
  * est éteint (rien ne s'y constaterait en ligne). Ses lignes de fiche arrivent avec son ouverture.
+ * `confirmationAppel` : le message après l'envoi des deux formulaires de demande (devis, grille), verrouillé (R4).
  */
 export const Devis = z.object({ schema: z.literal(1), type: z.literal("devis"), nom: Libelle,
-  intro: Paragraphe, chargement: Libelle, repli: Phrase,
+  intro: Paragraphe, chargement: Libelle, repli: Phrase, confirmationAppel: Phrase,
   demande: z.object({ varietes: Libelle, livraison: Libelle, domicile: Libelle, codePostal: Libelle, retrait: Libelle,
     rythme: Libelle, rythmes: z.array(z.object({ id: Id, texte: Libelle }).strict()).min(1).max(12),
     coordonnees: Libelle, nom: Libelle, structure: Libelle, facultatif: Libelle, email: Libelle, aideEmail: Phrase,
@@ -432,8 +433,8 @@ export const PageSubstratPleurote = z.object({ ...entetePageLong("page-substrat-
   commande: z.object({ ...enteteLong, chiffres: z.array(Chiffre).length(3), paragraphes: parasLongs(),
     gros: z.object({ texte: Long, texteDevis: Long }).strict(), cgv: Long }).strict(),
   grille: z.object({ ...enteteLong, paragraphes: parasLongs(),
-    formulaire: z.object({ nom: Libelle, email: Libelle, varietes: Libelle, volume: Libelle, codePostal: Libelle,
-      aideCodePostal: Phrase }).strict() }).strict(),
+    formulaire: z.object({ nom: Libelle, email: Libelle, telephone: Libelle, aideTelephone: Phrase, varietes: Libelle,
+      volume: Libelle, codePostal: Libelle, aideCodePostal: Phrase }).strict() }).strict(),
   grilleDevis: z.object({ ...enteteLong, texte: Long }).strict(),
   certification: z.object({ ...enteteLong, citation: Long, paragraphes: parasLongs() }).strict(),
   faq: FaqPage,

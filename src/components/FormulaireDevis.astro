@@ -4,8 +4,12 @@
  * calculateur est éteint, le repli du calculateur quand il est allumé (`repli`).
  *
  * Les libellés et l'aide du code postal vivent dans contenu/site/pages/agriculteurs.json (`devis.formulaire`, R4).
- * Restent ici, verrouillés (R3, R4) : « Envoyer », le consentement, les messages de réussite et d'erreur, les
- * placeholder, les name, required et pattern. La phrase du repli (calcul indisponible) vit dans partages/devis.json.
+ * Restent ici, verrouillés (R3, R4) : « Envoyer », le consentement, le message d'erreur, les
+ * placeholder, les name, required et pattern. La phrase du repli (calcul indisponible) et le message après l'envoi
+ * (`confirmationAppel`, le même sur la grille) vivent dans partages/devis.json, sans fiche.
+ *
+ * Le téléphone est obligatoire ici, côté navigateur seulement (Florestan, 01/12/2026, brief ops
+ * docs/aide_aline/devis_substrat/BRIEF-APPEL-AU-CENTRE.md, D3) : le serveur garde toute demande sans téléphone.
  */
 import HoneypotField from "./HoneypotField.astro";
 import Turnstile from "./Turnstile.astro";
@@ -13,6 +17,7 @@ import { chargerPage, chargerPartage, contexteTexte } from "../contenu/charger.t
 import { REGLES } from "../contenu/schema.ts";
 import { rendreTexte } from "../contenu/texte.ts";
 import { repere } from "../contenu/apercu.ts";
+import { MOTIF_TELEPHONE } from "../config/telephone.ts";
 
 interface Props {
   repli?: boolean;
@@ -43,7 +48,8 @@ const ici = (cle: string) => repere(`/devis/formulaire/${cle}`);
   </div>
   <div>
     <label for="af-phone" class={libelle} {...ici("telephone")} set:html={html(f.telephone, REGLES.libelle)} />
-    <input id="af-phone" name="phone" type="tel" class={champ} />
+    <input id="af-phone" name="phone" type="tel" required autocomplete="tel" maxlength="30" pattern={MOTIF_TELEPHONE} class={champ} />
+    <p class="text-xs text-brun/60 mt-1.5" {...ici("aideTelephone")} set:html={html(f.aideTelephone, REGLES.phrase)} />
   </div>
   <div>
     <label for="af-postal" class={libelle} {...ici("codePostal")} set:html={html(f.codePostal, REGLES.libelle)} />
@@ -70,7 +76,7 @@ const ici = (cle: string) => repere(`/devis/formulaire/${cle}`);
     En envoyant ce formulaire, vous acceptez que vos données (nom, email, tél., code postal, espèces et volumes) soient utilisées pour établir un devis. <a href="/mentions-legales" class="underline hover:text-violet">Plus d'infos</a>.
   </p>
   <p class="hidden text-sm text-anis font-semibold" data-form-success>
-    Merci, votre demande est partie. On revient vers vous très vite.
+    {d.confirmationAppel}
   </p>
   <p class="hidden text-sm text-terracotta font-semibold" data-form-error>
     Une erreur est survenue. Réessayez, ou écrivez directement à <span class="underline">myconautes &#x40; pm.me</span>.

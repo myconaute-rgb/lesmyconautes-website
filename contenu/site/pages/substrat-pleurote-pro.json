@@ -5,7 +5,7 @@
   "nom": "Substrat pleurote pro",
   "meta": {
     "titre": "Substrat pleurote professionnel bio — Ballots phase IV pour producteurs",
-    "description": "Substrat pleurote bio phase IV — ballots stérilisés en autoclave, fabriqués à la commande dans la Loire, certifiés AB FR-BIO-01. Producteur français, transport frigorifique. Grille tarifaire pro à venir.",
+    "description": "Substrat pleurote bio phase IV — ballots stérilisés en autoclave, fabriqués à la commande dans la Loire, certifiés AB FR-BIO-01. Producteur français, transport frigorifique. Votre prix rendu chez vous, par téléphone.",
     "descriptionDevis": "Substrat pleurote bio phase IV — ballots stérilisés en autoclave, fabriqués à la commande dans la Loire, certifiés AB FR-BIO-01. Producteur français, transport frigorifique. Prix calculé en ligne, transport compris."
   },
   "haut": {
@@ -15,7 +15,7 @@
     "boutons": [
       {
         "id": "grille",
-        "texte": "Recevoir notre grille tarifaire pro",
+        "texte": "Demander mon prix",
         "texteDevis": "Calculer mon prix"
       },
       {
@@ -272,27 +272,29 @@
       }
     ],
     "gros": {
-      "texte": "**Acheter du substrat pleurote bio en gros** ? On vend au sac : le prix du sac suit le poids annoncé de votre lot, et notre grille donne le prix pour chaque poids. Vous savez ce que vous achetez avant de payer. La grille tarifaire pro est envoyée sur demande — fiche en cours d'actualisation.",
+      "texte": "**Acheter du substrat pleurote bio en gros** ? On vend au sac : le prix du sac suit le poids annoncé de votre lot, et notre grille donne le prix pour chaque poids. Vous savez ce que vous achetez avant de payer. Aline vous donne votre prix au téléphone, transport compris.",
       "texteDevis": "**Acheter du substrat pleurote bio en gros** ? On vend au sac : le prix du sac suit le poids annoncé de votre lot, et notre grille donne le prix pour chaque poids. Vous savez ce que vous achetez avant de payer. Calculez votre prix juste en dessous : l'estimation s'affiche tout de suite, transport et emballage compris."
     },
     "cgv": "Le substrat sert uniquement à produire des champignons frais. Il ne se consomme pas. Le détail est dans nos [conditions générales de vente du substrat](page:/cgv-substrat-pro)."
   },
   "grille": {
-    "etiquette": "Grille tarifaire",
-    "titre": "Grille tarifaire pro — *prix au sac, connu d'avance*",
+    "etiquette": "Votre prix",
+    "titre": "Aline vous appelle avec *votre prix rendu chez vous*",
     "paragraphes": [
       {
         "id": "finalisation",
-        "texte": "Notre grille tarifaire pro est en finalisation. Elle donne le **prix du sac selon le poids annoncé du lot**, par variété, avec les conditions de commande (à partir de 100 sacs) et de transport en France métropolitaine."
+        "texte": "Le prix du sac suit le **poids annoncé du lot**, par variété. Le transport compte beaucoup dans le prix : Aline vous donne donc votre **prix rendu chez vous**, transport compris, selon votre volume et votre code postal. Commande à partir de 100 sacs, livraison en France métropolitaine."
       },
       {
         "id": "recevoir",
-        "texte": "Recevez-la directement quand elle sera publiée. Laissez-nous votre nom, votre email, la variété qui vous intéresse et un volume estimé — on vous l'envoie dès qu'elle est prête, et on prend en compte votre profil pour la version qu'on vous transmet."
+        "texte": "Laissez-nous votre nom, votre email, votre téléphone, la variété qui vous intéresse et un volume estimé. Aline vous appelle avec votre prix, et répond à vos questions de culture au passage."
       }
     ],
     "formulaire": {
       "nom": "Nom",
       "email": "Email",
+      "telephone": "Téléphone",
+      "aideTelephone": "Aline vous appelle à ce numéro pour vous donner votre prix.",
       "varietes": "Variété(s) d'intérêt",
       "volume": "Volume estimé",
       "codePostal": "Code postal",
@@ -414,7 +416,7 @@
   "devis": {
     "etiquette": "Devis substrat pleurote pro",
     "titre": "Demandez un *devis palette*",
-    "texte": "Indiquez votre volume cible, votre fréquence, et votre profil (production en cours, projet, diversification). Réponse rapide, devis adapté, grille tarifaire transmise.",
+    "texte": "Indiquez votre volume cible, votre fréquence, et votre profil (production en cours, projet, diversification). Réponse rapide : Aline vous appelle avec un devis adapté.",
     "texteDevis": "Indiquez votre volume cible, votre fréquence, et votre profil (production en cours, projet, diversification). Votre estimation s'affiche tout de suite, et nous allons vous rappeler pour l'ajuster.",
     "boutons": [
       {

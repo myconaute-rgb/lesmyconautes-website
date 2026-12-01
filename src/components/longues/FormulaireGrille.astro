@@ -4,9 +4,14 @@
  * libellés : la section « grille » quand le calculateur est éteint, son repli quand il est allumé (`repli`).
  *
  * Les libellés et l'aide du code postal vivent dans contenu/site/pages/substrat-pleurote-pro.json (`grille.formulaire`,
- * R4) ; la phrase du repli, dans partages/devis.json (la même qu'agriculteurs). Restent ici, verrouillés (R3, R4) : les
- * variétés et les volumes proposés (valeurs envoyées), le bouton, le consentement, les messages de réussite et d'erreur,
+ * R4) ; la phrase du repli et le message après l'envoi (`confirmationAppel`), dans partages/devis.json (les mêmes
+ * qu'agriculteurs). Restent ici, verrouillés (R3, R4) : les
+ * variétés et les volumes proposés (valeurs envoyées), le bouton, le consentement, le message d'erreur,
  * l'exemple de code postal, les name, required et pattern, et l'étoile « * » des cases obligatoires (elle suit `required`).
+ *
+ * Le téléphone est obligatoire ici, côté navigateur seulement (Florestan, 01/12/2026, brief ops
+ * docs/aide_aline/devis_substrat/BRIEF-APPEL-AU-CENTRE.md, D3 et D4) : le serveur garde toute demande sans téléphone.
+ * La page ne promet plus de grille : Aline appelle avec le prix rendu.
  */
 import HoneypotField from "../HoneypotField.astro";
 import Turnstile from "../Turnstile.astro";
@@ -14,6 +19,7 @@ import { chargerPage, chargerPartage, contexteTexte } from "../../contenu/charge
 import { REGLES } from "../../contenu/schema.ts";
 import { rendreTexte } from "../../contenu/texte.ts";
 import { repere } from "../../contenu/apercu.ts";
+import { MOTIF_TELEPHONE } from "../../config/telephone.ts";
 interface Props {
   repli?: boolean;
 }
@@ -42,6 +48,11 @@ const champ = "w-full px-4 py-3 rounded-xl bg-ivoire border-2 border-brun/10 foc
       <label for="gp-email" class={libelle} {...ici("email")}><Fragment set:html={html(f.email, REGLES.libelle)} /> *</label>
       <input id="gp-email" name="email" type="email" required class={champ} />
     </div>
+  </div>
+  <div>
+    <label for="gp-phone" class={libelle} {...ici("telephone")}><Fragment set:html={html(f.telephone, REGLES.libelle)} /> *</label>
+    <input id="gp-phone" name="phone" type="tel" required autocomplete="tel" maxlength="30" pattern={MOTIF_TELEPHONE} class={champ} />
+    <p class="text-xs text-brun-clair/70 mt-1" {...ici("aideTelephone")} set:html={html(f.aideTelephone, REGLES.phrase)} />
   </div>
   <div>
     <label class="block text-xs font-semibold uppercase tracking-wider text-brun-clair mb-2" {...ici("varietes")}><Fragment set:html={html(f.varietes, REGLES.libelle)} /> *</label>
@@ -85,20 +96,20 @@ const champ = "w-full px-4 py-3 rounded-xl bg-ivoire border-2 border-brun/10 foc
       Envoyer ma demande →
     </button>
     <p class="text-xs text-brun-clair/70 leading-relaxed">
-      En envoyant ce formulaire, vous acceptez que vos données (nom, email, variété, volume, code postal) soient utilisées pour vous répondre avec un prix et un éventuel suivi commercial. <a href="/mentions-legales" class="underline hover:text-violet-profond">Plus d'infos</a>.
+      En envoyant ce formulaire, vous acceptez que vos données (nom, email, téléphone, variété, volume, code postal) soient utilisées pour vous appeler avec un prix et un éventuel suivi commercial. <a href="/mentions-legales" class="underline hover:text-violet-profond">Plus d'infos</a>.
     </p>
     <p class="hidden text-sm text-turquoise font-semibold" data-form-success>
-      Merci, votre demande est partie. Nous allons vous rappeler avec votre prix.
+      {d.confirmationAppel}
     </p>
   ) : (
     <button type="submit" class="justify-self-start inline-flex items-center gap-2 px-6 py-3 rounded-full bg-brun text-ivoire font-semibold hover:brightness-110 transition shadow-sm">
-      Recevoir la grille dès publication →
+      Aline m'appelle avec mon prix →
     </button>
     <p class="text-xs text-brun-clair/70 leading-relaxed">
-      En envoyant ce formulaire, vous acceptez que vos données (nom, email, variété, volume, code postal) soient utilisées pour vous transmettre la grille tarifaire et un éventuel suivi commercial. <a href="/mentions-legales" class="underline hover:text-violet-profond">Plus d'infos</a>.
+      En envoyant ce formulaire, vous acceptez que vos données (nom, email, téléphone, variété, volume, code postal) soient utilisées pour vous appeler avec votre prix rendu chez vous et un éventuel suivi commercial. <a href="/mentions-legales" class="underline hover:text-violet-profond">Plus d'infos</a>.
     </p>
     <p class="hidden text-sm text-turquoise font-semibold" data-form-success>
-      Merci, votre demande est partie. On vous envoie la grille dès qu'elle est prête.
+      {d.confirmationAppel}
     </p>
   )}
   <p class="hidden text-sm text-terracotta font-semibold" data-form-error>
