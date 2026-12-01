@@ -3,7 +3,7 @@
  *
  * R62 : la FAQ visible et le JSON-LD `FAQPage` viennent du même texte du contenu. La réponse se rend une fois en HTML
  * (`htmlReponse`, même rendu que la page) ; le JSON-LD en garde le texte nu (`stripHtml`, l'ancienne fonction de
- * src/data/faqs/_utils.ts, à l'identique).
+ * l'ancien src/data/faqs/_utils.ts, à l'identique).
  */
 import { REGLES } from "./schema.ts";
 import { rendreTexte, type Contexte } from "./texte.ts";
@@ -11,7 +11,7 @@ import { rendreTexte, type Contexte } from "./texte.ts";
 export type QuestionLongue = { id: string; question: string; citation?: string; paragraphes: { id: string; texte: string }[] };
 
 /**
- * Strip basique du HTML pour générer la version plain text destinée au JSON-LD (venue de src/data/faqs/_utils.ts).
+ * Strip basique du HTML pour générer la version plain text destinée au JSON-LD (venue de l'ancien src/data/faqs/_utils.ts).
  * - Conserve le texte des balises inline (<strong>, <em>, <sup>, <a>)
  * - Conserve le texte des blocs (<p>, <blockquote>) en les séparant par un espace
  * - Décode &nbsp; → espace normal

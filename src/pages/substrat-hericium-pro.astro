@@ -1,28 +1,52 @@
 ---
+/**
+ * /substrat-hericium-pro — éditeur du site, lot L8 (pas 11, brief rendu/21). Chaque mot vient de
+ * contenu/site/pages/substrat-hericium-pro.json (R92), un bloc par section (`substrat-hericium-pro-<clé>`).
+ *
+ * Restent ici, verrouillés : le balisage et ses classes, les adresses des boutons, les données structurées de produit et
+ * le fil d'Ariane (R63). La FAQ visible et son JSON-LD lisent le même texte (R62, longues.ts).
+ */
 import BaseLayout from "../layouts/BaseLayout.astro";
-import PageHero from "../components/PageHero.astro";
-import CTASection from "../components/CTASection.astro";
+import HautLong from "../components/longues/HautLong.astro";
+import AppelLong from "../components/longues/AppelLong.astro";
 import FAQItem from "../components/FAQItem.astro";
 import ProductLd from "../components/seo/ProductLd.astro";
 import FaqLd from "../components/seo/FaqLd.astro";
 import BreadcrumbLd from "../components/seo/BreadcrumbLd.astro";
-import { FAQ_HERICIUM } from "../data/faqs/substrat-hericium-pro";
-import { toLdItems } from "../data/faqs/_utils";
 import agriHericiumPic from "../assets/photos/agri-hericium.jpg";
+import { chargerPage, contexteTexte } from "../contenu/charger.ts";
+import { REGLES } from "../contenu/schema.ts";
+import { rendreTexte } from "../contenu/texte.ts";
+import { repere, repereBloc } from "../contenu/apercu.ts";
+import { classeParagraphe, faqLd, htmlQuestion } from "../contenu/longues.ts";
+
+const PAGE = "substrat-hericium-pro";
+const FICHIER = "site/pages/substrat-hericium-pro.json";
+const c = chargerPage("substrat-hericium-pro");
+/* Les titres : leur italique en violet. Les textes : l'italique nu, les liens soulignés ; le bandeau : son gras en brun. */
+const ctxTitre = contexteTexte({ classeItalique: "italic text-violet-profond" });
+const LIEN = "underline hover:text-violet-profond";
+const ctx = contexteTexte({ classeItalique: "", classeLien: LIEN });
+const ctxDispo = contexteTexte({ classeItalique: "", classeLien: LIEN, classeGras: "text-brun" });
+const titre = (s: string) => rendreTexte(s, REGLES.titreLong, ctxTitre);
+const long = (s: string) => rendreTexte(s, REGLES.long, ctx);
+const cellule = (s: string) => rendreTexte(s, REGLES.cellule, ctx);
+const libelle = (s: string) => rendreTexte(s, REGLES.libelle, ctx);
+const bloc = (cle: string) => repereBloc(`${PAGE}-${cle}`, FICHIER);
+const CITATION_FAQ = "border-l-4 border-violet-profond pl-4 py-1 italic font-display text-brun leading-relaxed";
+const ETIQUETTE = "text-xs font-semibold tracking-widest uppercase text-terracotta";
+const TITRE = "mt-2 text-3xl md:text-4xl text-brun";
+const { dispo, presentation, methode, caracteristiques, rendement, forme, cas, saison, livraison, faq, interet } = c;
+const derniereLigne = rendement.tableau.lignes.length - 1;
 ---
 
-<BaseLayout
-  title="Substrat hericium professionnel — Mycélium lion's mane culture"
-  description="Substrat hericium pro pour myciculteurs et chefs gastronomiques — méthode entaille latérale, ballots stérilisés en phase IV, certifié AB FR-BIO-01. Production saisonnière, prochaine campagne sur inscription."
->
-  <PageHero
+<BaseLayout title={c.meta.titre} description={c.meta.description} google="substrat-hericium-pro">
+  <HautLong
     theme="lavande"
-    label="Substrat pro · Vague 1"
-    title="Substrat hericium professionnel — Crinière de lion en mycélium phase IV"
-    highlight="Crinière de lion"
-    description="Champignon de myciculteur expérimenté. On vous livre un substrat en phase IV active calibré, avec notre méthode propriétaire d'entaille latérale qui force la fructification en cascade. Production saisonnière — inscrivez-vous pour la prochaine campagne."
-    primaryCta={{ href: "#interet-hericium", label: "Être prévenu·e — prochaine campagne" }}
-    secondaryCta={{ href: "#methode", label: "Voir notre méthode" }}
+    page={PAGE}
+    fichier={FICHIER}
+    haut={c.haut}
+    adresses={{ interet: "#interet-hericium", methode: "#methode" }}
   />
 
   <ProductLd
@@ -41,7 +65,7 @@ import agriHericiumPic from "../assets/photos/agri-hericium.jpg";
       { name: "Disponibilité", value: "Saisonnière (sur inscription pour la prochaine campagne)" },
     ]}
   />
-  <FaqLd slug="substrat-hericium-pro" items={toLdItems(FAQ_HERICIUM)} />
+  <FaqLd slug="substrat-hericium-pro" items={faqLd(faq.questions, ctx, CITATION_FAQ)} />
   <BreadcrumbLd items={[
     { name: "Accueil", url: "/" },
     { name: "Agriculteurs", url: "/agriculteurs" },
@@ -50,294 +74,194 @@ import agriHericiumPic from "../assets/photos/agri-hericium.jpg";
 
   <article class="bg-ivoire">
     <!-- Bandeau dispo -->
-    <section class="bg-creme px-6 py-6 border-b border-brun/5">
+    <section class="bg-creme px-6 py-6 border-b border-brun/5" {...bloc("dispo")}>
       <div class="max-w-3xl mx-auto space-y-3">
         <div class="flex items-start gap-4">
           <span class="flex-shrink-0 mt-0.5 inline-block w-3 h-3 rounded-full bg-lavande"></span>
-          <p class="text-sm text-brun-clair leading-relaxed">
-            <strong class="text-brun">Disponibilité saisonnière —</strong> le hericium est un champignon de culture chaude. Notre production se concentre sur la saison adaptée. <a href="#interet-hericium" class="underline hover:text-violet-profond">Inscrivez-vous</a> pour être prévenu·e de la réouverture de campagne, ou <a href="/agriculteurs#contact-agri" class="underline hover:text-violet-profond">demandez un devis pro</a> pour une livraison sur la prochaine fenêtre. <strong class="text-brun">En attendant la prochaine campagne, voyez aussi notre <a href="/substrat-pleurote-pro" class="underline hover:text-violet-profond">substrat pleurote pro</a>, notre <a href="/substrat-eryngii-panicaut" class="underline hover:text-violet-profond">substrat eryngii</a>, et la pédagogie de la <a href="/substrat-incube-pret-fructifier" class="underline hover:text-violet-profond">phase IV active</a> qui s'applique à toutes nos productions.</strong>
-          </p>
+          <p class="text-sm text-brun-clair leading-relaxed" {...repere("/dispo/texte")} set:html={rendreTexte(dispo.texte, REGLES.long, ctxDispo)} />
         </div>
-        <p class="text-xs text-brun-clair/80 leading-relaxed pl-7">
-          Une question technique avant de commander ? On répond directement — on teste nos lots, on connaît leurs comportements en salle de culture.
-        </p>
+        <p class="text-xs text-brun-clair/80 leading-relaxed pl-7" {...repere("/dispo/question")} set:html={long(dispo.question)} />
       </div>
     </section>
 
     <!-- H2 1 — Pourquoi le hericium est différent -->
-    <section class="px-6 py-16">
+    <section class="px-6 py-16" {...bloc("presentation")}>
       <div class="max-w-3xl mx-auto">
-        <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">Producteur français</span>
-        <h2 class="mt-2 text-3xl md:text-4xl text-brun">Pourquoi le hericium est <em class="italic text-violet-profond">différent</em> — et exigeant</h2>
+        <span class={ETIQUETTE} {...repere("/presentation/etiquette")} set:html={libelle(presentation.etiquette)} />
+        <h2 class={TITRE} {...repere("/presentation/titre")} set:html={titre(presentation.titre)} />
 
-        <blockquote class="mt-6 border-l-4 border-lavande pl-5 py-3 italic text-brun font-display leading-relaxed">
-          Le substrat hericium qu'on produit en France, sous certification AB FR-BIO-01, arrive chez vous en phase IV active : sortie d'incubation, contrôle qualité fait, prêt pour la fructification.
-        </blockquote>
+        <blockquote class="mt-6 border-l-4 border-lavande pl-5 py-3 italic text-brun font-display leading-relaxed" {...repere("/presentation/citation")} set:html={long(presentation.citation)} />
 
-        <p class="mt-5 text-brun-clair leading-relaxed">
-          Voilà ce qu'il y a en bref — maintenant entrons dans le concret de ce que c'est, ce champignon qu'on aime travailler et qu'on ne brade pas.
-        </p>
+        <p class="mt-5 text-brun-clair leading-relaxed" {...repere("/presentation/bref")} set:html={long(presentation.bref)} />
 
         <div class="mt-6 space-y-4 text-brun-clair leading-relaxed">
-          <p>
-            Le hericium — <em>Hericium erinaceus</em>, aussi appelé <strong>crinière de lion</strong>, hydne hérisson, pom pom blanc, ou yamabushitake en japonais — est un champignon de myciculteur expérimenté. Il ne pardonne pas. Un mauvais réglage climatique de quelques heures peut tuer le bloc, là où un pleurote pardonnerait sans broncher.
-          </p>
-
+          <p {...repere("/presentation/intro")} set:html={long(presentation.intro)} />
           <div class="bg-creme rounded-2xl p-5 ring-1 ring-brun/5">
-            <p class="text-xs uppercase tracking-wider text-brun-clair/70 mb-2">Aussi connu sous le nom de</p>
-            <p class="text-sm text-brun-clair leading-relaxed">crinière de lion · hydne hérisson · <em>Hericium erinaceus</em> · pom pom blanc · yamabushitake (山伏茸)</p>
+            <p class="text-xs uppercase tracking-wider text-brun-clair/70 mb-2" {...repere("/presentation/noms/etiquette")} set:html={libelle(presentation.noms.etiquette)} />
+            <p class="text-sm text-brun-clair leading-relaxed" {...repere("/presentation/noms/texte")} set:html={long(presentation.noms.texte)} />
           </div>
-
-          <p>
-            Producteur français spécialisé dans la culture professionnelle, on a fait le choix de ne pas brader la difficulté&nbsp;: notre <strong>substrat hericium professionnel</strong> est calibré pour des conditions de fructification précises, livré en phase IV active pour vous éviter la phase d'incubation (la plus risquée du cycle).
-          </p>
-
-          <blockquote class="border-l-4 border-violet-profond pl-5 py-2 italic text-brun font-display leading-relaxed">
-            On ne produit que du champignon frais. On en fait sécher si besoin. Mais ce qu'on aime chez nous, c'est le champignon en lui-même.
-          </blockquote>
-
-          <p>
-            On précise pour lever toute ambiguïté&nbsp;: cette page concerne la <strong>culture professionnelle</strong> du hericium — substrat, ballot, fructification. On ne vend ni poudre, ni gélule, ni promesse de santé. Notre métier, c'est le carpophore frais, pour la cuisine.
-          </p>
+          <p {...repere("/presentation/choix")} set:html={long(presentation.choix)} />
+          <blockquote class="border-l-4 border-violet-profond pl-5 py-2 italic text-brun font-display leading-relaxed" {...repere("/presentation/citationFrais")} set:html={long(presentation.citationFrais)} />
+          <p {...repere("/presentation/precision")} set:html={long(presentation.precision)} />
         </div>
       </div>
     </section>
 
     <!-- H2 2 — Notre méthode propriétaire de mise en fructification -->
-    <section id="methode" class="bg-creme px-6 py-16">
+    <section id="methode" class="bg-creme px-6 py-16" {...bloc("methode")}>
       <div class="max-w-3xl mx-auto">
-        <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">Notre méthode</span>
-        <h2 class="mt-2 text-3xl md:text-4xl text-brun">Notre méthode propriétaire de <em class="italic text-violet-profond">mise en fructification</em></h2>
+        <span class={ETIQUETTE} {...repere("/methode/etiquette")} set:html={libelle(methode.etiquette)} />
+        <h2 class={TITRE} {...repere("/methode/titre")} set:html={titre(methode.titre)} />
 
-        <blockquote class="mt-6 border-l-4 border-terracotta pl-5 py-3 italic text-brun font-display leading-relaxed">
-          Notre méthode d'entaille latérale et d'inclinaison en cascade n'est pas une astuce de débutant — c'est le résultat de plusieurs saisons de comparaison entre les deux approches courantes en culture professionnelle.
-        </blockquote>
+        <blockquote class="mt-6 border-l-4 border-terracotta pl-5 py-3 italic text-brun font-display leading-relaxed" {...repere("/methode/citation")} set:html={long(methode.citation)} />
 
         <div class="mt-6 space-y-4 text-brun-clair leading-relaxed">
-          <p>
-            Sur le hericium, la méthode d'ouverture du sac change tout. On a testé chez nous les deux approches.
-          </p>
+          {methode.paragraphes.map((p) => <p {...repere(`/methode/paragraphes/@${p.id}/texte`)} set:html={long(p.texte)} />)}
         </div>
 
         <div class="mt-6 grid md:grid-cols-2 gap-5">
-          <div class="bg-ivoire rounded-2xl p-6 ring-1 ring-brun/5">
-            <h3 class="text-base font-display text-brun">Ouverture totale du sac (méthode courante)</h3>
-            <p class="mt-3 text-sm text-brun-clair leading-relaxed">
-              On voit beaucoup de jolies photos sur internet. Chez nous, le rendement est moins bon&nbsp;: la croissance se disperse sur toute la surface, le carpophore ne se densifie pas, certaines pousses échouent.
-            </p>
-          </div>
-          <div class="bg-ivoire rounded-2xl p-6 ring-1 ring-brun/5">
-            <h3 class="text-base font-display text-brun">Notre méthode propriétaire&nbsp;: vider l'air, puis entailler sur un côté</h3>
-            <p class="mt-3 text-sm text-brun-clair leading-relaxed">
-              On expulse l'air du sac et on pratique une entaille sur l'un des côtés. Le champignon « voit » l'oxygène disponible à un endroit précis et y force la fructification de primordia. Chez nous, la pousse est plus dense et les récoltes plus régulières.
-            </p>
-          </div>
+          {methode.cartes.map((carte) => (
+            <div class="bg-ivoire rounded-2xl p-6 ring-1 ring-brun/5">
+              <h3 class="text-base font-display text-brun" {...repere(`/methode/cartes/@${carte.id}/titre`)} set:html={titre(carte.titre)} />
+              <p class="mt-3 text-sm text-brun-clair leading-relaxed" {...repere(`/methode/cartes/@${carte.id}/texte`)} set:html={long(carte.texte)} />
+            </div>
+          ))}
         </div>
 
         <div class="mt-6 bg-creme rounded-2xl p-5 ring-1 ring-brun/5">
-          <p class="text-sm text-brun-clair leading-relaxed">
-            <span class="font-semibold text-brun">💡 Pourquoi on partage cette méthode au lieu de la garder secrète&nbsp;?</span> Parce qu'elle ne fonctionne qu'avec un substrat calibré pour elle — formule, souche, hygrométrie de la salle. Vous pouvez la reproduire avec n'importe quel ballot, vous n'aurez pas le même résultat. Le savoir-faire propriétaire, c'est l'ensemble&nbsp;: substrat + méthode + paramètres.
+          <p class="text-sm text-brun-clair leading-relaxed" {...repere("/methode/encadre/texte")}>
+            <span class="font-semibold text-brun" {...repere("/methode/encadre/accroche")} set:html={cellule(methode.encadre.accroche)} /> <Fragment set:html={long(methode.encadre.texte)} />
           </p>
         </div>
 
-        <h3 class="mt-10 text-lg font-display text-brun">Le hericium est un champignon de gravité — incliner les ballots</h3>
+        <h3 class="mt-10 text-lg font-display text-brun" {...repere("/methode/gravite/titre")} set:html={titre(methode.gravite.titre)} />
         <div class="mt-3 space-y-4 text-brun-clair leading-relaxed">
-          <p>
-            Faire pousser un hericium à plat sur le dessus d'un bloc, c'est se battre contre sa biologie. Le champignon est conçu pour la <strong>cascade</strong>&nbsp;: la gravité entraîne les hydnes (les épines) vers le bas et leur donne leur forme caractéristique de fontaine renversée.
-          </p>
-          <p>
-            Notre conseil&nbsp;: <strong>incliner le ballot</strong> en salle de culture, entaille sur le côté tournée vers le bas. Le champignon pousse en cascade, le carpophore prend toute sa morphologie, et le calibrage devient possible — ce qu'on cherche en gamme premium.
-          </p>
+          {methode.gravite.paragraphes.map((p) => <p {...repere(`/methode/gravite/paragraphes/@${p.id}/texte`)} set:html={long(p.texte)} />)}
         </div>
       </div>
     </section>
 
     <!-- H2 3 — Nos ballots de substrat hericium -->
-    <section class="px-6 py-16">
+    <section class="px-6 py-16" {...bloc("caracteristiques")}>
       <div class="max-w-3xl mx-auto">
-        <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">Caractéristiques</span>
-        <h2 class="mt-2 text-3xl md:text-4xl text-brun">Nos ballots de <em class="italic text-violet-profond">substrat hericium</em></h2>
+        <span class={ETIQUETTE} {...repere("/caracteristiques/etiquette")} set:html={libelle(caracteristiques.etiquette)} />
+        <h2 class={TITRE} {...repere("/caracteristiques/titre")} set:html={titre(caracteristiques.titre)} />
 
         <div class="mt-6 space-y-4 text-brun-clair leading-relaxed">
-          <p>
-            Ballot de petit format&nbsp;: 20 à 25 cm de large, ~15 cm de profondeur, 15 à 20 cm de haut. Nos sacs sont remplis au volume&nbsp;: leur poids varie d'un lot à l'autre, entre 1,5 et 2,8 kg, et on vous l'annonce environ trois semaines avant le départ. Substrat <strong>stérilisé à l'autoclave</strong> (pas pasteurisé), inoculé avec deux souches de hericium qui donnent des résultats similaires — des carpophores denses, qu'on récolte chez nous sur 2 à 3 volées. C'est le même produit qu'on utilise nous-mêmes en culture, et qu'on vend aux producteurs et productrices qui veulent travailler la crinière de lion en pro.
-          </p>
+          {caracteristiques.paragraphes.map((p) => <p {...repere(`/caracteristiques/paragraphes/@${p.id}/texte`)} set:html={long(p.texte)} />)}
         </div>
 
         <div class="mt-8 grid sm:grid-cols-2 gap-4">
-          <div class="bg-creme rounded-2xl p-5 ring-1 ring-brun/5">
-            <div class="text-xs uppercase tracking-wider text-brun-clair/70">Poids du sac, selon le lot</div>
-            <div class="font-display text-2xl text-brun mt-1">1,5–2,8 kg</div>
-          </div>
-          <div class="bg-creme rounded-2xl p-5 ring-1 ring-brun/5">
-            <div class="text-xs uppercase tracking-wider text-brun-clair/70">Phase à la livraison</div>
-            <div class="font-display text-2xl text-brun mt-1">Phase IV active</div>
-          </div>
-          <div class="bg-creme rounded-2xl p-5 ring-1 ring-brun/5">
-            <div class="text-xs uppercase tracking-wider text-brun-clair/70">Primordia après entaille, chez nous</div>
-            <div class="font-display text-2xl text-brun mt-1">Jusqu'à 2 sem.</div>
-          </div>
-          <div class="bg-creme rounded-2xl p-5 ring-1 ring-brun/5">
-            <div class="text-xs uppercase tracking-wider text-brun-clair/70">Volées, chez nous</div>
-            <div class="font-display text-2xl text-brun mt-1">2 (parfois 3)</div>
-          </div>
+          {caracteristiques.chiffres.map((ch) => (
+            <div class="bg-creme rounded-2xl p-5 ring-1 ring-brun/5">
+              <div class="text-xs uppercase tracking-wider text-brun-clair/70" {...repere(`/caracteristiques/chiffres/@${ch.id}/etiquette`)} set:html={libelle(ch.etiquette)} />
+              <div class="font-display text-2xl text-brun mt-1" {...repere(`/caracteristiques/chiffres/@${ch.id}/valeur`)} set:html={libelle(ch.valeur)} />
+            </div>
+          ))}
         </div>
 
         <div class="mt-8 bg-creme rounded-2xl p-6 ring-1 ring-brun/5">
-          <h3 class="text-base font-display text-brun">Aspect visuel — c'est normal qu'un bloc hericium ne soit pas blanc nacré</h3>
-          <p class="mt-3 text-sm text-brun-clair leading-relaxed">
-            Le bloc de hericium est différent des ballots eryngii ou pleurote&nbsp;: la <strong>colonisation est beaucoup plus éparse</strong>. On voit des points de colonisation et le réseau mycélien dessiné, sans le tapis blanc nacré uniforme. C'est la nature du mycélium hericium — pas une contamination, pas un défaut. À la première commande, c'est l'aspect qui surprend le plus les nouveaux clients.
-          </p>
+          <h3 class="text-base font-display text-brun" {...repere("/caracteristiques/aspect/titre")} set:html={titre(caracteristiques.aspect.titre)} />
+          <p class="mt-3 text-sm text-brun-clair leading-relaxed" {...repere("/caracteristiques/aspect/texte")} set:html={long(caracteristiques.aspect.texte)} />
         </div>
       </div>
     </section>
 
     <!-- H2 4 — Rendement et paramètres de fructification -->
-    <section class="bg-creme px-6 py-16">
+    <section class="bg-creme px-6 py-16" {...bloc("rendement")}>
       <div class="max-w-3xl mx-auto">
-        <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">Rendement</span>
-        <h2 class="mt-2 text-3xl md:text-4xl text-brun">Rendement et <em class="italic text-violet-profond">paramètres de fructification</em></h2>
+        <span class={ETIQUETTE} {...repere("/rendement/etiquette")} set:html={libelle(rendement.etiquette)} />
+        <h2 class={TITRE} {...repere("/rendement/titre")} set:html={titre(rendement.titre)} />
 
         <div class="mt-6 space-y-4 text-brun-clair leading-relaxed">
-          <p>
-            Dans nos salles, le <strong>rendement par ballot d'hericium</strong> tourne autour de 20 % du poids du sac à la mise en culture, en cumul sur 2 à 3 volées. C'est notre ordre de grandeur, dans nos conditions&nbsp;: le hericium ne pardonne pas, et chez vous le résultat dépendra de votre salle et de votre conduite de culture. Chercher plus, c'est basculer vers un autre type de production — celle qui vise le poids brut. Notre métier vise la qualité régulière&nbsp;: un carpophore dense, qui se conserve, qui sert la cuisine gastronomique.
-          </p>
+          {rendement.paragraphes.map((p) => <p {...repere(`/rendement/paragraphes/@${p.id}/texte`)} set:html={long(p.texte)} />)}
         </div>
 
         <div class="mt-8 overflow-x-auto">
           <table class="w-full text-sm">
             <thead>
               <tr class="border-b-2 border-brun/10 text-left">
-                <th class="py-3 pr-4 font-semibold text-brun">Paramètre fructification hericium</th>
-                <th class="py-3 font-semibold text-brun">Nos repères, dans nos salles</th>
+                <th class="py-3 pr-4 font-semibold text-brun" {...repere("/rendement/tableau/entetes/nom")} set:html={cellule(rendement.tableau.entetes.nom)} />
+                <th class="py-3 font-semibold text-brun" {...repere("/rendement/tableau/entetes/valeur")} set:html={cellule(rendement.tableau.entetes.valeur)} />
               </tr>
             </thead>
             <tbody class="text-brun-clair">
-              <tr class="border-b border-brun/5">
-                <td class="py-3 pr-4">Température de culture</td>
-                <td class="py-3 font-display text-brun">~ 18 °C</td>
-              </tr>
-              <tr class="border-b border-brun/5">
-                <td class="py-3 pr-4">Hygrométrie phase primordia</td>
-                <td class="py-3 font-display text-brun">&gt; 95 %</td>
-              </tr>
-              <tr class="border-b border-brun/5">
-                <td class="py-3 pr-4">Hygrométrie phase fructification</td>
-                <td class="py-3 font-display text-brun">&gt; 90 %</td>
-              </tr>
-              <tr class="border-b border-brun/5">
-                <td class="py-3 pr-4">Assèchements ponctuels (cadrage)</td>
-                <td class="py-3 font-display text-brun">80–85 %</td>
-              </tr>
-              <tr class="border-b border-brun/5">
-                <td class="py-3 pr-4">Air frais (FAE)</td>
-                <td class="py-3 font-display text-brun">Élevé, continu</td>
-              </tr>
-              <tr>
-                <td class="py-3 pr-4">Rendement observé chez nous</td>
-                <td class="py-3 font-display text-brun">autour de 20 %</td>
-              </tr>
+              {rendement.tableau.lignes.map((l, i) => (
+                <tr class={i < derniereLigne ? "border-b border-brun/5" : undefined}>
+                  <td class="py-3 pr-4" {...repere(`/rendement/tableau/lignes/@${l.id}/nom`)} set:html={cellule(l.nom)} />
+                  <td class="py-3 font-display text-brun" {...repere(`/rendement/tableau/lignes/@${l.id}/valeur`)} set:html={cellule(l.valeur)} />
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
 
-        <p class="mt-6 text-sm text-brun-clair leading-relaxed">
-          La fenêtre HR demande de la précision&nbsp;: si on humidifie trop en début de cycle, le champignon devient rose. C'est normal et réversible — quand on baisse l'humidité juste assez, il reprend sa couleur blanche. L'astuce, c'est de viser le seuil minimal pour les primordia, sans déborder.
-        </p>
+        <p class="mt-6 text-sm text-brun-clair leading-relaxed" {...repere("/rendement/fenetre")} set:html={long(rendement.fenetre)} />
       </div>
     </section>
 
     <!-- H2 5 — Bûches vs ballots -->
-    <section class="px-6 py-16">
+    <section class="px-6 py-16" {...bloc("forme")}>
       <div class="max-w-3xl mx-auto">
-        <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">Bûche ou ballot</span>
-        <h2 class="mt-2 text-3xl md:text-4xl text-brun">Bûche ou ballot — <em class="italic text-violet-profond">lequel choisir</em>&nbsp;?</h2>
+        <span class={ETIQUETTE} {...repere("/forme/etiquette")} set:html={libelle(forme.etiquette)} />
+        <h2 class={TITRE} {...repere("/forme/titre")} set:html={titre(forme.titre)} />
 
         <div class="mt-6 space-y-4 text-brun-clair leading-relaxed">
-          <p>
-            <strong>La forme du substrat importe peu.</strong> Ce qui compte, c'est la formule, la souche, et les conditions de production.
-          </p>
-          <p>
-            Il existe des blocs de 15 kg pour les très gros volumes, et des bûches reconstituées. Nous avons fait le choix de blocs plus petits&nbsp;: <strong>manutention plus simple, cycles plus rythmés, pertes mieux maîtrisées</strong>. Pour une production professionnelle à notre échelle, la culture sur sacs est celle qui nous réussit le mieux.
-          </p>
+          {forme.paragraphes.map((p) => <p {...repere(`/forme/paragraphes/@${p.id}/texte`)} set:html={long(p.texte)} />)}
         </div>
       </div>
     </section>
 
     <!-- H2 6 — Cas client : un chef étoilé qui prend 15 kg/semaine -->
-    <section class="bg-creme px-6 py-16">
+    <section class="bg-creme px-6 py-16" {...bloc("cas")}>
       <div class="max-w-3xl mx-auto">
-        <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">Cas client</span>
-        <h2 class="mt-2 text-3xl md:text-4xl text-brun">Un chef étoilé qui en prenait <em class="italic text-violet-profond">une quinzaine de kilos par semaine</em></h2>
+        <span class={ETIQUETTE} {...repere("/cas/etiquette")} set:html={libelle(cas.etiquette)} />
+        <h2 class={TITRE} {...repere("/cas/titre")} set:html={titre(cas.titre)} />
 
-        <blockquote class="mt-6 border-l-4 border-lavande pl-5 py-3 italic text-brun font-display leading-relaxed">
-          On a eu un client étoilé qui en prenait une quinzaine de kilos par semaine. Le plus dur pour nous, c'était de calibrer les champignons. Et le temps qu'on apprenne à bien le faire, la saison de culture arrivait à sa fin. Alors on se dit : vivement la prochaine saison.
-        </blockquote>
+        <blockquote class="mt-6 border-l-4 border-lavande pl-5 py-3 italic text-brun font-display leading-relaxed" {...repere("/cas/citation")} set:html={long(cas.citation)} />
 
         <div class="mt-5 space-y-4 text-brun-clair leading-relaxed">
-          <p>
-            La cuisine étoilée demande un calibrage qu'on n'imagine pas&nbsp;: tous les carpophores d'un même service doivent avoir la même taille, la même densité de hydnes, le même état de fraîcheur. Sur le hericium — qui pousse en cascade asymétrique — c'est un vrai défi technique côté production.
-          </p>
-          <p>
-            On l'a appris en faisant. Et on est encore en train d'apprendre. C'est exactement le genre de collaboration qu'on cherche pour les prochaines campagnes&nbsp;: cheffes &amp; chefs gastronomiques avec un volume régulier, qui acceptent d'ajuster ensemble la taille cible, et qui jouent le jeu de la saisonnalité.
-          </p>
+          {cas.paragraphes.map((p) => <p {...repere(`/cas/paragraphes/@${p.id}/texte`)} set:html={long(p.texte)} />)}
         </div>
       </div>
     </section>
 
     <!-- H2 7 — Saisonnalité assumée -->
-    <section class="px-6 py-16">
+    <section class="px-6 py-16" {...bloc("saison")}>
       <div class="max-w-3xl mx-auto">
-        <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">Disponibilité</span>
-        <h2 class="mt-2 text-3xl md:text-4xl text-brun">Saisonnalité <em class="italic text-violet-profond">assumée</em></h2>
+        <span class={ETIQUETTE} {...repere("/saison/etiquette")} set:html={libelle(saison.etiquette)} />
+        <h2 class={TITRE} {...repere("/saison/titre")} set:html={titre(saison.titre)} />
 
         <div class="mt-6 space-y-4 text-brun-clair leading-relaxed">
-          <p>
-            Le hericium est un champignon de culture chaude — il s'épanouit aux alentours des 18 °C. Chez nous, la production se concentre sur les saisons où ce paramètre se tient sans coût énergétique disproportionné.
-          </p>
-          <p>
-            On préfère <strong>n'en faire qu'en saison favorable</strong> plutôt que produire toute l'année avec des compromis sur la qualité. C'est aussi pourquoi cette page existe&nbsp;: vous y trouvez la fiche de référence, les paramètres de culture, notre méthode — et vous pouvez vous inscrire pour <strong>être prévenu·e dès la réouverture de campagne</strong>.
-          </p>
-          <p>
-            Pour caler une commande sur la prochaine fenêtre, ou réserver un volume hebdomadaire pour votre restaurant, le devis pro reste ouvert toute l'année — on planifie avec vous.
-          </p>
+          {saison.paragraphes.map((p) => <p {...repere(`/saison/paragraphes/@${p.id}/texte`)} set:html={long(p.texte)} />)}
         </div>
       </div>
     </section>
 
     <!-- H2 8 — Livraison -->
-    <section class="bg-creme px-6 py-16">
+    <section class="bg-creme px-6 py-16" {...bloc("livraison")}>
       <div class="max-w-3xl mx-auto">
-        <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">Livraison</span>
-        <h2 class="mt-2 text-3xl md:text-4xl text-brun">Livraison du substrat hericium — <em class="italic text-violet-profond">précautions et saisonnalité</em></h2>
+        <span class={ETIQUETTE} {...repere("/livraison/etiquette")} set:html={libelle(livraison.etiquette)} />
+        <h2 class={TITRE} {...repere("/livraison/titre")} set:html={titre(livraison.titre)} />
 
         <div class="mt-6 space-y-4 text-brun-clair leading-relaxed">
-          <p>
-            Transport <strong>frigorifique obligatoire</strong> — le hericium est plus fragile au transport que le pleurote, et les périodes chaudes (qui sont aussi celles de production) imposent des précautions renforcées. Conditionnement adapté à la fragilité du ballot en phase IV active, transporteur partenaire frigo en France métropolitaine, ou enlèvement à Rive-de-Gier. À réception&nbsp;: au froid entre 2 et 4 °C, et en culture dans les 72 heures.
-          </p>
-          <p>
-            Pour une première campagne, on conseille de démarrer par <strong>une commande d'essai</strong> (à partir de 100 sacs) avant de convenir d'un programme — la culture est exigeante, et on préfère que le premier essai se passe bien.
-          </p>
-          <p>
-            Une fiche d'usage spécifique au hericium accompagne chaque commande&nbsp;: méthode d'entaille, consignes d'inclinaison, signaux d'alerte sur le calibrage.
-          </p>
-          <p class="text-sm">
-            Le substrat sert uniquement à produire des champignons frais. Il ne se consomme pas. Le détail est dans nos <a href="/cgv-substrat-pro" class="underline hover:text-violet-profond">conditions générales de vente du substrat</a>.
-          </p>
+          {livraison.paragraphes.map((p) => <p {...repere(`/livraison/paragraphes/@${p.id}/texte`)} set:html={long(p.texte)} />)}
+          <p class="text-sm" {...repere("/livraison/cgv")} set:html={long(livraison.cgv)} />
         </div>
       </div>
     </section>
 
     <!-- H2 9 — FAQ -->
-    <section class="px-6 py-16">
+    <section class="px-6 py-16" {...bloc("faq")}>
       <div class="max-w-3xl mx-auto">
-        <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">FAQ</span>
-        <h2 class="mt-2 text-3xl md:text-4xl text-brun">Questions <em class="italic text-violet-profond">fréquentes</em></h2>
+        <span class={ETIQUETTE} {...repere("/faq/etiquette")} set:html={libelle(faq.etiquette)} />
+        <h2 class={TITRE} {...repere("/faq/titre")} set:html={titre(faq.titre)} />
 
         <div class="mt-6">
-          {FAQ_HERICIUM.map((item) => (
-            <FAQItem question={item.question}>
-              <Fragment set:html={item.answerHtml} />
+          {faq.questions.map((q) => (
+            <FAQItem question={q.question} questionHtml={htmlQuestion(q, ctx)} repereQuestion={repere(`/faq/questions/@${q.id}/question`)}>
+              {q.citation && <blockquote class={CITATION_FAQ} {...repere(`/faq/questions/@${q.id}/citation`)} set:html={long(q.citation)} />}
+              {q.paragraphes.map((p, i) => <p class={classeParagraphe(q, i)} {...repere(`/faq/questions/@${q.id}/paragraphes/@${p.id}/texte`)} set:html={long(p.texte)} />)}
             </FAQItem>
           ))}
         </div>
@@ -345,35 +269,29 @@ import agriHericiumPic from "../assets/photos/agri-hericium.jpg";
     </section>
 
     <!-- Section intérêt prochaine campagne -->
-    <section id="interet-hericium" class="bg-ivoire px-6 py-16">
+    <section id="interet-hericium" class="bg-ivoire px-6 py-16" {...bloc("interet")}>
       <div class="max-w-3xl mx-auto text-center">
-        <span class="text-xs font-semibold tracking-widest uppercase text-terracotta">Prochaine campagne</span>
-        <h2 class="mt-2 text-3xl md:text-4xl text-brun">Manifestez votre <em class="italic text-violet-profond">intérêt</em></h2>
-        <p class="mt-4 text-brun-clair leading-relaxed max-w-xl mx-auto">
-          Pas d'hericium en cours actuellement. Pour être prévenu·e de la réouverture de campagne, ou pour caler dès maintenant un volume sur la prochaine fenêtre&nbsp;: un mot via le formulaire pro, on revient vers vous avec le calendrier.
-        </p>
+        <span class={ETIQUETTE} {...repere("/interet/etiquette")} set:html={libelle(interet.etiquette)} />
+        <h2 class={TITRE} {...repere("/interet/titre")} set:html={titre(interet.titre)} />
+        <p class="mt-4 text-brun-clair leading-relaxed max-w-xl mx-auto" {...repere("/interet/texte")} set:html={long(interet.texte)} />
         <div class="mt-8 flex flex-wrap justify-center gap-3">
           <a
             href="/agriculteurs#contact-agri"
             class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-brun text-ivoire font-semibold hover:brightness-110 transition shadow-sm"
+            {...repere(`/interet/boutons/@${interet.boutons[0].id}/texte`)}
           >
-            Demander un devis pro <span aria-hidden="true">→</span>
+            <Fragment set:html={libelle(interet.boutons[0].texte)} /> <span aria-hidden="true">→</span>
           </a>
           <a
             href="/contact"
             class="inline-flex items-center gap-2 px-6 py-3 rounded-full border-2 border-brun/30 text-brun font-semibold hover:bg-brun/5 transition"
-          >
-            Nous écrire
-          </a>
+            {...repere(`/interet/boutons/@${interet.boutons[1].id}/texte`)}
+            set:html={libelle(interet.boutons[1].texte)}
+          />
         </div>
       </div>
     </section>
   </article>
 
-  <CTASection
-    title="Une question avant la prochaine campagne ?"
-    description="On répond directement — par mail, téléphone, ou de visu sur place à Rive-de-Gier."
-    primaryCta={{ href: "/contact", label: "Nous écrire" }}
-    secondaryCta={{ href: "/agriculteurs", label: "Voir tous nos substrats" }}
-  />
+  <AppelLong page={PAGE} fichier={FICHIER} appel={c.appel} adresses={{ ecrire: "/contact", substrats: "/agriculteurs" }} />
 </BaseLayout>
