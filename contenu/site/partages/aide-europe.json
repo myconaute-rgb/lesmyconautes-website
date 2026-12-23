@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "type": "aide-europe",
+  "nom": "Aide européenne (FEADER)",
+  "logos": {
+    "alt": "La Région Auvergne-Rhône-Alpes. Cofinancé par l'Union européenne."
+  },
+  "resume": "Notre champignonnière de Rive-de-Gier est soutenue par l'Union européenne (FEADER) et la Région Auvergne-Rhône-Alpes.",
+  "lien": "En savoir plus",
+  "titre": "Aide de l'Europe et de la Région",
+  "paragraphes": [
+    {
+      "id": "projet",
+      "texte": "Projet soutenu : création d'un bâtiment de production de substrats et de champignons bio, de qualité et made in France, à Rive-de-Gier (Loire)."
+    },
+    {
+      "id": "aide",
+      "texte": "L'aide porte sur la chambre froide où nous stockons nos champignons. Elle est apportée par l'Union européenne, avec le FEADER (Fonds européen agricole pour le développement rural), et par la Région Auvergne-Rhône-Alpes."
+    },
+    {
+      "id": "programme",
+      "texte": "Bénéficiaire : SCEA Grange Champignons. Programme régional FEADER 2023-2027 Auvergne-Rhône-Alpes, dispositif 302 « Transformer et valoriser mes productions agricoles »."
+    }
+  ]
+}

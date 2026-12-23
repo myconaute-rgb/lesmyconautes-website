@@ -77,6 +77,7 @@ const COMPOSANTS_MIGRES = [
   ] },
   // Lot L7 : contenu/site/partages/{entete,pied}.json, sur les 15 pages. Verrouillé (R3) : la ligne « © … SCEA … ».
   { fichier: "src/components/Nav.astro", verrouilles: [] },
+  { fichier: "src/components/AideEurope.astro", verrouilles: [] },   // contenu/site/partages/aide-europe.json (FEADER)
   { fichier: "src/components/Footer.astro", verrouilles: ["© Les Myconautes - SCEA GRANGE CHAMPIGNONS"] },
   // Lot L8 (pas 11) : contenu/site/pages/404.json.
   { fichier: "src/pages/404.astro", verrouilles: [] },

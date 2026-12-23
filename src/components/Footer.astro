@@ -9,6 +9,7 @@
  * légales, R3, dans le code) et le texte des liens vers les pages légales (dans contenu/, sans fiche).
  */
 import { Image } from "astro:assets";
+import AideEurope from "./AideEurope.astro";
 import emblemePic from "../assets/logos/embleme-myconautes.png";
 import { chargerPartage, contexteTexte } from "../contenu/charger.ts";
 import { REGLES } from "../contenu/schema.ts";
@@ -30,6 +31,7 @@ const colonnes = [
 ] as const;
 ---
 
+<AideEurope />
 <footer class="theme-refonte bg-violet text-page/90 font-body px-6 md:px-10 pt-16 pb-8" {...repereBloc("pied", "site/partages/pied.json")}>
   <div class="max-w-7xl mx-auto grid gap-10 md:grid-cols-[auto_2fr_1fr_1fr_1fr] items-start">
     <!-- L'emblème porte déjà son disque blanc : pas de pastille CSS derrière. -->

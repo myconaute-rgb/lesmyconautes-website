@@ -12,7 +12,7 @@ import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import type { z } from "astro/zod";
 import { FICHIERS, enFrancais, type Appel, type Faq, type Gamme, type GrilleLivraison, type Liens, type Livraison,
-         type PageAccueil, type Publiques, type Contact, type PageContact, type PageParticuliers, type PagePros, type PageMyconautes, type PageAgriculteurs, type Devis, type Entete, type Pied, type Page404, type PageSubstratPleurote, type PageSubstratEryngii, type PageSubstratHericium, type PageSubstratIncube } from "./schema.ts";
+         type PageAccueil, type Publiques, type Contact, type PageContact, type PageParticuliers, type PagePros, type PageMyconautes, type PageAgriculteurs, type Devis, type Entete, type Pied, type AideEurope, type Page404, type PageSubstratPleurote, type PageSubstratEryngii, type PageSubstratHericium, type PageSubstratIncube } from "./schema.ts";
 import type { Contexte } from "./texte.ts";
 import { ancresDansLeCode, fautesDeForme } from "./regles-forme.ts";
 
@@ -99,6 +99,7 @@ const PARTAGES = {
   devis: "site/partages/devis.json",
   entete: "site/partages/entete.json",
   pied: "site/partages/pied.json",
+  "aide-europe": "site/partages/aide-europe.json",
 } as const satisfies Record<string, Chemin>;
 
 export function chargerPartage(nom: "faq"): Faq;
@@ -110,6 +111,7 @@ export function chargerPartage(nom: "contact"): Contact;
 export function chargerPartage(nom: "devis"): Devis;
 export function chargerPartage(nom: "entete"): Entete;
 export function chargerPartage(nom: "pied"): Pied;
+export function chargerPartage(nom: "aide-europe"): AideEurope;
 export function chargerPartage(nom: keyof typeof PARTAGES) {
   return lireFichier(PARTAGES[nom]);
 }
