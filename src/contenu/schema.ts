@@ -358,6 +358,14 @@ export const Pied = z.object({ schema: z.literal(1), type: z.literal("pied"), no
   legal: z.array(LienMenu).length(4),
 }).strict();
 
+/**
+ * contenu/site/partages/aide-europe.json — la mention obligatoire de l'aide FEADER : la bande au-dessus du bas de page et
+ * la section des mentions légales. Sans fiche (obligation de publicité) : elle se change par une session.
+ */
+export const AideEurope = z.object({ schema: z.literal(1), type: z.literal("aide-europe"), nom: Libelle,
+  logos: ImageAlt, resume: Phrase, lien: Libelle, titre: Libelle,
+  paragraphes: z.array(z.object({ id: Id, texte: Phrase }).strict()).min(1).max(4) }).strict();
+
 /* ── 10. Le lot L8 (pas 11) : la 404 et les pages substrat ─────────── */
 
 /** Un bouton dont l'adresse reste dans le code, rangée par id (404 : avec la barre finale d'aujourd'hui). */
@@ -528,6 +536,7 @@ export type PageAgriculteurs = z.infer<typeof PageAgriculteurs>;
 export type Devis = z.infer<typeof Devis>;
 export type Entete = z.infer<typeof Entete>;
 export type Pied = z.infer<typeof Pied>;
+export type AideEurope = z.infer<typeof AideEurope>;
 export type Page404 = z.infer<typeof Page404>;
 export type PageSubstratPleurote = z.infer<typeof PageSubstratPleurote>;
 export type PageSubstratEryngii = z.infer<typeof PageSubstratEryngii>;
@@ -552,6 +561,7 @@ export const FICHIERS = {
   "site/partages/devis.json": Devis,
   "site/partages/entete.json": Entete,
   "site/partages/pied.json": Pied,
+  "site/partages/aide-europe.json": AideEurope,
   "site/pages/404.json": Page404,
   "site/pages/substrat-pleurote-pro.json": PageSubstratPleurote,
   "site/pages/substrat-eryngii-panicaut.json": PageSubstratEryngii,
